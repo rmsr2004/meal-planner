@@ -1,0 +1,134 @@
+name: Deploy
+
+on:
+    push:
+        paths-ignore:
+            - "docs/**"
+            - "**.md"
+        branches: [main]
+
+concurrency: deploy
+
+jobs:
+    deploy:
+        runs-on: self-hosted
+        env:
+            RUNNER_TRACKING_ID: "" # stops the runner killing our screen sessions when the job ends
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0 # full history so we can roll back to the previous commit
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            # Build .env from GitHub Secrets. Values are passed through env (not
+            # pasted into the script) so special characters can't break or inject
+            # shell code. .env is gitignored, so checkout/rollback leave it alone.
+            - name: Create .env
+              env:
+                  PORT: ${{ secrets.PORT }}
+                  MONGO_URL: ${{ secrets.MONGO_URL }}
+                  JWT_SECRET: ${{ secrets.JWT_SECRET }}
+                  NODE_ENV: ${{ secrets.NODE_ENV }}
+              run: |
+                  for name in PORT MONGO_URL JWT_SECRET NODE_ENV; do
+                    [ -n "${!name}" ] || { echo "Missing GitHub secret: $name"; exit 1; }
+                  done
+                  umask 077
+                  {
+                    printf 'PORT=%s\n'       "$PORT"
+                    printf 'MONGO_URL=%s\n'  "$MONGO_URL"
+                    printf 'JWT_SECRET=%s\n' "$JWT_SECRET"
+                    printf 'NODE_ENV=%s\n'   "$NODE_ENV"
+                  } > .env
+
+            # 1. Smoke test: boot the new code against a throwaway DB on other ports.
+            #    If it doesn't come up, we fail BEFORE touching the running server.
+            - name: Smoke test (app starts)
+              run: |
+                  TEST_MONGO_PORT=27999
+                  TEST_APP_PORT=3999
+                  TEST_DB=$(mktemp -d)
+
+                  cleanup() {
+                    kill $APP_PID $MONGO_PID 2>/dev/null || true
+                    rm -rf "$TEST_DB"
+                  }
+                  trap cleanup EXIT
+
+                  mongod --port $TEST_MONGO_PORT --dbpath "$TEST_DB" --fork --logpath "$TEST_DB/mongod.log" >/dev/null
+                  MONGO_PID=$(pgrep -f "mongod --port $TEST_MONGO_PORT")
+
+                  # Point the app at the throwaway DB/port. Real env vars take
+                  # precedence over .env with dotenv's default settings.
+                  export PORT=$TEST_APP_PORT
+                  export MONGO_URL="mongodb://localhost:$TEST_MONGO_PORT/test"
+
+                  node demo-data.js
+                  node serve.js > "$TEST_DB/app.log" 2>&1 &
+                  APP_PID=$!
+
+                  for i in $(seq 1 30); do
+                    if curl -fsS "http://localhost:$TEST_APP_PORT$HEALTH_PATH" >/dev/null; then
+                      echo "App started OK"
+                      exit 0
+                    fi
+                    kill -0 $APP_PID 2>/dev/null || { echo "App crashed on startup:"; cat "$TEST_DB/app.log"; exit 1; }
+                    sleep 1
+                  done
+                  echo "App did not respond within 30s:"; cat "$TEST_DB/app.log"
+                  exit 1
+
+            # 2. Deploy
+            - name: (Re)start MongoDB if needed
+              run: |
+                  screen -ls | grep -q '\.mongo' || \
+                    screen -dmS mongo mongod --port $MONGO_PORT --dbpath $MONGO_DBPATH
+
+            - name: Restart server
+              id: restart
+              run: |
+                  screen -S nodejs -X quit 2>/dev/null || true
+                  screen -dmS nodejs bash -c 'node demo-data.js && node serve.js'
+
+            # 3. Verify the real deployment came up
+            - name: Health check (deployed app)
+              run: |
+                  for i in $(seq 1 30); do
+                    if curl -fsS "http://localhost:$APP_PORT$HEALTH_PATH" >/dev/null; then
+                      echo "Deployment healthy"
+                      git rev-parse HEAD > $LAST_GOOD_FILE
+                      exit 0
+                    fi
+                    sleep 1
+                  done
+                  echo "Deployed app is not responding"
+                  screen -ls || true
+                  exit 1
+
+            # 4. Roll back if the new version was deployed but is not healthy
+            - name: Roll back to last good version
+              if: failure() && steps.restart.conclusion != 'skipped'
+              run: |
+                  if [ ! -s $LAST_GOOD_FILE ]; then
+                    echo "No previous healthy deployment recorded; cannot roll back"
+                    exit 1
+                  fi
+                  PREV=$(cat $LAST_GOOD_FILE)
+                  echo "Rolling back to $PREV"
+                  git checkout --detach "$PREV"
+                  pnpm install --frozen-lockfile
+
+                  screen -S nodejs -X quit 2>/dev/null || true
+                  screen -dmS nodejs bash -c 'node demo-data.js && node serve.js'
+
+                  for i in $(seq 1 30); do
+                    if curl -fsS "http://localhost:$APP_PORT$HEALTH_PATH" >/dev/null; then
+                      echo "Rollback successful; previous version is running"
+                      exit 0
+                    fi
+                    sleep 1
+                  done
+                  echo "Rollback failed: manual intervention needed"
+                  exit 1
