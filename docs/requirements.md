@@ -4,8 +4,9 @@
 
 Meal Planner is a desktop app (Electron) for planning a week of meals from recipes and generating a shopping list from that plan. Data lives on a Node.js + MongoDB server, so the same account works on any device.
 
-- **Client:** Electron app; talks to the server over HTTP and receives JSON.
-- **Server:** Node.js REST API + MongoDB, deployed on the department VM (see section 5).
+- **Client (`/client`):** Electron app; talks to the server over HTTP and receives JSON.
+- **Server (`/server`):** Node.js REST API using the native `http` module + MongoDB, deployed on the department VM (see section 5).
+- **Libraries:** only `mongodb` and `electron` (course rule). Everything else uses Node/browser built-ins (e.g. `node:crypto`).
 
 **Conventions**
 
@@ -13,7 +14,7 @@ Meal Planner is a desktop app (Electron) for planning a week of meals from recip
 - Priority (MoSCoW): **Must**, **Should**, **Could**.
 - Progress: tick a requirement (`- [x]`) when it is implemented and merged to `main`. Acceptance criteria are ticked once verified in the running app.
 - Mockup references use the page numbers printed on `docs/Meal-Planner-Mockups.pdf`.
-- Unless stated otherwise, every endpoint requires an authenticated user (JWT in the `Authorization` header).
+- Unless stated otherwise, every endpoint requires an authenticated user (session token in the `Authorization: Bearer <token>` header).
 
 ---
 
@@ -36,12 +37,12 @@ Mockup: Login (p. 2); user badge at the bottom of the sidebar (p. 3–8).
 
 **Backend**
 
-- [ ] BR-F1.1 `POST /auth/register` creates a user. Usernames are unique. Passwords are stored hashed (bcrypt), never in plain text.
-- [ ] BR-F1.2 `POST /auth/login` returns a signed JWT (`JWT_SECRET`) and basic user info.
+- [ ] BR-F1.1 `POST /auth/register` creates a user. Usernames are unique. Passwords are stored hashed with `crypto.scrypt` and a random salt, never in plain text.
+- [ ] BR-F1.2 `POST /auth/login` creates a random session token (`crypto.randomBytes`), stores it in the `sessions` collection and returns it with basic user info.
 - [ ] BR-F1.3 `GET /auth/me` returns the current user (used to restore the session on startup).
-- [ ] BR-F1.4 Logout is client-side: the client discards the token. Tokens expire (e.g. after 7 days).
+- [ ] BR-F1.4 `POST /auth/logout` deletes the session on the server. Sessions expire after 7 days (TTL index on `sessions.createdAt`).
 - [ ] BR-F1.5 *(Should)* GitHub OAuth flow creates or links a user from the GitHub account.
-- Data: `users { _id, username, passwordHash, githubId? }`
+- Data: `users { _id, username, displayName, passwordHash, githubId?, createdAt }`, `sessions { token, userId, createdAt }`
 
 **Acceptance criteria**
 
@@ -221,7 +222,7 @@ The mockups put content in both top corners. The "Meal Planner" title sits top-l
 
 ## 3. Non-functional requirements
 
-- **Security:** passwords hashed with bcrypt. All endpoints except register/login require a valid JWT. Users can only modify their own data. Secrets come from `.env`, never from the repo.
+- **Security:** passwords hashed with `crypto.scrypt`. All endpoints except register/login require a valid session token. Users can only modify their own data. Secrets come from `.env`, never from the repo.
 - **Validation:** the server validates every request body and returns `400` with a readable message. It never trusts the client.
 - **Errors:** the client shows a friendly message on network or server errors instead of a blank screen.
 - **Sync:** all data is stored on the server, so logging in on another device shows the same recipes, plans and list.
