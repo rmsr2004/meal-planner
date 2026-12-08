@@ -31,26 +31,26 @@ jobs:
                   node-version: 22
 
             - uses: pnpm/action-setup@v4
+              with:
+                  package_json_file: server/package.json # pnpm version comes from packageManager
 
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
+              working-directory: server
+
             - name: Create .env
               env:
                   PORT: ${{ secrets.PORT }}
                   MONGO_URL: ${{ secrets.MONGO_URL }}
-                  JWT_SECRET: ${{ secrets.JWT_SECRET }}
-                  NODE_ENV: ${{ secrets.NODE_ENV }}
               run: |
-                  for name in PORT MONGO_URL JWT_SECRET NODE_ENV; do
+                  for name in PORT MONGO_URL; do
                     [ -n "${!name}" ] || { echo "Missing GitHub secret: $name"; exit 1; }
                   done
                   umask 077
                   {
-                    printf 'PORT=%s\n'       "$PORT"
-                    printf 'MONGO_URL=%s\n'  "$MONGO_URL"
-                    printf 'JWT_SECRET=%s\n' "$JWT_SECRET"
-                    printf 'NODE_ENV=%s\n'   "$NODE_ENV"
-                  } > .env
+                    printf 'PORT=%s\n'      "$PORT"
+                    printf 'MONGO_URL=%s\n' "$MONGO_URL"
+                  } > server/.env
 
             - name: Smoke test (app starts)
               run: |
@@ -67,13 +67,13 @@ jobs:
                   mongod --port $TEST_MONGO_PORT --dbpath "$TEST_DB" --fork --logpath "$TEST_DB/mongod.log" >/dev/null
                   MONGO_PID=$(pgrep -f "mongod --port $TEST_MONGO_PORT")
 
-                  # Point the app at the throwaway DB/port. Real env vars take
-                  # precedence over .env with dotenv's default settings.
+                  # Point the app at the throwaway DB/port. Variables set here
+                  # take precedence over server/.env (see server/config.js).
                   export PORT=$TEST_APP_PORT
                   export MONGO_URL="mongodb://localhost:$TEST_MONGO_PORT/test"
 
-                  node src/server/demo-data.js
-                  node src/server/serve.js > "$TEST_DB/app.log" 2>&1 &
+                  node server/demo-data.js
+                  node server/serve.js > "$TEST_DB/app.log" 2>&1 &
                   APP_PID=$!
 
                   for i in $(seq 1 30); do
@@ -96,7 +96,7 @@ jobs:
               id: restart
               run: |
                   screen -S nodejs -X quit 2>/dev/null || true
-                  screen -dmS nodejs bash -c 'node src/server/demo-data.js && node src/server/serve.js'
+                  screen -dmS nodejs bash -c 'node server/demo-data.js && node server/serve.js'
 
             - name: Health check (deployed app)
               run: |
@@ -122,10 +122,10 @@ jobs:
                   PREV=$(cat $LAST_GOOD_FILE)
                   echo "Rolling back to $PREV"
                   git checkout --detach "$PREV"
-                  pnpm install --frozen-lockfile
+                  pnpm install --frozen-lockfile --dir server
 
                   screen -S nodejs -X quit 2>/dev/null || true
-                  screen -dmS nodejs bash -c 'node src/server/demo-data.js && node src/server/serve.js'
+                  screen -dmS nodejs bash -c 'node server/demo-data.js && node server/serve.js'
 
                   for i in $(seq 1 30); do
                     if curl -fsS "http://localhost:$APP_PORT$HEALTH_PATH" >/dev/null; then
