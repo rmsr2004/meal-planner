@@ -9,7 +9,6 @@ on:
 
 concurrency: deploy
 
-# Pipeline settings (not secret, not part of the app's .env)
 env:
     APP_PORT: ${{ secrets.PORT }} # same port the app reads from .env
     HEALTH_PATH: / # route the health check calls; must return 2xx without login
@@ -33,9 +32,7 @@ jobs:
               with:
                   node-version: 22
 
-            - uses: pnpm/action-setup@v4
-              with:
-                  version: 10
+            - uses: pnpm/action-setup@v4 # version comes from packageManager in package.json
 
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
