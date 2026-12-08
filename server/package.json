@@ -1,0 +1,12 @@
+{
+    "name": "meal-planner-server",
+    "private": true,
+    "scripts": {
+        "start": "node serve.js",
+        "seed": "node demo-data.js"
+    },
+    "packageManager": "pnpm@12.26.0",
+    "dependencies": {
+        "mongodb": "^7.10.0"
+    }
+}
