@@ -11,7 +11,7 @@ concurrency: deploy
 
 env:
     APP_PORT: ${{ secrets.PORT }}
-    HEALTH_PATH: /health
+    HEALTH_PATH: /health # returns 200 only if the API and MongoDB are up
     MONGO_PORT: 27017
     MONGO_DBPATH: /home/admin/mongo-data
     LAST_GOOD_FILE: /home/admin/.last-good-deploy
@@ -101,7 +101,7 @@ jobs:
             - name: Health check (deployed app)
               run: |
                   for i in $(seq 1 30); do
-                    if curl -fsS "http://localhost:$APP_PORT$HEALTH_PATH" >/dev/null; then
+                    if curl -fsS "http://localhost:$APP_PORT$HEALTH_PATH" >/dev/null; then  
                       echo "Deployment healthy"
                       git rev-parse HEAD > $LAST_GOOD_FILE
                       exit 0
@@ -111,7 +111,7 @@ jobs:
                   echo "Deployed app is not responding"
                   screen -ls || true
                   exit 1
-                  
+
             - name: Roll back to last good version
               if: failure() && steps.restart.conclusion != 'skipped'
               run: |
