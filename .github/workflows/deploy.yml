@@ -10,11 +10,11 @@ on:
 concurrency: deploy
 
 env:
-    APP_PORT: ${{ secrets.PORT }} # same port the app reads from .env
-    HEALTH_PATH: / # route the health check calls; must return 2xx without login
-    MONGO_PORT: 27017 # production mongod port; must match MONGO_URL
-    MONGO_DBPATH: /home/admin/mongo-data # where MongoDB stores its data on the VM
-    LAST_GOOD_FILE: /home/admin/.last-good-deploy # SHA of the last healthy deploy, used by rollback
+    APP_PORT: ${{ secrets.PORT }}
+    HEALTH_PATH: /health
+    MONGO_PORT: 27017
+    MONGO_DBPATH: /home/admin/mongo-data
+    LAST_GOOD_FILE: /home/admin/.last-good-deploy
 
 jobs:
     deploy:
@@ -26,20 +26,14 @@ jobs:
               with:
                   fetch-depth: 0 # full history so we can roll back to the previous commit
 
-            # The runner doesn't load your shell profile, so tools installed
-            # via nvm/npm -g aren't on its PATH. Install them for the job instead.
             - uses: actions/setup-node@v4
               with:
                   node-version: 22
 
-            - uses: pnpm/action-setup@v4 # version comes from packageManager in package.json
+            - uses: pnpm/action-setup@v4
 
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
-
-            # Build .env from GitHub Secrets. Values are passed through env (not
-            # pasted into the script) so special characters can't break or inject
-            # shell code. .env is gitignored, so checkout/rollback leave it alone.
             - name: Create .env
               env:
                   PORT: ${{ secrets.PORT }}
@@ -58,8 +52,6 @@ jobs:
                     printf 'NODE_ENV=%s\n'   "$NODE_ENV"
                   } > .env
 
-            # 1. Smoke test: boot the new code against a throwaway DB on other ports.
-            #    If it doesn't come up, we fail BEFORE touching the running server.
             - name: Smoke test (app starts)
               run: |
                   TEST_MONGO_PORT=27999
@@ -95,7 +87,6 @@ jobs:
                   echo "App did not respond within 30s:"; cat "$TEST_DB/app.log"
                   exit 1
 
-            # 2. Deploy
             - name: (Re)start MongoDB if needed
               run: |
                   screen -ls | grep -q '\.mongo' || \
@@ -107,7 +98,6 @@ jobs:
                   screen -S nodejs -X quit 2>/dev/null || true
                   screen -dmS nodejs bash -c 'node src/server/demo-data.js && node src/server/serve.js'
 
-            # 3. Verify the real deployment came up
             - name: Health check (deployed app)
               run: |
                   for i in $(seq 1 30); do
@@ -122,8 +112,7 @@ jobs:
                   screen -ls || true
                   exit 1
 
-            # 4. Roll back if the new version was deployed but is not healthy
-            - name: Roll back to last good version
+                  - name: Roll back to last good version
               if: failure() && steps.restart.conclusion != 'skipped'
               run: |
                   if [ ! -s $LAST_GOOD_FILE ]; then
