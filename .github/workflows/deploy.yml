@@ -111,8 +111,8 @@ jobs:
                   echo "Deployed app is not responding"
                   screen -ls || true
                   exit 1
-
-                  - name: Roll back to last good version
+                  
+            - name: Roll back to last good version
               if: failure() && steps.restart.conclusion != 'skipped'
               run: |
                   if [ ! -s $LAST_GOOD_FILE ]; then
