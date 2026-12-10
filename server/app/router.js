@@ -1,5 +1,5 @@
-const database = require('./db/database.js');
 const { sendJson } = require('./http/response.js');
+const { handleHealth } = require('./features/health/handler.js');
 
 const routes = [
     { method: 'GET', path: '/health', handler: handleHealth, description: 'Returns 200 when the API and the database are up' },
@@ -36,15 +36,6 @@ async function router(message, response) {
             console.error(error);
         }
         sendJson(response, status, { error: status >= 500 ? 'Internal server error' : error.message });
-    }
-}
-
-async function handleHealth(message, response) {
-    try {
-        await database.getDb().command({ ping: 1 });
-        sendJson(response, 200, { status: 'ok' });
-    } catch {
-        sendJson(response, 503, { status: 'error', database: 'unreachable' });
     }
 }
 
