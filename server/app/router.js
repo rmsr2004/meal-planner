@@ -5,7 +5,19 @@ const routes = [
     { method: 'GET', path: '/health', handler: handleHealth, description: 'Returns 200 when the API and the database are up' },
 ];
 
+function allowCrossOrigin(response) {
+    response.setHeader('Access-Control-Allow-Origin', '*');
+    response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    response.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+}
+
 async function router(message, response) {
+    allowCrossOrigin(response);
+    if (message.method === 'OPTIONS') {
+        response.writeHead(204).end();
+        return;
+    }
+
     try {
         const { pathname } = new URL(message.url, 'http://localhost');
         const route = routes.find(
@@ -19,8 +31,11 @@ async function router(message, response) {
 
         await route.handler(message, response);
     } catch (error) {
-        console.error(error);
-        sendJson(response, 500, { error: 'Internal server error' });
+        const status = error.status ?? 500;
+        if (status >= 500) {
+            console.error(error);
+        }
+        sendJson(response, status, { error: status >= 500 ? 'Internal server error' : error.message });
     }
 }
 
