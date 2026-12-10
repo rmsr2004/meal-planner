@@ -1,15 +1,21 @@
 const { MongoClient } = require('mongodb');
-const config = require('./config.js');
+const config = require('../../config.js');
 
 const client = new MongoClient(config.mongoUrl, { serverSelectionTimeoutMS: 5000 });
+let db;
 
 async function connect() {
     await client.connect();
-    return client.db();
+    db = client.db();
+    return db;
+}
+
+function getDb() {
+    return db;
 }
 
 async function close() {
     await client.close();
 }
 
-module.exports = { connect, close };
+module.exports = { connect, getDb, close };
