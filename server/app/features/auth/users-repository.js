@@ -4,6 +4,10 @@ const { success, failure } = require('../../shared/result.js');
 
 const DUPLICATE_KEY_ERROR = 11000;
 
+function findById(id) {
+    return users().findOne({ _id: id });
+}
+
 function findByUsername(username) {
     return users().findOne({ username });
 }
@@ -24,4 +28,4 @@ function users() {
     return database.getDb().collection('users');
 }
 
-module.exports = { findByUsername, createIfUsernameFree };
+module.exports = { findById, findByUsername, createIfUsernameFree };

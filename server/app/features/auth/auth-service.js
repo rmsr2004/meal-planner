@@ -52,4 +52,4 @@ function toPublicUser(user) {
     return { username: user.username, displayName: user.displayName };
 }
 
-module.exports = { registerUser, logIn };
+module.exports = { registerUser, logIn, toPublicUser };

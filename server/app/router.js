@@ -1,12 +1,13 @@
 const errors = require('./shared/errors.js');
 const { sendError } = require('./http/response.js');
-const { handleRegister, handleLogin } = require('./features/auth/handler.js');
+const { handleRegister, handleLogin, handleMe } = require('./features/auth/handler.js');
 const { handleHealth } = require('./features/health/handler.js');
 
 const routes = [
     { method: 'GET', path: '/health', handler: handleHealth, description: 'Returns 200 when the API and the database are up' },
     { method: 'POST', path: '/auth/register', handler: handleRegister, description: 'Creates an account and logs it in; returns a session token' },
     { method: 'POST', path: '/auth/login', handler: handleLogin, description: 'Logs in with username and password; returns a session token' },
+    { method: 'GET', path: '/auth/me', handler: handleMe, description: 'Returns the logged-in user (used to restore the session on startup)' },
 ];
 
 async function router(message, response) {
