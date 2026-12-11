@@ -1,4 +1,6 @@
 const database = require('../../db/database.js');
+const errors = require('../../shared/errors.js');
+const { success, failure } = require('../../shared/result.js');
 
 const DUPLICATE_KEY_ERROR = 11000;
 
@@ -9,10 +11,10 @@ function findByUsername(username) {
 async function createIfUsernameFree(user) {
     try {
         const { insertedId } = await users().insertOne(user);
-        return { ...user, _id: insertedId };
+        return success({ ...user, _id: insertedId });
     } catch (error) {
         if (error.code === DUPLICATE_KEY_ERROR) {
-            return null;
+            return failure(errors.USERNAME_TAKEN);
         }
         throw error;
     }

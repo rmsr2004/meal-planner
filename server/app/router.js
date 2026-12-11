@@ -1,6 +1,7 @@
-const { sendJson } = require('./http/response.js');
-const { handleHealth } = require('./features/health/handler.js');
+const errors = require('./shared/errors.js');
+const { sendError } = require('./http/response.js');
 const { handleRegister, handleLogin } = require('./features/auth/handler.js');
+const { handleHealth } = require('./features/health/handler.js');
 
 const routes = [
     { method: 'GET', path: '/health', handler: handleHealth, description: 'Returns 200 when the API and the database are up' },
@@ -22,17 +23,14 @@ async function router(message, response) {
         );
 
         if (!route) {
-            sendJson(response, 404, { error: 'Route not found' });
+            sendError(response, errors.ROUTE_NOT_FOUND);
             return;
         }
 
         await route.handler(message, response);
     } catch (error) {
-        const status = error.status ?? 500;
-        if (status >= 500) {
-            console.error(error);
-        }
-        sendJson(response, status, { error: status >= 500 ? 'Internal server error' : error.message });
+        console.error(error);
+        sendError(response, errors.INTERNAL_ERROR);
     }
 }
 

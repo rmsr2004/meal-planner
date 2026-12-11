@@ -1,25 +1,29 @@
 const { json } = require('node:stream/consumers');
-const createHttpError = require('./errors.js');
+const errors = require('../shared/errors.js');
+const { success, failure } = require('../shared/result.js');
 
 const MAX_BODY_BYTES = 100 * 1024;
 
 async function readJsonBody(message) {
     const length = Number(message.headers['content-length']);
     if (!length) {
-        throw createHttpError(411, 'Request body is missing its Content-Length');
+        return failure(errors.MISSING_CONTENT_LENGTH);
     }
     if (length > MAX_BODY_BYTES) {
-        throw createHttpError(413, 'Request body is too large');
+        return failure(errors.BODY_TOO_LARGE);
     }
 
-    const body = await json(message).catch(() => {
-        throw createHttpError(400, 'Request body must be valid JSON');
-    });
+    let body;
+    try {
+        body = await json(message);
+    } catch {
+        return failure(errors.INVALID_JSON);
+    }
 
     if (typeof body !== 'object' || body === null || Array.isArray(body)) {
-        throw createHttpError(400, 'Request body must be a JSON object');
+        return failure(errors.BODY_NOT_AN_OBJECT);
     }
-    return body;
+    return success(body);
 }
 
 module.exports = { readJsonBody };
