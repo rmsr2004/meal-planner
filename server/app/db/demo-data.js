@@ -1,8 +1,6 @@
-const crypto = require('node:crypto');
-const { promisify } = require('node:util');
+const config = require('../../config.js');
 const database = require('./database.js');
-
-const scrypt = promisify(crypto.scrypt);
+const { hashPassword } = require('../features/auth/passwords.js');
 
 const DEMO_USER = { username: 'ana', password: 'demo1234', displayName: 'Ana' };
 
@@ -109,31 +107,6 @@ function ingredient(name, quantity, unit = '') {
     return { name, quantity, unit };
 }
 
-async function hashPassword(password) {
-    const salt = crypto.randomBytes(16).toString('hex');
-    const hash = await scrypt(password, salt, 64);
-    return `${salt}:${hash.toString('hex')}`;
-}
-
-function currentWeekStart() {
-    const today = new Date();
-    const monday = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
-    monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
-    return monday.toISOString().slice(0, 10);
-}
-
-async function createIndexes(db) {
-    await db.collection('users').createIndex({ username: 1 }, { unique: true });
-    await db.collection('recipes').createIndex({ authorId: 1 });
-    await db.collection('recipes').createIndex({ title: 'text', 'ingredients.name': 'text' });
-    await db.collection('plans').createIndex({ userId: 1, weekStart: 1 }, { unique: true });
-}
-
-async function insertIfMissing(collection, filter, document) {
-    await collection.updateOne(filter, { $setOnInsert: { ...filter, ...document } }, { upsert: true });
-    return collection.findOne(filter);
-}
-
 async function main() {
     const db = await database.connect();
     const now = new Date();
@@ -162,6 +135,31 @@ async function main() {
     });
 
     console.log(`Demo data ready: user "${DEMO_USER.username}", ${RECIPES.length} recipes, plan for week ${weekStart}`);
+}
+
+async function createIndexes(db) {
+    await db.collection('users').createIndex({ username: 1 }, { unique: true });
+    await db.collection('users').createIndex({ githubId: 1 }, { unique: true, sparse: true });
+    await db.collection('sessions').createIndex({ tokenHash: 1 }, { unique: true });
+    await db.collection('sessions').createIndex({ createdAt: 1 }, { expireAfterSeconds: config.sessionLifetimeSeconds });
+    await db.collection('githubLogins').createIndex({ state: 1 }, { unique: true });
+    await db.collection('githubLogins').createIndex({ appCodeHash: 1 }, { unique: true, sparse: true });
+    await db.collection('githubLogins').createIndex({ createdAt: 1 }, { expireAfterSeconds: config.github.loginLifetimeSeconds });
+    await db.collection('recipes').createIndex({ authorId: 1 });
+    await db.collection('recipes').createIndex({ title: 'text', 'ingredients.name': 'text' });
+    await db.collection('plans').createIndex({ userId: 1, weekStart: 1 }, { unique: true });
+}
+
+async function insertIfMissing(collection, filter, document) {
+    await collection.updateOne(filter, { $setOnInsert: { ...filter, ...document } }, { upsert: true });
+    return collection.findOne(filter);
+}
+
+function currentWeekStart() {
+    const today = new Date();
+    const monday = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
+    monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+    return monday.toISOString().slice(0, 10);
 }
 
 main()

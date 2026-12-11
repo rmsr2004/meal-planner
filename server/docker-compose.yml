@@ -1,5 +1,8 @@
+name: meal-planner
+
 services:
   mongo:
+    container_name: mongo-db
     image: mongo:8
     ports:
       - "27017:27017"
@@ -12,6 +15,7 @@ services:
       retries: 10
 
   server:
+    container_name: server
     build: .
     ports:
       - "3000:3000"
@@ -19,9 +23,9 @@ services:
       PORT: 3000
       MONGO_URL: mongodb://mongo:27017/meal-planner
     volumes:
-      - .:/app
+      - .:/app:z
       - /app/node_modules
-    command: [ "sh", "-c", "node demo-data.js && node --watch serve.js" ]
+    command: [ "sh", "-c", "node app/db/demo-data.js && node --watch server.js" ]
     depends_on:
       mongo:
         condition: service_healthy

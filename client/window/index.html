@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Meal Planner</title>
+    <link rel="stylesheet" href="shared/base.css">
+    <link rel="stylesheet" href="features/auth/auth.css">
+    <link rel="stylesheet" href="features/layout/shell.css">
+
+    <script src="shared/api.js" defer></script>
+    <script src="shared/forms.js" defer></script>
+    <script src="features/auth/auth-api.js" defer></script>
+    <script src="features/auth/login.js" defer></script>
+    <script src="features/auth/register.js" defer></script>
+    <script src="features/layout/shell.js" defer></script>
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+    <section class="login" id="auth" hidden>
+        <aside class="login-brand">
+            <p class="brand-name">Meal Planner</p>
+            <div class="brand-pitch">
+                <h1>Plan the week.<br>Shop once.</h1>
+                <ul>
+                    <li>Build a weekly menu from your own recipes</li>
+                    <li>Get a shopping list with every ingredient added up</li>
+                    <li>Keep it all in sync across your devices</li>
+                </ul>
+            </div>
+            <p class="brand-footer">Web Development 2026 · University of Coimbra</p>
+        </aside>
+
+        <div class="login-panel">
+            <form class="login-form" id="login-form" novalidate hidden>
+                <h2>Welcome back</h2>
+                <p class="subtitle">Log in to see your recipes and plans.</p>
+
+                <button type="button" class="github" id="github-login">Continue with GitHub</button>
+                <p class="github-waiting" hidden>Finish logging in on the GitHub page in your browser. <a href="#" id="cancel-github">Cancel</a></p>
+                <p class="divider">or</p>
+
+                <label for="login-username">Username</label>
+                <input id="login-username" name="username" autocomplete="username">
+
+                <label for="login-password">Password</label>
+                <input id="login-password" name="password" type="password" autocomplete="current-password">
+
+                <p class="form-error" role="alert" hidden></p>
+                <button type="submit" class="primary">Log in</button>
+
+                <p class="form-switch">New here? <a href="#" id="show-register">Create an account</a></p>
+            </form>
+
+            <form class="login-form" id="register-form" novalidate hidden>
+                <h2>Create an account</h2>
+                <p class="subtitle">Your recipes and plans will follow you to any device.</p>
+
+                <label for="register-username">Username</label>
+                <input id="register-username" name="username" autocomplete="username">
+
+                <label for="register-password">Password</label>
+                <input id="register-password" name="password" type="password" autocomplete="new-password">
+
+                <label for="register-confirmation">Confirm password</label>
+                <input id="register-confirmation" name="confirmation" type="password" autocomplete="new-password">
+
+                <p class="form-error" role="alert" hidden></p>
+                <button type="submit" class="primary">Create account</button>
+
+                <p class="form-switch">Already have an account? <a href="#" id="show-login">Log in</a></p>
+            </form>
+        </div>
+    </section>
+
+    <div class="shell" id="shell" hidden>
+        <nav class="sidebar">
+            <p class="sidebar-title">Meal Planner</p>
+
+            <div class="user-menu">
+                <div class="user-menu-popup" role="menu" hidden>
+                    <button type="button" role="menuitem" id="log-out">Log out</button>
+                </div>
+                <button type="button" class="user-badge" aria-haspopup="menu" aria-expanded="false">
+                    <span class="avatar" aria-hidden="true">
+                        <img class="avatar-image" alt="" hidden>
+                        <span class="avatar-initial"></span>
+                    </span>
+                    <span class="user-name"></span>
+                </button>
+            </div>
+        </nav>
+
+        <main class="content">
+            <section class="placeholder" id="welcome">
+                <h1></h1>
+                <p>You are logged in.</p>
+            </section>
+        </main>
+    </div>
+</body>
+
+</html>

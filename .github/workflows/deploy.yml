@@ -42,6 +42,9 @@ jobs:
               env:
                   PORT: ${{ secrets.PORT }}
                   MONGO_URL: ${{ secrets.MONGO_URL }}
+                  PUBLIC_URL: ${{ secrets.PUBLIC_URL }}
+                  CLIENT_ID_GITHUB: ${{ secrets.CLIENT_ID_GITHUB }}
+                  CLIENT_SECRET_GITHUB: ${{ secrets.CLIENT_SECRET_GITHUB }}
               run: |
                   for name in PORT MONGO_URL; do
                     [ -n "${!name}" ] || { echo "Missing GitHub secret: $name"; exit 1; }
@@ -50,6 +53,9 @@ jobs:
                   {
                     printf 'PORT=%s\n'      "$PORT"
                     printf 'MONGO_URL=%s\n' "$MONGO_URL"
+                    for name in PUBLIC_URL CLIENT_ID_GITHUB CLIENT_SECRET_GITHUB; do
+                      [ -z "${!name}" ] || printf '%s=%s\n' "$name" "${!name}"
+                    done
                   } > server/.env
 
             - name: Smoke test (app starts)
@@ -72,8 +78,8 @@ jobs:
                   export PORT=$TEST_APP_PORT
                   export MONGO_URL="mongodb://localhost:$TEST_MONGO_PORT/test"
 
-                  node server/demo-data.js
-                  node server/serve.js > "$TEST_DB/app.log" 2>&1 &
+                  node server/app/db/demo-data.js
+                  node server/server.js > "$TEST_DB/app.log" 2>&1 &
                   APP_PID=$!
 
                   for i in $(seq 1 30); do
@@ -96,7 +102,7 @@ jobs:
               id: restart
               run: |
                   screen -S nodejs -X quit 2>/dev/null || true
-                  screen -dmS nodejs bash -c 'node server/demo-data.js && node server/serve.js'
+                  screen -dmS nodejs bash -c 'node server/app/db/demo-data.js && node server/server.js'
 
             - name: Health check (deployed app)
               run: |
@@ -125,7 +131,7 @@ jobs:
                   pnpm install --frozen-lockfile --dir server
 
                   screen -S nodejs -X quit 2>/dev/null || true
-                  screen -dmS nodejs bash -c 'node server/demo-data.js && node server/serve.js'
+                  screen -dmS nodejs bash -c 'node server/app/db/demo-data.js && node server/server.js'
 
                   for i in $(seq 1 30); do
                     if curl -fsS "http://localhost:$APP_PORT$HEALTH_PATH" >/dev/null; then
