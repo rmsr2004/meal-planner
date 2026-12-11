@@ -1,18 +1,17 @@
+const config = require('../../../config.js');
 const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
 const { hashPassword, verifyPassword } = require('./passwords.js');
 const usersRepository = require('./users-repository.js');
 const { createSession } = require('./sessions.js');
 
-const USERNAME_PATTERN = /^[a-zA-Z0-9._-]{3,20}$/;
-const MIN_PASSWORD_LENGTH = 8;
-const MAX_PASSWORD_LENGTH = 128;
+const USERNAME_PATTERN = new RegExp(`^[a-zA-Z0-9._-]{${config.username.minLength},${config.username.maxLength}}$`);
 
 async function registerUser({ username, password }) {
     if (typeof username !== 'string' || !USERNAME_PATTERN.test(username)) {
         return failure(errors.INVALID_USERNAME);
     }
-    if (typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH || password.length > MAX_PASSWORD_LENGTH) {
+    if (typeof password !== 'string' || password.length < config.password.minLength || password.length > config.password.maxLength) {
         return failure(errors.INVALID_PASSWORD);
     }
 

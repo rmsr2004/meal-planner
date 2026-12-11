@@ -1,15 +1,14 @@
 const { json } = require('node:stream/consumers');
+const config = require('../../config.js');
 const errors = require('../shared/errors.js');
 const { success, failure } = require('../shared/result.js');
-
-const MAX_BODY_BYTES = 100 * 1024;
 
 async function readJsonBody(message) {
     const length = Number(message.headers['content-length']);
     if (!length) {
         return failure(errors.MISSING_CONTENT_LENGTH);
     }
-    if (length > MAX_BODY_BYTES) {
+    if (length > config.maxBodyBytes) {
         return failure(errors.BODY_TOO_LARGE);
     }
 

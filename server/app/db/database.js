@@ -1,7 +1,7 @@
 const { MongoClient } = require('mongodb');
 const config = require('../../config.js');
 
-const client = new MongoClient(config.mongoUrl, { serverSelectionTimeoutMS: 5000 });
+const client = new MongoClient(config.mongoUrl, { serverSelectionTimeoutMS: config.mongoTimeoutMs });
 let db;
 
 async function connect() {

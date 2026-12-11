@@ -1,10 +1,9 @@
 const crypto = require('node:crypto');
+const config = require('../../../config.js');
 const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
 const sessionsRepository = require('./sessions-repository.js');
 const usersRepository = require('./users-repository.js');
-
-const SESSION_LIFETIME_SECONDS = 7 * 24 * 60 * 60;
 
 async function createSession(userId) {
     const token = crypto.randomBytes(32).toString('hex');
@@ -22,7 +21,7 @@ async function requireUser(message) {
         return failure(errors.NOT_LOGGED_IN);
     }
 
-    const oldestValid = new Date(Date.now() - SESSION_LIFETIME_SECONDS * 1000);
+    const oldestValid = new Date(Date.now() - config.sessionLifetimeSeconds * 1000);
     const session = await sessionsRepository.findByTokenHashCreatedAfter(hashToken(token), oldestValid);
     const user = session && await usersRepository.findById(session.userId);
     if (!user) {
@@ -40,4 +39,4 @@ function hashToken(token) {
     return crypto.createHash('sha256').update(token).digest('hex');
 }
 
-module.exports = { SESSION_LIFETIME_SECONDS, createSession, deleteSession, readToken, requireUser };
+module.exports = { createSession, deleteSession, readToken, requireUser };

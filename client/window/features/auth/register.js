@@ -1,5 +1,4 @@
-const USERNAME_PATTERN = /^[a-zA-Z0-9._-]{3,20}$/;
-const MIN_PASSWORD_LENGTH = 8;
+const USERNAME_PATTERN = new RegExp(`^[a-zA-Z0-9._-]{${config.username.minLength},${config.username.maxLength}}$`);
 
 const registerForm = document.querySelector('#register-form');
 
@@ -16,12 +15,12 @@ function setupRegister({ onRegistered, onBackToLogin }) {
         const username = registerForm.username.value.trim();
         const password = registerForm.password.value;
         if (!USERNAME_PATTERN.test(username)) {
-            showFormError(registerForm, 'Username must be 3 to 20 letters, numbers, dots, dashes or underscores.');
+            showFormError(registerForm, `Username must be ${config.username.minLength} to ${config.username.maxLength} letters, numbers, dots, dashes or underscores.`);
             registerForm.username.focus();
             return;
         }
-        if (password.length < MIN_PASSWORD_LENGTH) {
-            showFormError(registerForm, `Password must be at least ${MIN_PASSWORD_LENGTH} characters long.`);
+        if (password.length < config.password.minLength) {
+            showFormError(registerForm, `Password must be at least ${config.password.minLength} characters long.`);
             registerForm.password.focus();
             return;
         }

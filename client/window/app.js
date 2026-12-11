@@ -1,4 +1,3 @@
-const TOKEN_KEY = 'sessionToken';
 const authScreen = document.querySelector('#auth');
 let session = null;
 
@@ -10,7 +9,7 @@ function startApp() {
 }
 
 async function restoreSession() {
-    const token = localStorage.getItem(TOKEN_KEY);
+    const token = localStorage.getItem(config.sessionStorageKey);
     if (!token) {
         showLogin();
         return;
@@ -30,7 +29,7 @@ async function restoreSession() {
 
 function startSession(newSession) {
     session = newSession;
-    localStorage.setItem(TOKEN_KEY, session.token);
+    localStorage.setItem(config.sessionStorageKey, session.token);
     showWelcomePlaceholder();
 }
 
@@ -66,5 +65,5 @@ function showOnly(view) {
 
 function endSession() {
     session = null;
-    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(config.sessionStorageKey);
 }
