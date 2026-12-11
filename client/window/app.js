@@ -1,11 +1,11 @@
 const TOKEN_KEY = 'sessionToken';
 const authScreen = document.querySelector('#auth');
-const welcome = document.querySelector('#welcome');
 let session = null;
 
 function startApp() {
     setupLogin({ onLoggedIn: startSession, onCreateAccount: showRegister });
     setupRegister({ onRegistered: startSession, onBackToLogin: () => showLogin() });
+    setupShell({ onLogout: handleLogout });
     restoreSession();
 }
 
@@ -34,9 +34,17 @@ function startSession(newSession) {
     showWelcomePlaceholder();
 }
 
+async function handleLogout() {
+    const { token } = session;
+    endSession();
+    showLogin();
+    await logout(token).catch(() => {});
+}
+
 function showWelcomePlaceholder() {
-    showOnly(welcome);
-    welcome.querySelector('h1').textContent = `Welcome, ${session.user.displayName}`;
+    showOnly(shell);
+    showUserBadge(session.user);
+    document.querySelector('#welcome h1').textContent = `Welcome, ${session.user.displayName}`;
 }
 
 function showLogin(message) {
@@ -50,10 +58,10 @@ function showRegister() {
 }
 
 function showOnly(view) {
-    authScreen.hidden = view === welcome;
+    authScreen.hidden = view === shell;
     loginForm.hidden = view !== loginForm;
     registerForm.hidden = view !== registerForm;
-    welcome.hidden = view !== welcome;
+    shell.hidden = view !== shell;
 }
 
 function endSession() {

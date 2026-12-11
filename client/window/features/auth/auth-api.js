@@ -9,3 +9,7 @@ function login(username, password) {
 function getCurrentUser(token) {
     return request('/auth/me', { token });
 }
+
+function logout(token) {
+    return request('/auth/logout', { method: 'POST', token });
+}

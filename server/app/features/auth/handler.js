@@ -1,7 +1,7 @@
 const { readJsonBody } = require('../../http/request.js');
 const { sendError, sendJson } = require('../../http/response.js');
 const { registerUser, logIn, toPublicUser } = require('./auth-service.js');
-const { requireUser } = require('./sessions.js');
+const { deleteSession, readToken, requireUser } = require('./sessions.js');
 
 async function handleRegister(message, response) {
     const body = await readJsonBody(message);
@@ -42,4 +42,12 @@ async function handleMe(message, response) {
     sendJson(response, 200, { user: toPublicUser(result.value) });
 }
 
-module.exports = { handleRegister, handleLogin, handleMe };
+async function handleLogout(message, response) {
+    const token = readToken(message);
+    if (token) {
+        await deleteSession(token);
+    }
+    response.writeHead(204).end();
+}
+
+module.exports = { handleRegister, handleLogin, handleMe, handleLogout };

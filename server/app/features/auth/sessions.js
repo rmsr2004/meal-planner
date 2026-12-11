@@ -12,6 +12,10 @@ async function createSession(userId) {
     return token;
 }
 
+async function deleteSession(token) {
+    await sessionsRepository.deleteByTokenHash(hashToken(token));
+}
+
 async function requireUser(message) {
     const token = readToken(message);
     if (!token) {
@@ -36,4 +40,4 @@ function hashToken(token) {
     return crypto.createHash('sha256').update(token).digest('hex');
 }
 
-module.exports = { SESSION_LIFETIME_SECONDS, createSession, requireUser };
+module.exports = { SESSION_LIFETIME_SECONDS, createSession, deleteSession, readToken, requireUser };

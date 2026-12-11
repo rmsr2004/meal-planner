@@ -7,12 +7,14 @@
     <title>Meal Planner</title>
     <link rel="stylesheet" href="shared/base.css">
     <link rel="stylesheet" href="features/auth/auth.css">
+    <link rel="stylesheet" href="features/layout/shell.css">
 
     <script src="shared/api.js" defer></script>
     <script src="shared/forms.js" defer></script>
     <script src="features/auth/auth-api.js" defer></script>
     <script src="features/auth/login.js" defer></script>
     <script src="features/auth/register.js" defer></script>
+    <script src="features/layout/shell.js" defer></script>
     <script src="app.js" defer></script>
 </head>
 
@@ -69,10 +71,28 @@
         </div>
     </section>
 
-    <section class="placeholder" id="welcome" hidden>
-        <h1></h1>
-        <p>You are logged in.</p>
-    </section>
+    <div class="shell" id="shell" hidden>
+        <nav class="sidebar">
+            <p class="sidebar-title">Meal Planner</p>
+
+            <div class="user-menu">
+                <div class="user-menu-popup" role="menu" hidden>
+                    <button type="button" role="menuitem" id="log-out">Log out</button>
+                </div>
+                <button type="button" class="user-badge" aria-haspopup="menu" aria-expanded="false">
+                    <span class="avatar" aria-hidden="true"></span>
+                    <span class="user-name"></span>
+                </button>
+            </div>
+        </nav>
+
+        <main class="content">
+            <section class="placeholder" id="welcome">
+                <h1></h1>
+                <p>You are logged in.</p>
+            </section>
+        </main>
+    </div>
 </body>
 
 </html>
