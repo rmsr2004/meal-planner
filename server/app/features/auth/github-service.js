@@ -127,14 +127,21 @@ async function fetchProfile(accessToken) {
         return null;
     }
 
-    const { id, login, name } = await response.json();
-    return { id, login, name };
+    const { id, login, name, avatar_url: avatarUrl } = await response.json();
+    return { id, login, name, avatarUrl: isHttpsUrl(avatarUrl) ? avatarUrl : undefined };
 }
 
-async function findOrCreateUser({ id, login, name }) {
+function isHttpsUrl(value) {
+    return typeof value === 'string' && value.startsWith('https://');
+}
+
+async function findOrCreateUser({ id, login, name, avatarUrl }) {
     const existing = await usersRepository.findByGithubId(id);
     if (existing) {
-        return existing;
+        if (existing.avatarUrl !== avatarUrl) {
+            await usersRepository.updateAvatarUrl(existing._id, avatarUrl);
+        }
+        return { ...existing, avatarUrl };
     }
 
     const username = usernameFromGithubLogin(login);
@@ -143,6 +150,7 @@ async function findOrCreateUser({ id, login, name }) {
             username: withAttemptSuffix(username, attempt),
             displayName: name || login,
             githubId: id,
+            avatarUrl,
             createdAt: new Date(),
         });
         if (created.success) {

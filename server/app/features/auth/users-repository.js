@@ -28,8 +28,12 @@ async function createIfUsernameFree(user) {
     }
 }
 
+async function updateAvatarUrl(id, avatarUrl) {
+    await users().updateOne({ _id: id }, { $set: { avatarUrl } });
+}
+
 function users() {
     return database.getDb().collection('users');
 }
 
-module.exports = { findById, findByUsername, findByGithubId, createIfUsernameFree };
+module.exports = { findById, findByUsername, findByGithubId, createIfUsernameFree, updateAvatarUrl };

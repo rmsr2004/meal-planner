@@ -48,7 +48,7 @@ async function startSessionFor(user) {
 }
 
 function toPublicUser(user) {
-    return { username: user.username, displayName: user.displayName };
+    return { username: user.username, displayName: user.displayName, avatarUrl: user.avatarUrl };
 }
 
 module.exports = { registerUser, logIn, toPublicUser };
