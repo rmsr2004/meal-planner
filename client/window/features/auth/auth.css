@@ -78,3 +78,15 @@
     outline: 2px solid var(--accent);
     outline-offset: 1px;
 }
+
+.form-switch {
+    margin: 1.25rem 0 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+.form-switch a {
+    color: var(--accent-dark);
+    font-weight: 600;
+}

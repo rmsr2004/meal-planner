@@ -1,6 +1,11 @@
 const loginForm = document.querySelector('#login-form');
 
-function setupLogin({ onLoggedIn }) {
+function setupLogin({ onLoggedIn, onCreateAccount }) {
+    loginForm.querySelector('#show-register').addEventListener('click', (event) => {
+        event.preventDefault();
+        onCreateAccount();
+    });
+
     loginForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         hideFormError(loginForm);

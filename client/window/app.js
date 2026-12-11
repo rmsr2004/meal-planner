@@ -3,7 +3,8 @@ const welcome = document.querySelector('#welcome');
 let session = null;
 
 function startApp() {
-    setupLogin({ onLoggedIn: startSession });
+    setupLogin({ onLoggedIn: startSession, onCreateAccount: showRegister });
+    setupRegister({ onRegistered: startSession, onBackToLogin: () => showLogin() });
     showLogin();
 }
 
@@ -22,8 +23,14 @@ function showLogin(message) {
     prepareLoginForm(message);
 }
 
+function showRegister() {
+    showOnly(registerForm);
+    prepareRegisterForm();
+}
+
 function showOnly(view) {
-    authScreen.hidden = view !== loginForm;
+    authScreen.hidden = view === welcome;
     loginForm.hidden = view !== loginForm;
+    registerForm.hidden = view !== registerForm;
     welcome.hidden = view !== welcome;
 }

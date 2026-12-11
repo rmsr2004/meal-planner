@@ -1,11 +1,25 @@
 const database = require('../../db/database.js');
 
+const DUPLICATE_KEY_ERROR = 11000;
+
 function findByUsername(username) {
     return users().findOne({ username });
+}
+
+async function createIfUsernameFree(user) {
+    try {
+        const { insertedId } = await users().insertOne(user);
+        return { ...user, _id: insertedId };
+    } catch (error) {
+        if (error.code === DUPLICATE_KEY_ERROR) {
+            return null;
+        }
+        throw error;
+    }
 }
 
 function users() {
     return database.getDb().collection('users');
 }
 
-module.exports = { findByUsername };
+module.exports = { findByUsername, createIfUsernameFree };

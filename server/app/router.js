@@ -1,9 +1,10 @@
 const { sendJson } = require('./http/response.js');
 const { handleHealth } = require('./features/health/handler.js');
-const { handleLogin } = require('./features/auth/handler.js');
+const { handleRegister, handleLogin } = require('./features/auth/handler.js');
 
 const routes = [
     { method: 'GET', path: '/health', handler: handleHealth, description: 'Returns 200 when the API and the database are up' },
+    { method: 'POST', path: '/auth/register', handler: handleRegister, description: 'Creates an account and logs it in; returns a session token' },
     { method: 'POST', path: '/auth/login', handler: handleLogin, description: 'Logs in with username and password; returns a session token' },
 ];
 
