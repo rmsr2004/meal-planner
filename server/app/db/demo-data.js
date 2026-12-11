@@ -1,8 +1,6 @@
-const crypto = require('node:crypto');
-const { promisify } = require('node:util');
 const database = require('./database.js');
-
-const scrypt = promisify(crypto.scrypt);
+const { hashPassword } = require('../features/auth/passwords.js');
+const { SESSION_LIFETIME_SECONDS } = require('../features/auth/sessions.js');
 
 const DEMO_USER = { username: 'ana', password: 'demo1234', displayName: 'Ana' };
 
@@ -109,12 +107,6 @@ function ingredient(name, quantity, unit = '') {
     return { name, quantity, unit };
 }
 
-async function hashPassword(password) {
-    const salt = crypto.randomBytes(16).toString('hex');
-    const hash = await scrypt(password, salt, 64);
-    return `${salt}:${hash.toString('hex')}`;
-}
-
 function currentWeekStart() {
     const today = new Date();
     const monday = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
@@ -124,6 +116,8 @@ function currentWeekStart() {
 
 async function createIndexes(db) {
     await db.collection('users').createIndex({ username: 1 }, { unique: true });
+    await db.collection('sessions').createIndex({ tokenHash: 1 }, { unique: true });
+    await db.collection('sessions').createIndex({ createdAt: 1 }, { expireAfterSeconds: SESSION_LIFETIME_SECONDS });
     await db.collection('recipes').createIndex({ authorId: 1 });
     await db.collection('recipes').createIndex({ title: 'text', 'ingredients.name': 'text' });
     await db.collection('plans').createIndex({ userId: 1, weekStart: 1 }, { unique: true });
