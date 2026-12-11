@@ -1,0 +1,80 @@
+.login {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+}
+
+.login-brand {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 4rem;
+    background: var(--brand-background);
+    color: var(--brand);
+}
+
+.brand-name {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.brand-pitch h1 {
+    margin: 0 0 1.5rem;
+    font-size: 3.2rem;
+    line-height: 1.1;
+}
+
+.brand-pitch ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.75rem;
+    font-size: 1.05rem;
+}
+
+.brand-footer {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.login-panel {
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+}
+
+.login-form {
+    width: min(100%, 26rem);
+    display: grid;
+}
+
+.login-form h2 {
+    margin: 0;
+    font-size: 2rem;
+}
+
+.subtitle {
+    margin: 0.25rem 0 1.75rem;
+    color: var(--muted);
+}
+
+.login-form label {
+    margin-bottom: 0.4rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.login-form input {
+    margin-bottom: 1.1rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: white;
+}
+
+.login-form input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
