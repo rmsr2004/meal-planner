@@ -1,53 +1,186 @@
 # meal-planner
 
-## Running with Docker
+Meal Planner is a desktop app for keeping recipes and planning the week's meals. It has two parts:
 
-### Prerequisites
+- **`server/`**: a Node.js 22 API built with the native `http` module, which stores its data in MongoDB.
+- **`client/`**: an Electron app that talks to the API.
 
-- [Docker](https://docs.docker.com/get-docker/) and Docker Compose installed.
+The project only uses the `mongodb` and `electron` libraries. Everything else uses Node's built-in modules.
 
-### Start the Application
+## Project structure
 
-The Docker setup is located in the `server/` directory and runs two services:
-- **mongo**: MongoDB 8 (`localhost:27017`) with persistent storage (`mongo-data` volume).
-- **server**: Node.js 22 backend (`http://localhost:3000`) running with `--watch` for live reload and automatic demo data seeding (`demo-data.js`).
+```
+client/
+  main.js            Electron main process: window, settings, GitHub login receiver
+  config.cfg         Client settings (see "Configuration")
+  window/
+    index.html       The single page
+    renderer.js      Preload: passes settings and the server URL to the page, then starts it
+    app.js           Decides which screen is shown
+    features/        One folder per feature (auth, layout, ...)
+    shared/          Code used by several features (API calls, forms, base styles)
+server/
+  server.js          Starts the HTTP server
+  config.cfg         Server settings (see "Configuration")
+  app/
+    router.js        List of routes
+    features/        One folder per feature (auth, health, ...)
+    http/            Request and response helpers
+    db/              MongoDB connection and demo data
+    shared/          Error catalogue and the Result helpers
+docs/
+  requirements.md    Features and requirements
+```
 
-1. Navigate to the `server` directory:
+## Running the server
 
-   ```bash
-   cd server
-   ```
+### With Docker or Podman (recommended)
 
-2. Build and start the containers:
+The setup in `server/` runs two containers:
 
-   ```bash
-   docker compose up --build
-   ```
+- **mongo**: MongoDB 8 on `localhost:27017`, with its data kept in the `mongo-data` volume.
+- **server**: the API on `http://localhost:3000`. It loads the demo data on start and reloads itself when the code changes (`node --watch`).
 
-   To run in the background (detached mode):
+```bash
+cd server
+docker compose up --build -d
+```
 
-   ```bash
-   docker compose up --build -d
-   ```
+With Podman, use `podman-compose` with the same arguments. The source folder is mounted with `:z`, so it also works on systems with SELinux (e.g. Fedora).
 
-3. Once running, the server is available at `http://localhost:3000`.
+Useful commands:
 
-### Useful Commands
+| Command | What it does |
+|---|---|
+| `docker compose logs -f` | Follow the logs |
+| `docker compose restart server` | Restart the API (needed after changing `server/.env`) |
+| `docker compose down` | Stop the containers |
+| `docker compose down -v` | Stop the containers and delete the MongoDB data |
 
-- **View logs** (when running in detached mode):
+### Without containers
 
-  ```bash
-  docker compose logs -f
-  ```
+You need Node.js 22, pnpm and a MongoDB server on `localhost:27017`.
 
-- **Stop the containers**:
+```bash
+cd server
+pnpm install
+pnpm seed      # creates the indexes and the demo data
+pnpm start
+```
 
-  ```bash
-  docker compose down
-  ```
+### Demo account
 
-- **Stop the containers and remove the MongoDB data volume**:
+The demo data creates the user **`ana`** with the password **`demo1234`**, together with some recipes and a weekly plan.
 
-  ```bash
-  docker compose down -v
-  ```
+## Running the client
+
+```bash
+cd client
+pnpm install
+pnpm start:local   # uses the server on http://localhost:3000
+pnpm start         # uses the deployed server (LIVE_SERVER_URL)
+```
+
+The page only works inside Electron, because it gets its settings from the preload (`renderer.js`).
+
+## Configuration
+
+Settings that can change live in a `config.cfg` file in each part, in `KEY=value` format. Secrets never go in `config.cfg`.
+
+### Server: `server/config.cfg`
+
+| Key | Meaning |
+|---|---|
+| `PORT` | Port the API listens on |
+| `PUBLIC_URL` | Address of the API as seen from the browser; used to build the GitHub callback URL |
+| `MAX_BODY_BYTES` | Largest accepted request body |
+| `MONGO_URL`, `MONGO_TIMEOUT_MS` | MongoDB connection string and how long to wait for it |
+| `SESSION_LIFETIME_SECONDS` | How long a login lasts (7 days) |
+| `USERNAME_MIN_LENGTH`, `USERNAME_MAX_LENGTH` | Username length rules |
+| `PASSWORD_MIN_LENGTH`, `PASSWORD_MAX_LENGTH` | Password length rules |
+| `OAUTH_URL_GITHUB`, `API_URL_GITHUB` | GitHub addresses |
+| `LOGIN_LIFETIME_SECONDS_GITHUB` | How long a GitHub login can take before it expires |
+| `REQUEST_TIMEOUT_MS_GITHUB` | Timeout for each request to GitHub |
+| `MAX_USERNAME_ATTEMPTS_GITHUB` | How many usernames to try (`ana`, `ana-2`, ...) for a new GitHub user |
+
+Values are read in this order, and the first one found wins:
+
+1. The process environment (e.g. `environment:` in `docker-compose.yml`)
+2. `server/.env`
+3. `server/config.cfg`
+
+### Server secrets: `server/.env`
+
+Secrets are only read from the environment or from `server/.env`, which is listed in `.gitignore` and must never be committed.
+
+```
+CLIENT_ID_GITHUB=...
+CLIENT_SECRET_GITHUB=...
+```
+
+Without these two values the server still runs, but **Continue with GitHub** answers that GitHub login is not available.
+
+### Client: `client/config.cfg`
+
+| Key | Meaning |
+|---|---|
+| `LIVE_SERVER_URL` | Server used by `pnpm start` |
+| `LOCAL_SERVER_URL` | Server used by `pnpm start:local` |
+| `LOGIN_TIMEOUT_MS_GITHUB` | How long the app waits for the GitHub login to finish |
+| `WINDOW_WIDTH`, `WINDOW_HEIGHT`, `WINDOW_MIN_WIDTH`, `WINDOW_MIN_HEIGHT` | Window size |
+| `SESSION_STORAGE_KEY` | Name under which the session token is kept |
+| `USERNAME_MIN_LENGTH`, `USERNAME_MAX_LENGTH`, `PASSWORD_MIN_LENGTH` | Checks done before calling the server; keep them equal to the server's |
+
+## Login with GitHub
+
+**Continue with GitHub** opens the GitHub page in the system browser:
+
+1. The app opens a temporary server on `127.0.0.1` and opens `/auth/github/start` in the browser.
+2. The server redirects to GitHub. After the user authorises, GitHub sends them back to `/auth/github/callback`.
+3. The server checks the login, finds or creates the user, and sends a one-time code to the app's temporary server.
+4. The app trades the code for a session token with `POST /auth/github/exchange`. The browser tab can then be closed.
+
+To enable it, create a GitHub OAuth App (*GitHub → Settings → Developer settings → OAuth Apps*) for each place the server runs:
+
+| Where | Homepage URL | Authorization callback URL |
+|---|---|---|
+| Local | `http://localhost:3000` | `http://localhost:3000/auth/github/callback` |
+| Deployed | the server's `PUBLIC_URL` | `<PUBLIC_URL>/auth/github/callback` |
+
+Put its Client ID and a Client secret in `server/.env` (locally) or in the repository secrets (deployed). The callback URL must match `PUBLIC_URL` exactly; otherwise GitHub shows "The redirect_uri is not associated with this application".
+
+## API
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/health` | `200` when the API and MongoDB are up |
+| `POST` | `/auth/register` | Creates an account and logs in |
+| `POST` | `/auth/login` | Logs in with username and password; returns a session token |
+| `GET` | `/auth/me` | Returns the logged-in user |
+| `POST` | `/auth/logout` | Ends the current session |
+| `GET` | `/auth/github/start` | Starts the GitHub login (opened in the browser) |
+| `GET` | `/auth/github/callback` | Where GitHub sends the user back |
+| `POST` | `/auth/github/exchange` | Trades the one-time code for a session token |
+
+Requests that need a login send the token in the `Authorization: Bearer <token>` header. Errors come back as `{ "error": "..." }` with a matching HTTP status.
+
+## Deployment
+
+Every push to `main` (except changes only to docs and `.md` files) runs `.github/workflows/deploy.yml` on the self-hosted runner. The workflow:
+
+1. installs the dependencies;
+2. writes `server/.env` from the repository secrets;
+3. starts the app against a throwaway database as a smoke test;
+4. restarts MongoDB if needed and the server;
+5. checks `/health`, and rolls back to the last good version if it fails.
+
+Repository secrets (*Settings → Secrets and variables → Actions*):
+
+| Secret | Required | Value |
+|---|---|---|
+| `PORT` | yes | Port of the API |
+| `MONGO_URL` | yes | MongoDB connection string |
+| `PUBLIC_URL` | for GitHub login | e.g. `http://10.17.0.211:3000`, without a trailing `/` |
+| `CLIENT_ID_GITHUB` | for GitHub login | Client ID of the deployed OAuth App |
+| `CLIENT_SECRET_GITHUB` | for GitHub login | Client secret of the deployed OAuth App |
+
