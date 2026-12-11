@@ -15,6 +15,13 @@ const errors = {
     NOT_LOGGED_IN: { code: 'NOT_LOGGED_IN', status: 401, message: 'You need to log in first' },
     SESSION_EXPIRED: { code: 'SESSION_EXPIRED', status: 401, message: 'Your session has expired. Log in again.' },
     USERNAME_TAKEN: { code: 'USERNAME_TAKEN', status: 409, message: 'Username already taken' },
+
+    GITHUB_INVALID_APP_PORT: { code: 'GITHUB_INVALID_APP_PORT', status: 400, message: 'The app did not say where to send the GitHub login result.' },
+    GITHUB_NOT_CONFIGURED: { code: 'GITHUB_NOT_CONFIGURED', status: 503, message: 'GitHub login is not available on this server' },
+    GITHUB_LOGIN_CANCELLED: { code: 'GITHUB_LOGIN_CANCELLED', status: 400, message: 'GitHub login was cancelled' },
+    GITHUB_STATE_INVALID: { code: 'GITHUB_STATE_INVALID', status: 400, message: 'The GitHub login expired or was already used. Try again.' },
+    GITHUB_LOGIN_FAILED: { code: 'GITHUB_LOGIN_FAILED', status: 502, message: 'Could not log in with GitHub. Try again.' },
+    GITHUB_APP_CODE_INVALID: { code: 'GITHUB_APP_CODE_INVALID', status: 400, message: 'The GitHub login expired or was already used. Try again.' },
 };
 
 module.exports = errors;

@@ -60,6 +60,53 @@
     color: var(--muted);
 }
 
+button.github {
+    padding: 0.85rem 1rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button.github:hover:not(:disabled) {
+    background: black;
+}
+
+button.github:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.github-waiting {
+    margin: 0.75rem 0 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.github-waiting a {
+    color: var(--accent-dark);
+    font-weight: 600;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.25rem 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.divider::before,
+.divider::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid var(--border);
+}
+
 .login-form label {
     margin-bottom: 0.4rem;
     font-size: 0.9rem;

@@ -9,6 +9,7 @@ const settings = parseEnv(fs.readFileSync(CONFIG_FILE, 'utf8'));
 const config = {
     liveServerUrl: readText('LIVE_SERVER_URL'),
     localServerUrl: readText('LOCAL_SERVER_URL'),
+    githubLoginTimeoutMs: readNumber('LOGIN_TIMEOUT_MS_GITHUB'),
     window: {
         width: readNumber('WINDOW_WIDTH'),
         height: readNumber('WINDOW_HEIGHT'),

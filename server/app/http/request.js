@@ -25,4 +25,10 @@ async function readJsonBody(message) {
     return success(body);
 }
 
-module.exports = { readJsonBody };
+function readCookie(message, name) {
+    const cookies = (message.headers.cookie ?? '').split(';').map((cookie) => cookie.trim().split('='));
+    const cookie = cookies.find(([cookieName]) => cookieName === name);
+    return cookie ? cookie[1] : null;
+}
+
+module.exports = { readJsonBody, readCookie };

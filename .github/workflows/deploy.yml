@@ -42,6 +42,9 @@ jobs:
               env:
                   PORT: ${{ secrets.PORT }}
                   MONGO_URL: ${{ secrets.MONGO_URL }}
+                  PUBLIC_URL: ${{ secrets.PUBLIC_URL }}
+                  CLIENT_ID_GITHUB: ${{ secrets.CLIENT_ID_GITHUB }}
+                  CLIENT_SECRET_GITHUB: ${{ secrets.CLIENT_SECRET_GITHUB }}
               run: |
                   for name in PORT MONGO_URL; do
                     [ -n "${!name}" ] || { echo "Missing GitHub secret: $name"; exit 1; }
@@ -50,6 +53,9 @@ jobs:
                   {
                     printf 'PORT=%s\n'      "$PORT"
                     printf 'MONGO_URL=%s\n' "$MONGO_URL"
+                    for name in PUBLIC_URL CLIENT_ID_GITHUB CLIENT_SECRET_GITHUB; do
+                      [ -z "${!name}" ] || printf '%s=%s\n' "$name" "${!name}"
+                    done
                   } > server/.env
 
             - name: Smoke test (app starts)

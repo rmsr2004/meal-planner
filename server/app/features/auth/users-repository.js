@@ -12,6 +12,10 @@ function findByUsername(username) {
     return users().findOne({ username });
 }
 
+function findByGithubId(githubId) {
+    return users().findOne({ githubId });
+}
+
 async function createIfUsernameFree(user) {
     try {
         const { insertedId } = await users().insertOne(user);
@@ -28,4 +32,4 @@ function users() {
     return database.getDb().collection('users');
 }
 
-module.exports = { findById, findByUsername, createIfUsernameFree };
+module.exports = { findById, findByUsername, findByGithubId, createIfUsernameFree };

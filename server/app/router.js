@@ -1,6 +1,8 @@
 const errors = require('./shared/errors.js');
 const { sendError } = require('./http/response.js');
-const { handleRegister, handleLogin, handleMe, handleLogout } = require('./features/auth/handler.js');
+const {
+    handleRegister, handleLogin, handleMe, handleLogout, handleGithubStart, handleGithubCallback, handleGithubExchange,
+} = require('./features/auth/handler.js');
 const { handleHealth } = require('./features/health/handler.js');
 
 const routes = [
@@ -9,6 +11,9 @@ const routes = [
     { method: 'POST', path: '/auth/login', handler: handleLogin, description: 'Logs in with username and password; returns a session token' },
     { method: 'GET', path: '/auth/me', handler: handleMe, description: 'Returns the logged-in user (used to restore the session on startup)' },
     { method: 'POST', path: '/auth/logout', handler: handleLogout, description: 'Deletes the current session' },
+    { method: 'GET', path: '/auth/github/start', handler: handleGithubStart, description: 'Opened in the browser by the app; redirects to GitHub to start the OAuth login' },
+    { method: 'GET', path: '/auth/github/callback', handler: handleGithubCallback, description: 'GitHub redirects here; sends a one-time code back to the app on 127.0.0.1' },
+    { method: 'POST', path: '/auth/github/exchange', handler: handleGithubExchange, description: 'Trades the one-time code for a session token' },
 ];
 
 async function router(message, response) {

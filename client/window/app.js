@@ -1,8 +1,8 @@
 const authScreen = document.querySelector('#auth');
 let session = null;
 
-function startApp() {
-    setupLogin({ onLoggedIn: startSession, onCreateAccount: showRegister });
+function startApp({ openGithubLogin, cancelGithubLogin }) {
+    setupLogin({ onLoggedIn: startSession, onCreateAccount: showRegister, openGithubLogin, cancelGithubLogin });
     setupRegister({ onRegistered: startSession, onBackToLogin: () => showLogin() });
     setupShell({ onLogout: handleLogout });
     restoreSession();
