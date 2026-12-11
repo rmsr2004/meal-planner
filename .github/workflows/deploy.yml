@@ -72,8 +72,8 @@ jobs:
                   export PORT=$TEST_APP_PORT
                   export MONGO_URL="mongodb://localhost:$TEST_MONGO_PORT/test"
 
-                  node server/demo-data.js
-                  node server/serve.js > "$TEST_DB/app.log" 2>&1 &
+                  node server/app/db/demo-data.js
+                  node server/server.js > "$TEST_DB/app.log" 2>&1 &
                   APP_PID=$!
 
                   for i in $(seq 1 30); do
@@ -96,7 +96,7 @@ jobs:
               id: restart
               run: |
                   screen -S nodejs -X quit 2>/dev/null || true
-                  screen -dmS nodejs bash -c 'node server/demo-data.js && node server/serve.js'
+                  screen -dmS nodejs bash -c 'node server/app/db/demo-data.js && node server/server.js'
 
             - name: Health check (deployed app)
               run: |
@@ -125,7 +125,7 @@ jobs:
                   pnpm install --frozen-lockfile --dir server
 
                   screen -S nodejs -X quit 2>/dev/null || true
-                  screen -dmS nodejs bash -c 'node server/demo-data.js && node server/serve.js'
+                  screen -dmS nodejs bash -c 'node server/app/db/demo-data.js && node server/server.js'
 
                   for i in $(seq 1 30); do
                     if curl -fsS "http://localhost:$APP_PORT$HEALTH_PATH" >/dev/null; then

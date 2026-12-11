@@ -12,4 +12,4 @@ COPY . .
 
 EXPOSE 3000
 
-CMD ["sh", "-c", "node demo-data.js && node serve.js"]
+CMD ["sh", "-c", "node app/db/demo-data.js && node server.js"]
