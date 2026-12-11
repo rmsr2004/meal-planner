@@ -28,27 +28,27 @@ Mockup: Login (p. 2); user badge at the bottom of the sidebar (p. 3–8).
 
 **Frontend**
 
-- [ ] FR-F1.1 Login screen with username and password fields and a **Log in** button.
-- [ ] FR-F1.2 "Create an account" link opens a registration form (username, password, password confirmation). *No mockup yet; follows the login screen's style.*
-- [ ] FR-F1.3 Show the server's validation errors inline (e.g. "Wrong username or password", "Username already taken").
-- [ ] FR-F1.4 Store the session token so the user stays logged in after restarting the app.
-- [ ] FR-F1.5 **Logout:** clicking the user badge (avatar + name, bottom-left of the sidebar) opens a small menu with **Log out**. Logging out clears the stored token and returns to the login screen.
-- [ ] FR-F1.6 *(Should)* **Continue with GitHub** button starts GitHub OAuth login.
+- [x] FR-F1.1 Login screen with username and password fields and a **Log in** button.
+- [x] FR-F1.2 "Create an account" link opens a registration form (username, password, password confirmation). *No mockup yet; follows the login screen's style.*
+- [x] FR-F1.3 Show the server's validation errors inline (e.g. "Wrong username or password", "Username already taken").
+- [x] FR-F1.4 Store the session token so the user stays logged in after restarting the app.
+- [x] FR-F1.5 **Logout:** clicking the user badge (avatar + name, bottom-left of the sidebar) opens a small menu with **Log out**. Logging out clears the stored token and returns to the login screen.
+- [x] FR-F1.6 *(Should)* **Continue with GitHub** button starts GitHub OAuth login.
 
 **Backend**
 
-- [ ] BR-F1.1 `POST /auth/register` creates a user. Usernames are unique. Passwords are stored hashed with `crypto.scrypt` and a random salt, never in plain text.
-- [ ] BR-F1.2 `POST /auth/login` creates a random session token (`crypto.randomBytes`), stores it in the `sessions` collection and returns it with basic user info.
-- [ ] BR-F1.3 `GET /auth/me` returns the current user (used to restore the session on startup).
-- [ ] BR-F1.4 `POST /auth/logout` deletes the session on the server. Sessions expire after 7 days (TTL index on `sessions.createdAt`).
-- [ ] BR-F1.5 *(Should)* GitHub OAuth flow creates or links a user from the GitHub account.
+- [x] BR-F1.1 `POST /auth/register` creates a user. Usernames are unique. Passwords are stored hashed with `crypto.scrypt` and a random salt, never in plain text.
+- [x] BR-F1.2 `POST /auth/login` creates a random session token (`crypto.randomBytes`), stores it in the `sessions` collection and returns it with basic user info.
+- [x] BR-F1.3 `GET /auth/me` returns the current user (used to restore the session on startup).
+- [x] BR-F1.4 `POST /auth/logout` deletes the session on the server. Sessions expire after 7 days (TTL index on `sessions.createdAt`).
+- [x] BR-F1.5 *(Should)* GitHub OAuth flow creates or links a user from the GitHub account.
 - Data: `users { _id, username, displayName, passwordHash, githubId?, createdAt }`, `sessions { token, userId, createdAt }`
 
 **Acceptance criteria**
 
-- [ ] A user can register, log in, close the app, reopen it, and still be logged in.
-- [ ] A wrong password shows an error and does not log in.
-- [ ] Log out in the user menu returns to the login screen, and protected screens are no longer reachable.
+- [x] A user can register, log in, close the app, reopen it, and still be logged in.
+- [x] A wrong password shows an error and does not log in.
+- [x] Log out in the user menu returns to the login screen, and protected screens are no longer reachable.
 
 ---
 
