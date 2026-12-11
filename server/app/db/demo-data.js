@@ -107,27 +107,6 @@ function ingredient(name, quantity, unit = '') {
     return { name, quantity, unit };
 }
 
-function currentWeekStart() {
-    const today = new Date();
-    const monday = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
-    monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
-    return monday.toISOString().slice(0, 10);
-}
-
-async function createIndexes(db) {
-    await db.collection('users').createIndex({ username: 1 }, { unique: true });
-    await db.collection('sessions').createIndex({ tokenHash: 1 }, { unique: true });
-    await db.collection('sessions').createIndex({ createdAt: 1 }, { expireAfterSeconds: SESSION_LIFETIME_SECONDS });
-    await db.collection('recipes').createIndex({ authorId: 1 });
-    await db.collection('recipes').createIndex({ title: 'text', 'ingredients.name': 'text' });
-    await db.collection('plans').createIndex({ userId: 1, weekStart: 1 }, { unique: true });
-}
-
-async function insertIfMissing(collection, filter, document) {
-    await collection.updateOne(filter, { $setOnInsert: { ...filter, ...document } }, { upsert: true });
-    return collection.findOne(filter);
-}
-
 async function main() {
     const db = await database.connect();
     const now = new Date();
@@ -156,6 +135,27 @@ async function main() {
     });
 
     console.log(`Demo data ready: user "${DEMO_USER.username}", ${RECIPES.length} recipes, plan for week ${weekStart}`);
+}
+
+async function createIndexes(db) {
+    await db.collection('users').createIndex({ username: 1 }, { unique: true });
+    await db.collection('sessions').createIndex({ tokenHash: 1 }, { unique: true });
+    await db.collection('sessions').createIndex({ createdAt: 1 }, { expireAfterSeconds: SESSION_LIFETIME_SECONDS });
+    await db.collection('recipes').createIndex({ authorId: 1 });
+    await db.collection('recipes').createIndex({ title: 'text', 'ingredients.name': 'text' });
+    await db.collection('plans').createIndex({ userId: 1, weekStart: 1 }, { unique: true });
+}
+
+async function insertIfMissing(collection, filter, document) {
+    await collection.updateOne(filter, { $setOnInsert: { ...filter, ...document } }, { upsert: true });
+    return collection.findOne(filter);
+}
+
+function currentWeekStart() {
+    const today = new Date();
+    const monday = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
+    monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+    return monday.toISOString().slice(0, 10);
 }
 
 main()

@@ -7,12 +7,6 @@ const routes = [
     { method: 'POST', path: '/auth/login', handler: handleLogin, description: 'Logs in with username and password; returns a session token' },
 ];
 
-function allowCrossOrigin(response) {
-    response.setHeader('Access-Control-Allow-Origin', '*');
-    response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-    response.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-}
-
 async function router(message, response) {
     allowCrossOrigin(response);
     if (message.method === 'OPTIONS') {
@@ -39,6 +33,12 @@ async function router(message, response) {
         }
         sendJson(response, status, { error: status >= 500 ? 'Internal server error' : error.message });
     }
+}
+
+function allowCrossOrigin(response) {
+    response.setHeader('Access-Control-Allow-Origin', '*');
+    response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    response.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 }
 
 module.exports = router;
