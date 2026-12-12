@@ -162,6 +162,8 @@ Put its Client ID and a Client secret in `server/.env` (locally) or in the repos
 | `GET` | `/auth/github/callback` | Where GitHub sends the user back |
 | `POST` | `/auth/github/exchange` | Trades the one-time code for a session token |
 | `GET` | `/plans/:weekStart` | Returns the plan for the week starting on that Monday (`YYYY-MM-DD`), or an empty plan |
+| `PUT` | `/plans/:weekStart/slots/:day/:meal` | Puts the recipe `{ recipeId }` in a slot, replacing any recipe already there; returns the updated plan |
+| `DELETE` | `/plans/:weekStart/slots/:day/:meal` | Clears a slot; returns the updated plan |
 
 Requests that need a login send the token in the `Authorization: Bearer <token>` header. Errors come back as `{ "error": "..." }` with a matching HTTP status.
 

@@ -127,7 +127,7 @@ Mockup: Planner (p. 4).
 **Backend**
 
 - [x] BR-F4.1 `GET /plans/:weekStart` returns the plan for the week starting on that Monday (`YYYY-MM-DD`), or an empty plan.
-- [ ] BR-F4.2 `PUT /plans/:weekStart/slots/:day/:meal` with `{ recipeId }` sets a slot. `DELETE` on the same path clears it.
+- [x] BR-F4.2 `PUT /plans/:weekStart/slots/:day/:meal` with `{ recipeId }` sets a slot. `DELETE` on the same path clears it.
 - Data: `plans { _id, userId, weekStart, slots: [{ day, meal, recipeId }] }`, unique on `(userId, weekStart)`.
 
 **Acceptance criteria**

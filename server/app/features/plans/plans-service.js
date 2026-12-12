@@ -1,3 +1,4 @@
+const { ObjectId } = require('mongodb');
 const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
 const plansRepository = require('./plans-repository.js');
@@ -5,14 +6,56 @@ const recipesRepository = require('../recipes/recipes-repository.js');
 
 const WEEK_START_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MONDAY = 1;
+const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const MEALS = ['breakfast', 'lunch', 'dinner'];
+const RECIPE_ID_PATTERN = /^[0-9a-f]{24}$/i;
 
 async function getPlan(userId, weekStart) {
     if (!isWeekStart(weekStart)) {
         return failure(errors.INVALID_WEEK_START);
     }
+    return success(await loadPlan(userId, weekStart));
+}
 
-    const plan = await plansRepository.findByUserAndWeek(userId, weekStart);
-    return success(await toPublicPlan(weekStart, plan?.slots ?? []));
+async function setSlot(userId, { weekStart, day, meal }, { recipeId }) {
+    const slot = validateSlot({ weekStart, day, meal });
+    if (!slot.success) {
+        return slot;
+    }
+    if (typeof recipeId !== 'string' || !RECIPE_ID_PATTERN.test(recipeId)) {
+        return failure(errors.INVALID_RECIPE_ID);
+    }
+
+    const recipe = await recipesRepository.findById(ObjectId.createFromHexString(recipeId));
+    if (!recipe) {
+        return failure(errors.RECIPE_NOT_FOUND);
+    }
+
+    await plansRepository.setSlot(userId, weekStart, { day, meal, recipeId: recipe._id });
+    return success(await loadPlan(userId, weekStart));
+}
+
+async function clearSlot(userId, { weekStart, day, meal }) {
+    const slot = validateSlot({ weekStart, day, meal });
+    if (!slot.success) {
+        return slot;
+    }
+
+    await plansRepository.clearSlot(userId, weekStart, { day, meal });
+    return success(await loadPlan(userId, weekStart));
+}
+
+function validateSlot({ weekStart, day, meal }) {
+    if (!isWeekStart(weekStart)) {
+        return failure(errors.INVALID_WEEK_START);
+    }
+    if (!DAYS.includes(day)) {
+        return failure(errors.INVALID_DAY);
+    }
+    if (!MEALS.includes(meal)) {
+        return failure(errors.INVALID_MEAL);
+    }
+    return success({ weekStart, day, meal });
 }
 
 function isWeekStart(text) {
@@ -21,6 +64,11 @@ function isWeekStart(text) {
     }
     const date = new Date(`${text}T00:00:00Z`);
     return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text) && date.getUTCDay() === MONDAY;
+}
+
+async function loadPlan(userId, weekStart) {
+    const plan = await plansRepository.findByUserAndWeek(userId, weekStart);
+    return toPublicPlan(weekStart, plan?.slots ?? []);
 }
 
 async function toPublicPlan(weekStart, slots) {
@@ -49,4 +97,4 @@ function countDistinctIngredients(recipes) {
     return new Set(names).size;
 }
 
-module.exports = { getPlan };
+module.exports = { getPlan, setSlot, clearSlot };
