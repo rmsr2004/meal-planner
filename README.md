@@ -164,6 +164,7 @@ Put its Client ID and a Client secret in `server/.env` (locally) or in the repos
 | `GET` | `/plans/:weekStart` | Returns the plan for the week starting on that Monday (`YYYY-MM-DD`), or an empty plan |
 | `PUT` | `/plans/:weekStart/slots/:day/:meal` | Puts the recipe `{ recipeId }` in a slot, replacing any recipe already there; returns the updated plan |
 | `DELETE` | `/plans/:weekStart/slots/:day/:meal` | Clears a slot; returns the updated plan |
+| `GET` | `/me/recipes` | Lists the recipes created by the logged-in user, sorted by title |
 
 Requests that need a login send the token in the `Authorization: Bearer <token>` header. Errors come back as `{ "error": "..." }` with a matching HTTP status.
 

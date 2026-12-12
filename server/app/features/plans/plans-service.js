@@ -3,6 +3,7 @@ const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
 const plansRepository = require('./plans-repository.js');
 const recipesRepository = require('../recipes/recipes-repository.js');
+const { toRecipeSummary } = require('../recipes/recipes-service.js');
 
 const WEEK_START_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MONDAY = 1;
@@ -86,10 +87,6 @@ async function toPublicPlan(weekStart, slots) {
             distinctIngredients: countDistinctIngredients(plannedSlots.map((slot) => slot.recipe)),
         },
     };
-}
-
-function toRecipeSummary(recipe) {
-    return { id: recipe._id.toString(), title: recipe.title, timeMin: recipe.timeMin };
 }
 
 function countDistinctIngredients(recipes) {

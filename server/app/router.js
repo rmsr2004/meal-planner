@@ -5,6 +5,7 @@ const {
 } = require('./features/auth/handler.js');
 const { handleHealth } = require('./features/health/handler.js');
 const { handleGetPlan, handleSetSlot, handleClearSlot } = require('./features/plans/handler.js');
+const { handleListOwnRecipes } = require('./features/recipes/handler.js');
 
 const routes = [
     { method: 'GET', path: '/health', handler: handleHealth, description: 'Returns 200 when the API and the database are up' },
@@ -18,6 +19,7 @@ const routes = [
     { method: 'GET', path: '/plans/:weekStart', handler: handleGetPlan, description: 'Returns the plan for the week starting on that Monday (YYYY-MM-DD), or an empty plan' },
     { method: 'PUT', path: '/plans/:weekStart/slots/:day/:meal', handler: handleSetSlot, description: 'Puts a recipe in a slot of the plan, replacing any recipe already there; returns the updated plan' },
     { method: 'DELETE', path: '/plans/:weekStart/slots/:day/:meal', handler: handleClearSlot, description: 'Clears a slot of the plan; returns the updated plan' },
+    { method: 'GET', path: '/me/recipes', handler: handleListOwnRecipes, description: 'Lists the recipes created by the logged-in user, sorted by title' },
 ];
 
 async function router(message, response) {
