@@ -4,6 +4,8 @@ const {
     handleRegister, handleLogin, handleMe, handleLogout, handleGithubStart, handleGithubCallback, handleGithubExchange,
 } = require('./features/auth/handler.js');
 const { handleHealth } = require('./features/health/handler.js');
+const { handleGetPlan, handleSetSlot, handleClearSlot } = require('./features/plans/handler.js');
+const { handleListOwnRecipes } = require('./features/recipes/handler.js');
 
 const routes = [
     { method: 'GET', path: '/health', handler: handleHealth, description: 'Returns 200 when the API and the database are up' },
@@ -14,6 +16,10 @@ const routes = [
     { method: 'GET', path: '/auth/github/start', handler: handleGithubStart, description: 'Opened in the browser by the app; redirects to GitHub to start the OAuth login' },
     { method: 'GET', path: '/auth/github/callback', handler: handleGithubCallback, description: 'GitHub redirects here; sends a one-time code back to the app on 127.0.0.1' },
     { method: 'POST', path: '/auth/github/exchange', handler: handleGithubExchange, description: 'Trades the one-time code for a session token' },
+    { method: 'GET', path: '/plans/:weekStart', handler: handleGetPlan, description: 'Returns the plan for the week starting on that Monday (YYYY-MM-DD), or an empty plan' },
+    { method: 'PUT', path: '/plans/:weekStart/slots/:day/:meal', handler: handleSetSlot, description: 'Puts a recipe in a slot of the plan, replacing any recipe already there; returns the updated plan' },
+    { method: 'DELETE', path: '/plans/:weekStart/slots/:day/:meal', handler: handleClearSlot, description: 'Clears a slot of the plan; returns the updated plan' },
+    { method: 'GET', path: '/me/recipes', handler: handleListOwnRecipes, description: 'Lists the recipes created by the logged-in user, sorted by title' },
 ];
 
 async function router(message, response) {
@@ -25,16 +31,14 @@ async function router(message, response) {
 
     try {
         const { pathname } = new URL(message.url, 'http://localhost');
-        const route = routes.find(
-            (candidate) => candidate.method === message.method && candidate.path === pathname,
-        );
+        const match = findRoute(message.method, pathname);
 
-        if (!route) {
+        if (!match) {
             sendError(response, errors.ROUTE_NOT_FOUND);
             return;
         }
 
-        await route.handler(message, response);
+        await match.route.handler(message, response, match.params);
     } catch (error) {
         console.error(error);
         sendError(response, errors.INTERNAL_ERROR);
@@ -45,6 +49,42 @@ function allowCrossOrigin(response) {
     response.setHeader('Access-Control-Allow-Origin', '*');
     response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
     response.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+}
+
+function findRoute(method, pathname) {
+    for (const route of routes) {
+        const params = route.method === method && matchPath(route.path, pathname);
+        if (params) {
+            return { route, params };
+        }
+    }
+    return null;
+}
+
+function matchPath(pattern, pathname) {
+    const patternSegments = pattern.split('/');
+    const pathSegments = pathname.split('/');
+    if (patternSegments.length !== pathSegments.length) {
+        return null;
+    }
+
+    const params = {};
+    for (const [index, patternSegment] of patternSegments.entries()) {
+        if (patternSegment.startsWith(':')) {
+            params[patternSegment.slice(1)] = decodeSegment(pathSegments[index]);
+        } else if (patternSegment !== pathSegments[index]) {
+            return null;
+        }
+    }
+    return Object.values(params).includes(null) ? null : params;
+}
+
+function decodeSegment(segment) {
+    try {
+        return decodeURIComponent(segment);
+    } catch {
+        return null;
+    }
 }
 
 module.exports = router;
