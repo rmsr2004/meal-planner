@@ -22,6 +22,8 @@ const errors = {
     GITHUB_STATE_INVALID: { code: 'GITHUB_STATE_INVALID', status: 400, message: 'The GitHub login expired or was already used. Try again.' },
     GITHUB_LOGIN_FAILED: { code: 'GITHUB_LOGIN_FAILED', status: 502, message: 'Could not log in with GitHub. Try again.' },
     GITHUB_APP_CODE_INVALID: { code: 'GITHUB_APP_CODE_INVALID', status: 400, message: 'The GitHub login expired or was already used. Try again.' },
+
+    INVALID_WEEK_START: { code: 'INVALID_WEEK_START', status: 400, message: 'Week must start on a Monday, written as YYYY-MM-DD' },
 };
 
 module.exports = errors;
