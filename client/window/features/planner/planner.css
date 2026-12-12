@@ -134,6 +134,96 @@
     color: var(--danger);
 }
 
+.recipe-picker {
+    width: min(32rem, 90vw);
+    padding: 1.5rem;
+    border: 0;
+    border-radius: var(--radius);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.15);
+    color: inherit;
+}
+
+.recipe-picker::backdrop {
+    background: rgb(0 0 0 / 0.3);
+}
+
+.picker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.picker-title {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.picker-close {
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--muted);
+    font-size: 1.4rem;
+    cursor: pointer;
+}
+
+.picker-close:hover {
+    background: var(--page);
+}
+
+.picker-search {
+    width: 100%;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.picker-search:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.picker-message {
+    margin: 1rem 0 0;
+    color: var(--muted);
+}
+
+.picker-list {
+    max-height: 20rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.picker-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    padding: 0.7rem 0.75rem;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.picker-item:hover,
+.picker-item:focus-visible {
+    background: var(--page);
+}
+
+.picker-item-time {
+    flex-shrink: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
 .planner-stats {
     display: flex;
     gap: 2rem;

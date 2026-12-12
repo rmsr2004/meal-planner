@@ -1,4 +1,7 @@
-const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const DAY_NAMES = {
+    mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday',
+};
+const DAYS = Object.keys(DAY_NAMES);
 const MEALS = ['breakfast', 'lunch', 'dinner'];
 
 const planner = document.querySelector('#planner');
@@ -31,18 +34,10 @@ function moveWeek(weeks) {
     loadWeek();
 }
 
-async function removeMenuSlot() {
+function removeMenuSlot() {
     const { weekStart, day, meal } = menuSlot;
     closeSlotMenu();
-    plannerError.hidden = true;
-    try {
-        const plan = await clearSlot(plannerToken, weekStart, day, meal);
-        if (plan.weekStart === toIsoDate(shownWeekStart)) {
-            renderPlan(plan);
-        }
-    } catch (problem) {
-        showPlannerError(problem.message);
-    }
+    changePlan(() => clearSlot(plannerToken, weekStart, day, meal));
 }
 
 function closeSlotMenu() {
@@ -52,6 +47,18 @@ function closeSlotMenu() {
     menuSlot.button.setAttribute('aria-expanded', 'false');
     slotMenu.hidden = true;
     menuSlot = null;
+}
+
+async function changePlan(sendChange) {
+    plannerError.hidden = true;
+    try {
+        const plan = await sendChange();
+        if (plan.weekStart === toIsoDate(shownWeekStart)) {
+            renderPlan(plan);
+        }
+    } catch (problem) {
+        showPlannerError(problem.message);
+    }
 }
 
 function openPlanner(token) {
@@ -141,6 +148,7 @@ function createSlot({ weekStart, day, meal, recipe }) {
     if (!recipe) {
         slot.className = 'slot empty';
         slot.textContent = '+ Add';
+        slot.addEventListener('click', () => fillSlot({ weekStart, day, meal }));
         return slot;
     }
 
@@ -157,6 +165,13 @@ function createSlot({ weekStart, day, meal, recipe }) {
         }
     });
     return slot;
+}
+
+async function fillSlot({ weekStart, day, meal }) {
+    const recipe = await pickRecipe(plannerToken, `Add to ${DAY_NAMES[day]} ${meal}`);
+    if (recipe) {
+        changePlan(() => setSlot(plannerToken, weekStart, day, meal, recipe.id));
+    }
 }
 
 function openSlotMenu(slot) {

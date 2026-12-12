@@ -16,7 +16,9 @@
     <script src="features/auth/login.js" defer></script>
     <script src="features/auth/register.js" defer></script>
     <script src="features/layout/shell.js" defer></script>
+    <script src="features/recipes/recipes-api.js" defer></script>
     <script src="features/planner/planner-api.js" defer></script>
+    <script src="features/planner/recipe-picker.js" defer></script>
     <script src="features/planner/planner.js" defer></script>
     <script src="app.js" defer></script>
 </head>
@@ -117,6 +119,16 @@
                     <button type="button" role="menuitem" id="replace-slot" disabled>Replace</button>
                     <button type="button" role="menuitem" class="danger" id="remove-slot">Remove</button>
                 </div>
+
+                <dialog class="recipe-picker" id="recipe-picker" aria-labelledby="picker-title">
+                    <header class="picker-header">
+                        <h2 class="picker-title" id="picker-title"></h2>
+                        <button type="button" class="picker-close" id="close-picker" aria-label="Close">×</button>
+                    </header>
+                    <input type="search" class="picker-search" placeholder="Search your recipes" aria-label="Search your recipes" autofocus>
+                    <p class="picker-message" hidden></p>
+                    <ul class="picker-list"></ul>
+                </dialog>
 
                 <footer class="planner-stats">
                     <span class="planned-meals"></span>
