@@ -25,16 +25,14 @@ async function router(message, response) {
 
     try {
         const { pathname } = new URL(message.url, 'http://localhost');
-        const route = routes.find(
-            (candidate) => candidate.method === message.method && candidate.path === pathname,
-        );
+        const match = findRoute(message.method, pathname);
 
-        if (!route) {
+        if (!match) {
             sendError(response, errors.ROUTE_NOT_FOUND);
             return;
         }
 
-        await route.handler(message, response);
+        await match.route.handler(message, response, match.params);
     } catch (error) {
         console.error(error);
         sendError(response, errors.INTERNAL_ERROR);
@@ -45,6 +43,42 @@ function allowCrossOrigin(response) {
     response.setHeader('Access-Control-Allow-Origin', '*');
     response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
     response.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+}
+
+function findRoute(method, pathname) {
+    for (const route of routes) {
+        const params = route.method === method && matchPath(route.path, pathname);
+        if (params) {
+            return { route, params };
+        }
+    }
+    return null;
+}
+
+function matchPath(pattern, pathname) {
+    const patternSegments = pattern.split('/');
+    const pathSegments = pathname.split('/');
+    if (patternSegments.length !== pathSegments.length) {
+        return null;
+    }
+
+    const params = {};
+    for (const [index, patternSegment] of patternSegments.entries()) {
+        if (patternSegment.startsWith(':')) {
+            params[patternSegment.slice(1)] = decodeSegment(pathSegments[index]);
+        } else if (patternSegment !== pathSegments[index]) {
+            return null;
+        }
+    }
+    return Object.values(params).includes(null) ? null : params;
+}
+
+function decodeSegment(segment) {
+    try {
+        return decodeURIComponent(segment);
+    } catch {
+        return null;
+    }
 }
 
 module.exports = router;
