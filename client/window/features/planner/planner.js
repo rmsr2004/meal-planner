@@ -20,6 +20,7 @@ function setupPlanner() {
     planner.querySelector('#previous-week').addEventListener('click', () => moveWeek(-1));
     planner.querySelector('#next-week').addEventListener('click', () => moveWeek(1));
 
+    slotMenu.querySelector('#replace-slot').addEventListener('click', replaceMenuSlot);
     slotMenu.querySelector('#remove-slot').addEventListener('click', removeMenuSlot);
     document.addEventListener('click', closeSlotMenu);
     document.addEventListener('keydown', (event) => {
@@ -32,6 +33,12 @@ function setupPlanner() {
 function moveWeek(weeks) {
     shownWeekStart = addDays(shownWeekStart, weeks * DAYS.length);
     loadWeek();
+}
+
+function replaceMenuSlot() {
+    const slot = menuSlot;
+    closeSlotMenu();
+    chooseRecipeForSlot(slot, 'Replace');
 }
 
 function removeMenuSlot() {
@@ -148,7 +155,7 @@ function createSlot({ weekStart, day, meal, recipe }) {
     if (!recipe) {
         slot.className = 'slot empty';
         slot.textContent = '+ Add';
-        slot.addEventListener('click', () => fillSlot({ weekStart, day, meal }));
+        slot.addEventListener('click', () => chooseRecipeForSlot({ weekStart, day, meal }, 'Add to'));
         return slot;
     }
 
@@ -167,8 +174,8 @@ function createSlot({ weekStart, day, meal, recipe }) {
     return slot;
 }
 
-async function fillSlot({ weekStart, day, meal }) {
-    const recipe = await pickRecipe(plannerToken, `Add to ${DAY_NAMES[day]} ${meal}`);
+async function chooseRecipeForSlot({ weekStart, day, meal }, action) {
+    const recipe = await pickRecipe(plannerToken, `${action} ${DAY_NAMES[day]} ${meal}`);
     if (recipe) {
         changePlan(() => setSlot(plannerToken, weekStart, day, meal, recipe.id));
     }
