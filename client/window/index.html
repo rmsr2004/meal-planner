@@ -79,6 +79,10 @@
         <nav class="sidebar">
             <p class="sidebar-title">Meal Planner</p>
 
+            <ul class="nav-list">
+                <li><button type="button" class="nav-item" data-screen="planner">Planner</button></li>
+            </ul>
+
             <div class="user-menu">
                 <div class="user-menu-popup" role="menu" hidden>
                     <button type="button" role="menuitem" id="log-out">Log out</button>
@@ -94,9 +98,8 @@
         </nav>
 
         <main class="content">
-            <section class="placeholder" id="welcome">
-                <h1></h1>
-                <p>You are logged in.</p>
+            <section class="screen" id="planner" hidden>
+                <h1>Planner</h1>
             </section>
         </main>
     </div>
