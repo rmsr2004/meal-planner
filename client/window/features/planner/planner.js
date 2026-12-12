@@ -11,6 +11,16 @@ const distinctIngredients = planner.querySelector('.distinct-ingredients');
 let plannerToken = null;
 let shownWeekStart = null;
 
+function setupPlanner() {
+    planner.querySelector('#previous-week').addEventListener('click', () => moveWeek(-1));
+    planner.querySelector('#next-week').addEventListener('click', () => moveWeek(1));
+}
+
+function moveWeek(weeks) {
+    shownWeekStart = addDays(shownWeekStart, weeks * DAYS.length);
+    loadWeek();
+}
+
 function openPlanner(token) {
     plannerToken = token;
     shownWeekStart = currentWeekStart();
@@ -23,14 +33,18 @@ function currentWeekStart() {
 }
 
 async function loadWeek() {
-    weekRange.textContent = formatWeekRange(shownWeekStart);
+    const weekStart = shownWeekStart;
+    weekRange.textContent = formatWeekRange(weekStart);
     plannerError.hidden = true;
     try {
-        renderPlan(await getPlan(plannerToken, toIsoDate(shownWeekStart)));
+        const plan = await getPlan(plannerToken, toIsoDate(weekStart));
+        if (weekStart === shownWeekStart) {
+            renderPlan(plan);
+        }
     } catch (problem) {
-        clearPlan();
-        plannerError.textContent = problem.message;
-        plannerError.hidden = false;
+        if (weekStart === shownWeekStart) {
+            showPlanError(problem.message);
+        }
     }
 }
 
@@ -101,8 +115,10 @@ function createSlot(recipe) {
     return slot;
 }
 
-function clearPlan() {
+function showPlanError(message) {
     plannerGrid.replaceChildren();
     plannedMeals.textContent = '';
     distinctIngredients.textContent = '';
+    plannerError.textContent = message;
+    plannerError.hidden = false;
 }
