@@ -45,6 +45,7 @@ function showShell() {
     showOnly(shell);
     showUserBadge(session.user);
     showScreen(START_SCREEN);
+    openPlanner(session.token);
 }
 
 function showLogin(message) {

@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="shared/base.css">
     <link rel="stylesheet" href="features/auth/auth.css">
     <link rel="stylesheet" href="features/layout/shell.css">
+    <link rel="stylesheet" href="features/planner/planner.css">
 
     <script src="shared/api.js" defer></script>
     <script src="shared/forms.js" defer></script>
@@ -15,6 +16,8 @@
     <script src="features/auth/login.js" defer></script>
     <script src="features/auth/register.js" defer></script>
     <script src="features/layout/shell.js" defer></script>
+    <script src="features/planner/planner-api.js" defer></script>
+    <script src="features/planner/planner.js" defer></script>
     <script src="app.js" defer></script>
 </head>
 
@@ -98,8 +101,21 @@
         </nav>
 
         <main class="content">
-            <section class="screen" id="planner" hidden>
-                <h1>Planner</h1>
+            <section class="screen planner" id="planner" hidden>
+                <header class="planner-header">
+                    <h1 class="week-range"></h1>
+                    <button type="button" class="week-button" id="previous-week" aria-label="Previous week">‹</button>
+                    <button type="button" class="week-button" id="next-week" aria-label="Next week">›</button>
+                    <button type="button" class="primary" id="generate-shopping-list">Generate shopping list</button>
+                </header>
+
+                <p class="form-error" role="alert" hidden></p>
+                <div class="planner-grid"></div>
+
+                <footer class="planner-stats">
+                    <span class="planned-meals"></span>
+                    <span class="distinct-ingredients"></span>
+                </footer>
             </section>
         </main>
     </div>

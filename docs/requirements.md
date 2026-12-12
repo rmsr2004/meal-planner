@@ -117,11 +117,11 @@ Mockup: Planner (p. 4).
 
 **Frontend**
 
-- [ ] FR-F4.1 Grid of 7 days (Mon–Sun) × 3 meals (Breakfast, Lunch, Dinner). Filled slots show the recipe title and time.
+- [x] FR-F4.1 Grid of 7 days (Mon–Sun) × 3 meals (Breakfast, Lunch, Dinner). Filled slots show the recipe title and time.
 - [ ] FR-F4.2 Header shows the week range (e.g. "Nov 23 – 29"), with **‹ / ›** buttons to move between weeks. It opens on the current week.
 - [ ] FR-F4.3 An empty slot shows **+ Add**, which opens a recipe picker (search your own recipes and favourites).
 - [ ] FR-F4.4 A filled slot can be opened (recipe detail), replaced or removed.
-- [ ] FR-F4.5 Footer stats: "X of 21 meals planned" and "N different ingredients".
+- [x] FR-F4.5 Footer stats: "X of 21 meals planned" and "N different ingredients".
 - [ ] FR-F4.6 **Generate shopping list** builds the list for the shown week and opens it (F5).
 
 **Backend**

@@ -1,0 +1,107 @@
+.planner {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.planner-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 2rem;
+}
+
+.week-range {
+    margin: 0 0.6rem 0 0;
+    font-size: 2rem;
+}
+
+.week-button {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: white;
+    color: inherit;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.week-button:hover {
+    background: var(--page);
+}
+
+.planner-header button.primary {
+    margin-left: auto;
+}
+
+.planner-grid {
+    display: grid;
+    grid-template-columns: 7rem repeat(7, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    gap: 0.6rem;
+}
+
+.day-label {
+    padding-bottom: 0.4rem;
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.meal-label {
+    align-self: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.slot {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 7rem;
+    padding: 0.75rem;
+    border-radius: var(--radius);
+    text-align: left;
+    cursor: pointer;
+}
+
+.slot.empty {
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed var(--border);
+    background: none;
+    color: var(--muted);
+}
+
+.slot.empty:hover {
+    background: white;
+}
+
+.slot.filled {
+    border: 1px solid var(--planned-border);
+    background: var(--planned-background);
+    color: var(--planned);
+}
+
+.slot.filled:hover {
+    border-color: var(--planned);
+}
+
+.slot-title {
+    font-weight: 600;
+}
+
+.slot-time {
+    font-size: 0.85rem;
+}
+
+.planner-stats {
+    display: flex;
+    gap: 2rem;
+    margin-top: auto;
+    padding-top: 2rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
