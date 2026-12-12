@@ -1,4 +1,5 @@
 .planner {
+    position: relative;
     display: flex;
     flex-direction: column;
     min-height: 100vh;
@@ -95,6 +96,42 @@
 
 .slot-time {
     font-size: 0.85rem;
+}
+
+.slot-menu {
+    position: absolute;
+    z-index: 1;
+    margin-top: 0.3rem;
+    padding: 0.3rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: white;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
+}
+
+.slot-menu button {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.slot-menu button:hover:not(:disabled) {
+    background: var(--page);
+}
+
+.slot-menu button:disabled {
+    color: var(--muted);
+    opacity: 0.6;
+    cursor: default;
+}
+
+.slot-menu .danger {
+    color: var(--danger);
 }
 
 .planner-stats {
