@@ -132,8 +132,8 @@ Mockup: Planner (p. 4).
 
 **Acceptance criteria**
 
-- [ ] Plans for different weeks are independent, and navigating back shows the earlier plan unchanged.
-- [ ] Footer counts update immediately after adding or removing a meal.
+- [x] Plans for different weeks are independent, and navigating back shows the earlier plan unchanged.
+- [x] Footer counts update immediately after adding or removing a meal.
 
 ---
 
