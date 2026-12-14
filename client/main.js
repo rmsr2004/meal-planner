@@ -4,7 +4,7 @@ const path = require('node:path');
 const config = require('./config.js');
 
 const GITHUB_DONE_PATH = '/github-done';
-const TITLE_BAR_OVERLAY = { color: '#f6f6f4', symbolColor: '#1c1c1a', height: 40 };
+const TITLE_BAR_OVERLAY = { color: '#00000000', symbolColor: '#1c1c1a', height: 40 };
 
 let pendingGithubLogin = null;
 
