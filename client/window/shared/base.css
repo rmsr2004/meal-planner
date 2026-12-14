@@ -42,6 +42,20 @@ input {
     font: inherit;
 }
 
+.titlebar {
+    position: fixed;
+    inset: 0 0 auto;
+    height: max(var(--window-controls-left-height), var(--window-controls-right-height));
+    pointer-events: none;
+    -webkit-app-region: drag;
+}
+
+button,
+input,
+a {
+    -webkit-app-region: no-drag;
+}
+
 [hidden] {
     display: none !important;
 }
