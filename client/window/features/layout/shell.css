@@ -7,7 +7,7 @@
 .sidebar {
     display: flex;
     flex-direction: column;
-    padding: max(1.5rem, var(--window-controls-left-height)) 1rem 1.5rem;
+    padding: max(1.5rem, calc(var(--titlebar-height) + 1rem)) 1rem 1.5rem;
     border-right: 1px solid var(--border);
     background: white;
 }
@@ -126,5 +126,5 @@
 }
 
 .screen {
-    padding: max(2.5rem, var(--window-controls-right-height)) 2.5rem 2.5rem;
+    padding: max(2.5rem, calc(var(--titlebar-height) + 1rem)) 2.5rem 2.5rem;
 }

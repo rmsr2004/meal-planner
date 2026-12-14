@@ -12,17 +12,16 @@
     --planned-background: #e6efe9;
     --planned-border: #c6dbcd;
     --radius: 10px;
-    --window-controls-left-height: 0px;
-    --window-controls-right-height: 0px;
+    --titlebar-height: 0px;
 }
 
 .platform-darwin {
-    --window-controls-left-height: 40px;
+    --titlebar-height: 40px;
 }
 
 .platform-win32,
 .platform-linux {
-    --window-controls-right-height: env(titlebar-area-height, 0px);
+    --titlebar-height: env(titlebar-area-height, 0px);
 }
 
 * {
@@ -45,7 +44,7 @@ input {
 .titlebar {
     position: fixed;
     inset: 0 0 auto;
-    height: max(var(--window-controls-left-height), var(--window-controls-right-height));
+    height: var(--titlebar-height);
     pointer-events: none;
     -webkit-app-region: drag;
 }
