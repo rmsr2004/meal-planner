@@ -12,6 +12,17 @@
     --planned-background: #e6efe9;
     --planned-border: #c6dbcd;
     --radius: 10px;
+    --window-controls-left-height: 0px;
+    --window-controls-right-height: 0px;
+}
+
+.platform-darwin {
+    --window-controls-left-height: 40px;
+}
+
+.platform-win32,
+.platform-linux {
+    --window-controls-right-height: env(titlebar-area-height, 0px);
 }
 
 * {
