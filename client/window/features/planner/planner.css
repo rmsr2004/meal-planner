@@ -1,0 +1,234 @@
+.planner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.planner-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 2rem;
+}
+
+.week-range {
+    margin: 0 0.6rem 0 0;
+    font-size: 2rem;
+}
+
+.week-button {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: white;
+    color: inherit;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.week-button:hover {
+    background: var(--page);
+}
+
+.planner-header button.primary {
+    margin-left: auto;
+}
+
+.planner-grid {
+    display: grid;
+    grid-template-columns: 7rem repeat(7, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    gap: 0.6rem;
+}
+
+.day-label {
+    padding-bottom: 0.4rem;
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.meal-label {
+    align-self: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.slot {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 7rem;
+    padding: 0.75rem;
+    border-radius: var(--radius);
+    text-align: left;
+    cursor: pointer;
+}
+
+.slot.empty {
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed var(--border);
+    background: none;
+    color: var(--muted);
+}
+
+.slot.empty:hover {
+    background: white;
+}
+
+.slot.filled {
+    border: 1px solid var(--planned-border);
+    background: var(--planned-background);
+    color: var(--planned);
+}
+
+.slot.filled:hover {
+    border-color: var(--planned);
+}
+
+.slot-title {
+    font-weight: 600;
+}
+
+.slot-time {
+    font-size: 0.85rem;
+}
+
+.slot-menu {
+    position: absolute;
+    z-index: 1;
+    margin-top: 0.3rem;
+    padding: 0.3rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: white;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
+}
+
+.slot-menu button {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.slot-menu button:hover:not(:disabled) {
+    background: var(--page);
+}
+
+.slot-menu button:disabled {
+    color: var(--muted);
+    opacity: 0.6;
+    cursor: default;
+}
+
+.slot-menu .danger {
+    color: var(--danger);
+}
+
+.recipe-picker {
+    width: min(32rem, 90vw);
+    padding: 1.5rem;
+    border: 0;
+    border-radius: var(--radius);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.15);
+    color: inherit;
+}
+
+.recipe-picker::backdrop {
+    background: rgb(0 0 0 / 0.3);
+}
+
+.picker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.picker-title {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.picker-close {
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--muted);
+    font-size: 1.4rem;
+    cursor: pointer;
+}
+
+.picker-close:hover {
+    background: var(--page);
+}
+
+.picker-search {
+    width: 100%;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.picker-search:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.picker-message {
+    margin: 1rem 0 0;
+    color: var(--muted);
+}
+
+.picker-list {
+    max-height: 20rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.picker-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    padding: 0.7rem 0.75rem;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.picker-item:hover,
+.picker-item:focus-visible {
+    background: var(--page);
+}
+
+.picker-item-time {
+    flex-shrink: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.planner-stats {
+    display: flex;
+    gap: 2rem;
+    margin-top: auto;
+    padding-top: 2rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+}

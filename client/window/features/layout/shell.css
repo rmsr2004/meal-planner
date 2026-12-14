@@ -18,6 +18,35 @@
     font-weight: 700;
 }
 
+.nav-list {
+    display: grid;
+    gap: 0.25rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nav-item {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nav-item:hover {
+    background: var(--page);
+}
+
+.nav-item[aria-current] {
+    background: var(--brand-background);
+    color: var(--accent);
+    font-weight: 600;
+}
+
 .user-menu {
     position: relative;
     margin-top: auto;
@@ -96,9 +125,6 @@
     background: var(--page);
 }
 
-.placeholder {
-    display: grid;
-    place-content: center;
-    min-height: 100vh;
-    text-align: center;
+.screen {
+    padding: 2.5rem;
 }

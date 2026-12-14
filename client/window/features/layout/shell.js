@@ -3,9 +3,15 @@ const userBadge = shell.querySelector('.user-badge');
 const userMenu = shell.querySelector('.user-menu-popup');
 const avatarImage = shell.querySelector('.avatar-image');
 const avatarInitial = shell.querySelector('.avatar-initial');
+const navItems = shell.querySelectorAll('.nav-item');
+const screens = shell.querySelectorAll('.screen');
 
 function setupShell({ onLogout }) {
     avatarImage.addEventListener('error', () => showAvatarImage(false));
+
+    for (const navItem of navItems) {
+        navItem.addEventListener('click', () => showScreen(navItem.dataset.screen));
+    }
 
     userBadge.addEventListener('click', (event) => {
         event.stopPropagation();
@@ -22,6 +28,19 @@ function setupShell({ onLogout }) {
         setMenuOpen(false);
         onLogout();
     });
+}
+
+function showScreen(name) {
+    for (const screen of screens) {
+        screen.hidden = screen.id !== name;
+    }
+    for (const navItem of navItems) {
+        if (navItem.dataset.screen === name) {
+            navItem.setAttribute('aria-current', 'page');
+        } else {
+            navItem.removeAttribute('aria-current');
+        }
+    }
 }
 
 function setMenuOpen(open) {

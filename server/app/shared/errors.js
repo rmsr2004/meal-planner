@@ -22,6 +22,12 @@ const errors = {
     GITHUB_STATE_INVALID: { code: 'GITHUB_STATE_INVALID', status: 400, message: 'The GitHub login expired or was already used. Try again.' },
     GITHUB_LOGIN_FAILED: { code: 'GITHUB_LOGIN_FAILED', status: 502, message: 'Could not log in with GitHub. Try again.' },
     GITHUB_APP_CODE_INVALID: { code: 'GITHUB_APP_CODE_INVALID', status: 400, message: 'The GitHub login expired or was already used. Try again.' },
+
+    INVALID_WEEK_START: { code: 'INVALID_WEEK_START', status: 400, message: 'Week must start on a Monday, written as YYYY-MM-DD' },
+    INVALID_DAY: { code: 'INVALID_DAY', status: 400, message: 'Day must be one of mon, tue, wed, thu, fri, sat, sun' },
+    INVALID_MEAL: { code: 'INVALID_MEAL', status: 400, message: 'Meal must be one of breakfast, lunch, dinner' },
+    INVALID_RECIPE_ID: { code: 'INVALID_RECIPE_ID', status: 400, message: 'recipeId must be a valid recipe id' },
+    RECIPE_NOT_FOUND: { code: 'RECIPE_NOT_FOUND', status: 404, message: 'Recipe not found' },
 };
 
 module.exports = errors;

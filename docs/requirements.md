@@ -117,23 +117,23 @@ Mockup: Planner (p. 4).
 
 **Frontend**
 
-- [ ] FR-F4.1 Grid of 7 days (Mon–Sun) × 3 meals (Breakfast, Lunch, Dinner). Filled slots show the recipe title and time.
-- [ ] FR-F4.2 Header shows the week range (e.g. "Nov 23 – 29"), with **‹ / ›** buttons to move between weeks. It opens on the current week.
-- [ ] FR-F4.3 An empty slot shows **+ Add**, which opens a recipe picker (search your own recipes and favourites).
+- [x] FR-F4.1 Grid of 7 days (Mon–Sun) × 3 meals (Breakfast, Lunch, Dinner). Filled slots show the recipe title and time.
+- [x] FR-F4.2 Header shows the week range (e.g. "Nov 23 – 29"), with **‹ / ›** buttons to move between weeks. It opens on the current week.
+- [x] FR-F4.3 An empty slot shows **+ Add**, which opens a recipe picker (search your own recipes and favourites).
 - [ ] FR-F4.4 A filled slot can be opened (recipe detail), replaced or removed.
-- [ ] FR-F4.5 Footer stats: "X of 21 meals planned" and "N different ingredients".
+- [x] FR-F4.5 Footer stats: "X of 21 meals planned" and "N different ingredients".
 - [ ] FR-F4.6 **Generate shopping list** builds the list for the shown week and opens it (F5).
 
 **Backend**
 
-- [ ] BR-F4.1 `GET /plans/:weekStart` returns the plan for the week starting on that Monday (`YYYY-MM-DD`), or an empty plan.
-- [ ] BR-F4.2 `PUT /plans/:weekStart/slots/:day/:meal` with `{ recipeId }` sets a slot. `DELETE` on the same path clears it.
+- [x] BR-F4.1 `GET /plans/:weekStart` returns the plan for the week starting on that Monday (`YYYY-MM-DD`), or an empty plan.
+- [x] BR-F4.2 `PUT /plans/:weekStart/slots/:day/:meal` with `{ recipeId }` sets a slot. `DELETE` on the same path clears it.
 - Data: `plans { _id, userId, weekStart, slots: [{ day, meal, recipeId }] }`, unique on `(userId, weekStart)`.
 
 **Acceptance criteria**
 
-- [ ] Plans for different weeks are independent, and navigating back shows the earlier plan unchanged.
-- [ ] Footer counts update immediately after adding or removing a meal.
+- [x] Plans for different weeks are independent, and navigating back shows the earlier plan unchanged.
+- [x] Footer counts update immediately after adding or removing a meal.
 
 ---
 

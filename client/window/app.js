@@ -1,10 +1,13 @@
 const authScreen = document.querySelector('#auth');
+const START_SCREEN = 'planner';
 let session = null;
 
 function startApp({ openGithubLogin, cancelGithubLogin }) {
     setupLogin({ onLoggedIn: startSession, onCreateAccount: showRegister, openGithubLogin, cancelGithubLogin });
     setupRegister({ onRegistered: startSession, onBackToLogin: () => showLogin() });
     setupShell({ onLogout: handleLogout });
+    setupPlanner();
+    setupRecipePicker();
     restoreSession();
 }
 
@@ -18,7 +21,7 @@ async function restoreSession() {
     try {
         const { user } = await getCurrentUser(token);
         session = { token, user };
-        showWelcomePlaceholder();
+        showShell();
     } catch (problem) {
         if (problem.status === 401) {
             endSession();
@@ -30,7 +33,7 @@ async function restoreSession() {
 function startSession(newSession) {
     session = newSession;
     localStorage.setItem(config.sessionStorageKey, session.token);
-    showWelcomePlaceholder();
+    showShell();
 }
 
 async function handleLogout() {
@@ -40,10 +43,11 @@ async function handleLogout() {
     await logout(token).catch(() => {});
 }
 
-function showWelcomePlaceholder() {
+function showShell() {
     showOnly(shell);
     showUserBadge(session.user);
-    document.querySelector('#welcome h1').textContent = `Welcome, ${session.user.displayName}`;
+    showScreen(START_SCREEN);
+    openPlanner(session.token);
 }
 
 function showLogin(message) {
