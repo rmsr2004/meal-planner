@@ -6,6 +6,7 @@ function startApp({ openGithubLogin, cancelGithubLogin }) {
     setupLogin({ onLoggedIn: startSession, onCreateAccount: showRegister, openGithubLogin, cancelGithubLogin });
     setupRegister({ onRegistered: startSession, onBackToLogin: () => showLogin() });
     setupShell({ onLogout: handleLogout });
+    setupDiscover();
     setupPlanner();
     setupRecipePicker();
     restoreSession();

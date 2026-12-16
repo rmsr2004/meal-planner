@@ -1,26 +1,46 @@
+const SEARCH_DELAY_MS = 250;
+
 const discover = document.querySelector('#discover');
+const discoverSearch = discover.querySelector('.discover-search');
 const discoverError = discover.querySelector('.form-error');
 const discoverMessage = discover.querySelector('.discover-message');
 const recipeGrid = discover.querySelector('.recipe-grid');
 
 let discoverToken = null;
+let discoverQuery = null;
+let searchTimer = null;
+
+function setupDiscover() {
+    discoverSearch.addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(loadRecipes, SEARCH_DELAY_MS);
+    });
+    discoverSearch.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+            loadRecipes();
+        }
+    });
+}
 
 function openDiscover(token) {
     discoverToken = token;
+    discoverSearch.value = '';
     recipeGrid.replaceChildren();
     showDiscoverMessage('Loading recipes…');
     loadRecipes();
 }
 
 async function loadRecipes() {
-    const token = discoverToken;
+    clearTimeout(searchTimer);
+    const query = { search: discoverSearch.value.trim() };
+    discoverQuery = query;
     try {
-        const { recipes } = await getRecipes(token);
-        if (token === discoverToken) {
+        const { recipes } = await getRecipes(discoverToken, query);
+        if (query === discoverQuery) {
             renderRecipes(recipes);
         }
     } catch (problem) {
-        if (token === discoverToken) {
+        if (query === discoverQuery) {
             showDiscoverError(problem.message);
         }
     }
