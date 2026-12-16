@@ -28,6 +28,7 @@ const errors = {
     INVALID_MEAL: { code: 'INVALID_MEAL', status: 400, message: 'Meal must be one of breakfast, lunch, dinner' },
     INVALID_RECIPE_ID: { code: 'INVALID_RECIPE_ID', status: 400, message: 'recipeId must be a valid recipe id' },
     RECIPE_NOT_FOUND: { code: 'RECIPE_NOT_FOUND', status: 404, message: 'Recipe not found' },
+    SEARCH_TOO_LONG: { code: 'SEARCH_TOO_LONG', status: 400, message: `Search must be at most ${config.searchMaxLength} characters` },
 };
 
 module.exports = errors;

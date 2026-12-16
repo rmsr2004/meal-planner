@@ -8,7 +8,14 @@ async function handleListRecipes(message, response) {
         sendError(response, user.error);
         return;
     }
-    sendJson(response, 200, { recipes: await listRecipes() });
+
+    const { searchParams } = new URL(message.url, 'http://localhost');
+    const recipes = await listRecipes({ search: searchParams.get('search') ?? '' });
+    if (!recipes.success) {
+        sendError(response, recipes.error);
+        return;
+    }
+    sendJson(response, 200, { recipes: recipes.value });
 }
 
 async function handleListOwnRecipes(message, response) {
