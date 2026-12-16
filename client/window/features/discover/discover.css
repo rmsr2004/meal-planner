@@ -23,6 +23,33 @@
     outline-offset: 1px;
 }
 
+.tag-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.75rem;
+}
+
+.tag-filter {
+    padding: 0.5rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: white;
+    color: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.tag-filter:hover {
+    border-color: var(--muted);
+}
+
+.tag-filter[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: white;
+}
+
 .recipe-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));

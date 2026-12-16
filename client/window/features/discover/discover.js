@@ -2,11 +2,13 @@ const SEARCH_DELAY_MS = 250;
 
 const discover = document.querySelector('#discover');
 const discoverSearch = discover.querySelector('.discover-search');
+const tagFilters = discover.querySelectorAll('.tag-filter');
 const discoverError = discover.querySelector('.form-error');
 const discoverMessage = discover.querySelector('.discover-message');
 const recipeGrid = discover.querySelector('.recipe-grid');
 
 let discoverToken = null;
+let discoverTag = '';
 let discoverQuery = null;
 let searchTimer = null;
 
@@ -20,19 +22,36 @@ function setupDiscover() {
             loadRecipes();
         }
     });
+
+    for (const filter of tagFilters) {
+        filter.addEventListener('click', () => {
+            if (filter.dataset.tag !== discoverTag) {
+                selectTag(filter.dataset.tag);
+                loadRecipes();
+            }
+        });
+    }
 }
 
 function openDiscover(token) {
     discoverToken = token;
     discoverSearch.value = '';
+    selectTag('');
     recipeGrid.replaceChildren();
     showDiscoverMessage('Loading recipes…');
     loadRecipes();
 }
 
+function selectTag(tag) {
+    discoverTag = tag;
+    for (const filter of tagFilters) {
+        filter.setAttribute('aria-pressed', String(filter.dataset.tag === tag));
+    }
+}
+
 async function loadRecipes() {
     clearTimeout(searchTimer);
-    const query = { search: discoverSearch.value.trim() };
+    const query = { search: discoverSearch.value.trim(), tag: discoverTag };
     discoverQuery = query;
     try {
         const { recipes } = await getRecipes(discoverToken, query);
