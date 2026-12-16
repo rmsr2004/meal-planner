@@ -1,5 +1,5 @@
 const authScreen = document.querySelector('#auth');
-const START_SCREEN = 'planner';
+const START_SCREEN = 'discover';
 let session = null;
 
 function startApp({ openGithubLogin, cancelGithubLogin }) {
@@ -47,6 +47,7 @@ function showShell() {
     showOnly(shell);
     showUserBadge(session.user);
     showScreen(START_SCREEN);
+    openDiscover(session.token);
     openPlanner(session.token);
 }
 
