@@ -60,22 +60,22 @@ Mockup: Discover (p. 3).
 
 **Frontend**
 
-- [ ] FR-F2.1 Grid of recipe cards showing photo, title, total time and servings.
-- [ ] FR-F2.2 Search box that matches recipe titles **or ingredient names**.
-- [ ] FR-F2.3 Tag filter chips: All, Vegetarian, Quick, Soups, Fish, Desserts. One chip is active at a time, and **All** is the default.
+- [x] FR-F2.1 Grid of recipe cards showing photo, title, total time and servings.
+- [x] FR-F2.2 Search box that matches recipe titles **or ingredient names**.
+- [x] FR-F2.3 Tag filter chips: All, Vegetarian, Quick, Soups, Fish, Desserts. One chip is active at a time, and **All** is the default.
 - [ ] FR-F2.4 Clicking a card opens the recipe detail (F3).
 - [ ] FR-F2.5 **New recipe** button opens the recipe form (F6).
-- [ ] FR-F2.6 Empty state when no recipe matches.
+- [x] FR-F2.6 Empty state when no recipe matches.
 
 **Backend**
 
-- [ ] BR-F2.1 `GET /recipes?search=&tag=` returns recipe summaries, filtered by title/ingredient text and tag.
-- [ ] BR-F2.2 Recipes from all users appear in Discover. Editing and deleting stay limited to the author (F5).
+- [x] BR-F2.1 `GET /recipes?search=&tag=` returns recipe summaries, filtered by title/ingredient text and tag.
+- [x] BR-F2.2 Recipes from all users appear in Discover. Editing and deleting stay limited to the author (F5).
 
 **Acceptance criteria**
 
-- [ ] Searching "eggs" lists recipes that contain eggs even if "eggs" isn't in the title.
-- [ ] Selecting "Fish" shows only recipes tagged Fish.
+- [x] Searching "eggs" lists recipes that contain eggs even if "eggs" isn't in the title.
+- [x] Selecting "Fish" shows only recipes tagged Fish.
 
 ---
 
