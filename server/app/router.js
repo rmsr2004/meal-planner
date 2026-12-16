@@ -19,7 +19,7 @@ const routes = [
     { method: 'GET', path: '/plans/:weekStart', handler: handleGetPlan, description: 'Returns the plan for the week starting on that Monday (YYYY-MM-DD), or an empty plan' },
     { method: 'PUT', path: '/plans/:weekStart/slots/:day/:meal', handler: handleSetSlot, description: 'Puts a recipe in a slot of the plan, replacing any recipe already there; returns the updated plan' },
     { method: 'DELETE', path: '/plans/:weekStart/slots/:day/:meal', handler: handleClearSlot, description: 'Clears a slot of the plan; returns the updated plan' },
-    { method: 'GET', path: '/recipes', handler: handleListRecipes, description: 'Lists the recipes of every user, sorted by title; search keeps those whose title or ingredients contain every word' },
+    { method: 'GET', path: '/recipes', handler: handleListRecipes, description: 'Lists the recipes of every user, sorted by title; filtered by text (search) and tag' },
     { method: 'GET', path: '/me/recipes', handler: handleListOwnRecipes, description: 'Lists the recipes created by the logged-in user, sorted by title' },
 ];
 

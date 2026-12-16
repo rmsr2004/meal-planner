@@ -10,7 +10,7 @@ async function handleListRecipes(message, response) {
     }
 
     const { searchParams } = new URL(message.url, 'http://localhost');
-    const recipes = await listRecipes({ search: searchParams.get('search') ?? '' });
+    const recipes = await listRecipes({ search: searchParams.get('search') ?? '', tag: searchParams.get('tag') ?? '' });
     if (!recipes.success) {
         sendError(response, recipes.error);
         return;

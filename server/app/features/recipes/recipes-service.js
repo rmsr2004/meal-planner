@@ -3,15 +3,19 @@ const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
 const recipesRepository = require('./recipes-repository.js');
 
+const TAGS = ['Vegetarian', 'Quick', 'Soups', 'Fish', 'Desserts'];
 const ACCENTED_LETTERS = { a: 'àáâãäå', c: 'ç', e: 'èéêë', i: 'ìíîï', n: 'ñ', o: 'òóôõö', u: 'ùúûü', y: 'ýÿ' };
 
-async function listRecipes({ search }) {
+async function listRecipes({ search, tag }) {
     const text = search.trim();
     if (text.length > config.searchMaxLength) {
         return failure(errors.SEARCH_TOO_LONG);
     }
+    if (tag && !TAGS.includes(tag)) {
+        return failure(errors.INVALID_TAG);
+    }
 
-    const recipes = await recipesRepository.findMatching(searchFilter(text));
+    const recipes = await recipesRepository.findMatching(recipeFilter({ text, tag }));
     return success(recipes.map(toRecipeSummary));
 }
 
@@ -20,18 +24,19 @@ async function listOwnRecipes(userId) {
     return recipes.map(toRecipeSummary);
 }
 
-function searchFilter(text) {
-    const words = removeAccents(text).toLowerCase().split(/\s+/).filter(Boolean);
-    if (words.length === 0) {
-        return {};
+function recipeFilter({ text, tag }) {
+    const conditions = searchWords(text).map((word) => {
+        const pattern = { $regex: accentInsensitivePattern(word), $options: 'i' };
+        return { $or: [{ title: pattern }, { 'ingredients.name': pattern }] };
+    });
+    if (tag) {
+        conditions.push({ tags: tag });
     }
+    return conditions.length > 0 ? { $and: conditions } : {};
+}
 
-    return {
-        $and: words.map((word) => {
-            const pattern = { $regex: accentInsensitivePattern(word), $options: 'i' };
-            return { $or: [{ title: pattern }, { 'ingredients.name': pattern }] };
-        }),
-    };
+function searchWords(text) {
+    return removeAccents(text).toLowerCase().split(/\s+/).filter(Boolean);
 }
 
 function removeAccents(text) {
