@@ -1,12 +1,70 @@
+const config = require('../../../config.js');
+const errors = require('../../shared/errors.js');
+const { success, failure } = require('../../shared/result.js');
 const recipesRepository = require('./recipes-repository.js');
+
+const TAGS = ['Vegetarian', 'Quick', 'Soups', 'Fish', 'Desserts'];
+const ACCENTED_LETTERS = { a: 'àáâãäå', c: 'ç', e: 'èéêë', i: 'ìíîï', n: 'ñ', o: 'òóôõö', u: 'ùúûü', y: 'ýÿ' };
+
+async function listRecipes({ search, tag }) {
+    const text = search.trim();
+    if (text.length > config.searchMaxLength) {
+        return failure(errors.SEARCH_TOO_LONG);
+    }
+    if (tag && !TAGS.includes(tag)) {
+        return failure(errors.INVALID_TAG);
+    }
+
+    const recipes = await recipesRepository.findMatching(recipeFilter({ text, tag }));
+    return success(recipes.map(toRecipeSummary));
+}
 
 async function listOwnRecipes(userId) {
     const recipes = await recipesRepository.findByAuthor(userId);
     return recipes.map(toRecipeSummary);
 }
 
-function toRecipeSummary(recipe) {
-    return { id: recipe._id.toString(), title: recipe.title, timeMin: recipe.timeMin };
+function recipeFilter({ text, tag }) {
+    const conditions = searchWords(text).map((word) => {
+        const pattern = { $regex: accentInsensitivePattern(word), $options: 'i' };
+        return { $or: [{ title: pattern }, { 'ingredients.name': pattern }] };
+    });
+    if (tag) {
+        conditions.push({ tags: tag });
+    }
+    return conditions.length > 0 ? { $and: conditions } : {};
 }
 
-module.exports = { listOwnRecipes, toRecipeSummary };
+function searchWords(text) {
+    return removeAccents(text).toLowerCase().split(/\s+/).filter(Boolean);
+}
+
+function removeAccents(text) {
+    return text.normalize('NFD').replace(/\p{Diacritic}/gu, '');
+}
+
+function accentInsensitivePattern(word) {
+    return [...word]
+        .map((letter) => {
+            const accented = ACCENTED_LETTERS[letter];
+            return accented ? `[${letter}${accented}${accented.toUpperCase()}]` : escapeRegExp(letter);
+        })
+        .join('');
+}
+
+function escapeRegExp(text) {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function toRecipeSummary(recipe) {
+    return {
+        id: recipe._id.toString(),
+        title: recipe.title,
+        timeMin: recipe.timeMin,
+        serves: recipe.serves,
+        tags: recipe.tags,
+        photoUrl: recipe.photoUrl,
+    };
+}
+
+module.exports = { listRecipes, listOwnRecipes, toRecipeSummary };

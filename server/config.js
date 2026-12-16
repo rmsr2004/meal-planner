@@ -25,6 +25,7 @@ const config = {
     sessionLifetimeSeconds: readNumber('SESSION_LIFETIME_SECONDS'),
     username: { minLength: readNumber('USERNAME_MIN_LENGTH'), maxLength: readNumber('USERNAME_MAX_LENGTH') },
     password: { minLength: readNumber('PASSWORD_MIN_LENGTH'), maxLength: readNumber('PASSWORD_MAX_LENGTH') },
+    searchMaxLength: readNumber('SEARCH_MAX_LENGTH'),
 
     github: {
         clientId: process.env.CLIENT_ID_GITHUB,

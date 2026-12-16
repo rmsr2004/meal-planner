@@ -1,11 +1,12 @@
 const authScreen = document.querySelector('#auth');
-const START_SCREEN = 'planner';
+const START_SCREEN = 'discover';
 let session = null;
 
 function startApp({ openGithubLogin, cancelGithubLogin }) {
     setupLogin({ onLoggedIn: startSession, onCreateAccount: showRegister, openGithubLogin, cancelGithubLogin });
     setupRegister({ onRegistered: startSession, onBackToLogin: () => showLogin() });
     setupShell({ onLogout: handleLogout });
+    setupDiscover();
     setupPlanner();
     setupRecipePicker();
     restoreSession();
@@ -47,6 +48,7 @@ function showShell() {
     showOnly(shell);
     showUserBadge(session.user);
     showScreen(START_SCREEN);
+    openDiscover(session.token);
     openPlanner(session.token);
 }
 

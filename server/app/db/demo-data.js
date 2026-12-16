@@ -146,6 +146,7 @@ async function createIndexes(db) {
     await db.collection('githubLogins').createIndex({ appCodeHash: 1 }, { unique: true, sparse: true });
     await db.collection('githubLogins').createIndex({ createdAt: 1 }, { expireAfterSeconds: config.github.loginLifetimeSeconds });
     await db.collection('recipes').createIndex({ authorId: 1 });
+    await db.collection('recipes').createIndex({ tags: 1 });
     await db.collection('recipes').createIndex({ title: 'text', 'ingredients.name': 'text' });
     await db.collection('plans').createIndex({ userId: 1, weekStart: 1 }, { unique: true });
 }

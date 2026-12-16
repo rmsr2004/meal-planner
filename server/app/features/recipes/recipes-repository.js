@@ -1,5 +1,11 @@
 const database = require('../../db/database.js');
 
+const SUMMARY_FIELDS = { title: 1, timeMin: 1, serves: 1, tags: 1, photoUrl: 1 };
+
+function findMatching(filter) {
+    return recipes().find(filter, { projection: SUMMARY_FIELDS }).collation({ locale: 'en' }).sort({ title: 1 }).toArray();
+}
+
 function findById(id) {
     return recipes().findOne({ _id: id });
 }
@@ -16,4 +22,4 @@ function recipes() {
     return database.getDb().collection('recipes');
 }
 
-module.exports = { findById, findByIds, findByAuthor };
+module.exports = { findMatching, findById, findByIds, findByAuthor };

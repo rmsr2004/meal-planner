@@ -98,6 +98,7 @@ Settings that can change live in a `config.cfg` file in each part, in `KEY=value
 | `SESSION_LIFETIME_SECONDS` | How long a login lasts (7 days) |
 | `USERNAME_MIN_LENGTH`, `USERNAME_MAX_LENGTH` | Username length rules |
 | `PASSWORD_MIN_LENGTH`, `PASSWORD_MAX_LENGTH` | Password length rules |
+| `SEARCH_MAX_LENGTH` | Longest accepted search text in Discover |
 | `OAUTH_URL_GITHUB`, `API_URL_GITHUB` | GitHub addresses |
 | `LOGIN_LIFETIME_SECONDS_GITHUB` | How long a GitHub login can take before it expires |
 | `REQUEST_TIMEOUT_MS_GITHUB` | Timeout for each request to GitHub |
@@ -164,6 +165,7 @@ Put its Client ID and a Client secret in `server/.env` (locally) or in the repos
 | `GET` | `/plans/:weekStart` | Returns the plan for the week starting on that Monday (`YYYY-MM-DD`), or an empty plan |
 | `PUT` | `/plans/:weekStart/slots/:day/:meal` | Puts the recipe `{ recipeId }` in a slot, replacing any recipe already there; returns the updated plan |
 | `DELETE` | `/plans/:weekStart/slots/:day/:meal` | Clears a slot; returns the updated plan |
+| `GET` | `/recipes?search=&tag=` | Lists the recipes of every user, sorted by title. `search` keeps those whose title or ingredients contain every word, ignoring case and accents. `tag` is one of `Vegetarian`, `Quick`, `Soups`, `Fish`, `Desserts` |
 | `GET` | `/me/recipes` | Lists the recipes created by the logged-in user, sorted by title |
 
 Requests that need a login send the token in the `Authorization: Bearer <token>` header. Errors come back as `{ "error": "..." }` with a matching HTTP status.
