@@ -56,7 +56,7 @@ async function loadRecipes() {
     try {
         const { recipes } = await getRecipes(discoverToken, query);
         if (query === discoverQuery) {
-            renderRecipes(recipes);
+            renderRecipes(recipes, query);
         }
     } catch (problem) {
         if (query === discoverQuery) {
@@ -65,10 +65,21 @@ async function loadRecipes() {
     }
 }
 
-function renderRecipes(recipes) {
+function renderRecipes(recipes, query) {
     discoverError.hidden = true;
-    discoverMessage.hidden = true;
     recipeGrid.replaceChildren(...recipes.map(createRecipeCard));
+    if (recipes.length > 0) {
+        discoverMessage.hidden = true;
+    } else {
+        showDiscoverMessage(emptyMessage(query));
+    }
+}
+
+function emptyMessage({ search, tag }) {
+    if (search) {
+        return tag ? `No ${tag} recipes match "${search}".` : `No recipes match "${search}".`;
+    }
+    return tag ? `There are no ${tag} recipes yet.` : 'There are no recipes yet.';
 }
 
 function createRecipeCard(recipe) {
