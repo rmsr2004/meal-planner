@@ -149,6 +149,7 @@ async function createIndexes(db) {
     await db.collection('recipes').createIndex({ tags: 1 });
     await db.collection('recipes').createIndex({ title: 'text', 'ingredients.name': 'text' });
     await db.collection('plans').createIndex({ userId: 1, weekStart: 1 }, { unique: true });
+    await db.collection('shoppingLists').createIndex({ userId: 1, weekStart: 1 }, { unique: true });
 }
 
 async function insertIfMissing(collection, filter, document) {

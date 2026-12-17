@@ -1,6 +1,7 @@
+const { readJsonBody } = require('../../http/request.js');
 const { sendError, sendJson } = require('../../http/response.js');
 const { requireUser } = require('../auth/sessions.js');
-const { getShoppingList } = require('./shopping-list-service.js');
+const { getShoppingList, setBought } = require('./shopping-list-service.js');
 
 async function handleGetShoppingList(message, response, { weekStart }) {
     const user = await requireUser(message);
@@ -17,4 +18,25 @@ async function handleGetShoppingList(message, response, { weekStart }) {
     sendJson(response, 200, shoppingList.value);
 }
 
-module.exports = { handleGetShoppingList };
+async function handleSetBought(message, response, item) {
+    const user = await requireUser(message);
+    if (!user.success) {
+        sendError(response, user.error);
+        return;
+    }
+
+    const body = await readJsonBody(message);
+    if (!body.success) {
+        sendError(response, body.error);
+        return;
+    }
+
+    const shoppingList = await setBought(user.value._id, item, body.value);
+    if (!shoppingList.success) {
+        sendError(response, shoppingList.error);
+        return;
+    }
+    sendJson(response, 200, shoppingList.value);
+}
+
+module.exports = { handleGetShoppingList, handleSetBought };

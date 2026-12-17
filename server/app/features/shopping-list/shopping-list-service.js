@@ -2,18 +2,57 @@ const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
 const { isWeekStart, findPlannedSlots, ingredientKey } = require('../plans/plans-service.js');
 const { CATEGORIES, findCategory } = require('./ingredient-categories.js');
+const shoppingListsRepository = require('./shopping-lists-repository.js');
 
 async function getShoppingList(userId, weekStart) {
     if (!isWeekStart(weekStart)) {
         return failure(errors.INVALID_WEEK_START);
     }
 
-    const plannedSlots = await findPlannedSlots(userId, weekStart);
-    const plannedRecipes = plannedSlots.map((slot) => slot.recipe);
+    const shoppingList = await loadShoppingList(userId, weekStart);
+    return success(shoppingList);
+}
+
+async function setBought(userId, { weekStart, ingredient }, { bought }) {
+    if (!isWeekStart(weekStart)) {
+        return failure(errors.INVALID_WEEK_START);
+    }
+    if (typeof bought !== 'boolean') {
+        return failure(errors.INVALID_BOUGHT);
+    }
+
+    const key = ingredientKey(ingredient);
+    const plannedRecipes = await findPlannedRecipes(userId, weekStart);
+    if (!usesIngredient(plannedRecipes, key)) {
+        return failure(errors.INGREDIENT_NOT_FOUND);
+    }
+
+    if (bought) {
+        await shoppingListsRepository.addBought(userId, weekStart, key);
+    } else {
+        await shoppingListsRepository.removeBought(userId, weekStart, key);
+    }
+    const shoppingList = await loadShoppingList(userId, weekStart);
+    return success(shoppingList);
+}
+
+function usesIngredient(recipes, key) {
+    return recipes.some((recipe) => recipe.ingredients.some((ingredient) => ingredientKey(ingredient.name) === key));
+}
+
+async function loadShoppingList(userId, weekStart) {
+    const plannedRecipes = await findPlannedRecipes(userId, weekStart);
+    const saved = await shoppingListsRepository.findByUserAndWeek(userId, weekStart);
     const items = sumIngredients(plannedRecipes);
-    const categories = groupByCategory(items);
+    const markedItems = markBought(items, saved?.bought ?? []);
+    const categories = groupByCategory(markedItems);
     const recipes = countRecipes(plannedRecipes);
-    return success({ weekStart, categories, recipes });
+    return { weekStart, categories, recipes };
+}
+
+async function findPlannedRecipes(userId, weekStart) {
+    const plannedSlots = await findPlannedSlots(userId, weekStart);
+    return plannedSlots.map((slot) => slot.recipe);
 }
 
 function sumIngredients(recipes) {
@@ -24,6 +63,13 @@ function sumIngredients(recipes) {
         items.set(key, { ...item, quantity: item.quantity + quantity });
     }
     return [...items.values()].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+}
+
+function markBought(items, boughtKeys) {
+    return items.map((item) => {
+        const key = ingredientKey(item.name);
+        return { ...item, bought: boughtKeys.includes(key) };
+    });
 }
 
 function groupByCategory(items) {
@@ -42,4 +88,4 @@ function countRecipes(recipes) {
     return [...counts.values()].sort((a, b) => a.title.localeCompare(b.title, 'en'));
 }
 
-module.exports = { getShoppingList };
+module.exports = { getShoppingList, setBought };

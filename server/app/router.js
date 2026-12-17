@@ -6,7 +6,7 @@ const {
 const { handleHealth } = require('./features/health/handler.js');
 const { handleGetPlan, handleSetSlot, handleClearSlot } = require('./features/plans/handler.js');
 const { handleListRecipes, handleListOwnRecipes } = require('./features/recipes/handler.js');
-const { handleGetShoppingList } = require('./features/shopping-list/handler.js');
+const { handleGetShoppingList, handleSetBought } = require('./features/shopping-list/handler.js');
 
 const routes = [
     { method: 'GET', path: '/health', handler: handleHealth, description: 'Returns 200 when the API and the database are up' },
@@ -23,6 +23,7 @@ const routes = [
     { method: 'GET', path: '/recipes', handler: handleListRecipes, description: 'Lists the recipes of every user, sorted by title; filtered by text (search) and tag' },
     { method: 'GET', path: '/me/recipes', handler: handleListOwnRecipes, description: 'Lists the recipes created by the logged-in user, sorted by title' },
     { method: 'GET', path: '/shopping-list/:weekStart', handler: handleGetShoppingList, description: 'Returns the ingredients of every planned meal of the week added up and grouped by category, and how many times each recipe is planned' },
+    { method: 'PUT', path: '/shopping-list/:weekStart/items/:ingredient', handler: handleSetBought, description: 'Marks an ingredient of the week as bought or not bought; returns the updated shopping list' },
 ];
 
 async function router(message, response) {
