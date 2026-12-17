@@ -204,19 +204,19 @@ The mockups put content in both top corners. The "Meal Planner" title sits top-l
 
 **Frontend**
 
-- [ ] FR-F7.1 Use `titleBarStyle: 'hidden'` (macOS) and `titleBarOverlay` (Windows/Linux) so the content extends into the title bar area. Alternatively, keep the native frame, which avoids the overlap completely.
-- [ ] FR-F7.2 Reserve a safe area for the window controls on each platform:
+- [x] FR-F7.1 Use `titleBarStyle: 'hidden'` (macOS) and `titleBarOverlay` (Windows/Linux) so the content extends into the title bar area. Alternatively, keep the native frame, which avoids the overlap completely.
+- [x] FR-F7.2 Reserve a safe area for the window controls on each platform:
   - **macOS:** top-left padding (about 80 px wide × 40 px tall) so the traffic-light buttons don't cover the sidebar title.
   - **Windows/Linux:** top-right space equal to the overlay width (use the CSS `env(titlebar-area-*)` variables or `navigator.windowControlsOverlay`) so the controls don't cover the search box or the New recipe button.
-- [ ] FR-F7.3 Add a platform class (`platform-darwin`, `platform-win32`, `platform-linux`) to `<body>` via the preload script, so CSS can apply the right spacing.
-- [ ] FR-F7.4 The top bar area is draggable (`-webkit-app-region: drag`). Buttons and inputs inside it are `no-drag`, so they stay clickable.
-- [ ] FR-F7.5 The layout works from a minimum window size of 1024 × 700. Recipe cards wrap to fewer columns on narrower windows.
+- [x] FR-F7.3 Add a platform class (`platform-darwin`, `platform-win32`, `platform-linux`) to `<body>` via the preload script, so CSS can apply the right spacing.
+- [x] FR-F7.4 The top bar area is draggable (`-webkit-app-region: drag`). Buttons and inputs inside it are `no-drag`, so they stay clickable.
+- [x] FR-F7.5 The layout works from a minimum window size of 1024 × 700. Recipe cards wrap to fewer columns on narrower windows.
 
 **Acceptance criteria**
 
-- [ ] On macOS, the traffic-light buttons don't overlap any text or control.
+- [x] On macOS, the traffic-light buttons don't overlap any text or control.
 - [ ] On Windows, the minimise/maximise/close buttons don't overlap the search box or New recipe.
-- [ ] The window can be dragged by its top bar on every platform.
+- [x] The window can be dragged by its top bar on every platform.
 
 ---
 
