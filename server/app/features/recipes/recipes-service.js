@@ -1,9 +1,12 @@
+const { ObjectId } = require('mongodb');
 const config = require('../../../config.js');
 const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
 const recipesRepository = require('./recipes-repository.js');
+const usersRepository = require('../auth/users-repository.js');
 
 const TAGS = ['Vegetarian', 'Quick', 'Soups', 'Fish', 'Desserts'];
+const RECIPE_ID_PATTERN = /^[0-9a-f]{24}$/i;
 const ACCENTED_LETTERS = { a: 'àáâãäå', c: 'ç', e: 'èéêë', i: 'ìíîï', n: 'ñ', o: 'òóôõö', u: 'ùúûü', y: 'ýÿ' };
 
 async function listRecipes({ search, tag }) {
@@ -19,9 +22,33 @@ async function listRecipes({ search, tag }) {
     return success(recipes.map(toRecipeSummary));
 }
 
+async function getRecipe(recipeId) {
+    const id = parseRecipeId(recipeId);
+    const recipe = id && await recipesRepository.findById(id);
+    if (!recipe) {
+        return failure(errors.RECIPE_NOT_FOUND);
+    }
+
+    const author = await usersRepository.findById(recipe.authorId);
+    return success(toFullRecipe(recipe, author));
+}
+
 async function listOwnRecipes(userId) {
     const recipes = await recipesRepository.findByAuthor(userId);
     return recipes.map(toRecipeSummary);
+}
+
+function parseRecipeId(text) {
+    return RECIPE_ID_PATTERN.test(text) ? ObjectId.createFromHexString(text) : null;
+}
+
+function toFullRecipe(recipe, author) {
+    return {
+        ...toRecipeSummary(recipe),
+        author: author ? { username: author.username, displayName: author.displayName } : null,
+        ingredients: recipe.ingredients.map(({ name, quantity, unit }) => ({ name, quantity, unit })),
+        steps: recipe.steps,
+    };
 }
 
 function recipeFilter({ text, tag }) {
@@ -67,4 +94,4 @@ function toRecipeSummary(recipe) {
     };
 }
 
-module.exports = { listRecipes, listOwnRecipes, toRecipeSummary };
+module.exports = { listRecipes, getRecipe, listOwnRecipes, parseRecipeId, toRecipeSummary };
