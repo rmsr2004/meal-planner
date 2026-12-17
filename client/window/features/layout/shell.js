@@ -6,11 +6,14 @@ const avatarInitial = shell.querySelector('.avatar-initial');
 const navItems = shell.querySelectorAll('.nav-item');
 const screens = shell.querySelectorAll('.screen');
 
-function setupShell({ onLogout }) {
+function setupShell({ onNavigate, onLogout }) {
     avatarImage.addEventListener('error', () => showAvatarImage(false));
 
     for (const navItem of navItems) {
-        navItem.addEventListener('click', () => showScreen(navItem.dataset.screen));
+        navItem.addEventListener('click', () => {
+            showScreen(navItem.dataset.screen);
+            onNavigate(navItem.dataset.screen);
+        });
     }
 
     userBadge.addEventListener('click', (event) => {

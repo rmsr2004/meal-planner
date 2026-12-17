@@ -5,7 +5,7 @@ let session = null;
 function startApp({ openGithubLogin, cancelGithubLogin }) {
     setupLogin({ onLoggedIn: startSession, onCreateAccount: showRegister, openGithubLogin, cancelGithubLogin });
     setupRegister({ onRegistered: startSession, onBackToLogin: () => showLogin() });
-    setupShell({ onLogout: handleLogout });
+    setupShell({ onNavigate: handleNavigate, onLogout: handleLogout });
     setupDiscover();
     setupPlanner();
     setupRecipePicker();
@@ -35,6 +35,12 @@ function startSession(newSession) {
     session = newSession;
     localStorage.setItem(config.sessionStorageKey, session.token);
     showShell();
+}
+
+function handleNavigate(screen) {
+    if (screen === 'shopping-list') {
+        openShoppingList(session.token, shownWeekStart);
+    }
 }
 
 async function handleLogout() {

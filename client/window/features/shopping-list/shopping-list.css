@@ -1,0 +1,82 @@
+.shopping-list-title {
+    margin: 0;
+    font-size: 2rem;
+}
+
+.shopping-list-week {
+    margin: 0.5rem 0 1.75rem;
+    color: var(--muted);
+}
+
+.shopping-list-message {
+    margin: 0;
+    padding: 3rem 1rem;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    color: var(--muted);
+    text-align: center;
+}
+
+.shopping-list-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    align-items: start;
+    gap: 1.25rem;
+}
+
+.shopping-categories {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.shopping-card {
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: white;
+}
+
+.shopping-category-title {
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.shopping-items,
+.included-recipes {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.shopping-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.shopping-item-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.shopping-item-quantity {
+    flex-shrink: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.included-recipes-title {
+    margin: 0 0 0.75rem;
+    font-size: 0.95rem;
+}
+
+.included-recipes {
+    font-size: 0.9rem;
+}

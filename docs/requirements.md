@@ -145,11 +145,11 @@ Mockup: Shopping list (p. 5).
 
 **Frontend**
 
-- [ ] FR-F5.1 Header shows the week it belongs to ("Week of Nov 23 – 29 · generated from your planner").
-- [ ] FR-F5.2 Items are grouped by category (Fruit and veg, Fish and meat, Store cupboard, Eggs and dairy, Other), each with its total quantity.
+- [x] FR-F5.1 Header shows the week it belongs to ("Week of Nov 23 – 29 · generated from your planner").
+- [x] FR-F5.2 Items are grouped by category (Fruit and veg, Fish and meat, Store cupboard, Eggs and dairy, Other), each with its total quantity.
 - [ ] FR-F5.3 Clicking an item marks it as bought (struck through). Clicking again unmarks it.
 - [ ] FR-F5.4 Progress card shows "X of Y items bought" with a progress bar.
-- [ ] FR-F5.5 "Included recipes" lists each recipe with how many times it's planned (e.g. "Caldo verde × 2").
+- [x] FR-F5.5 "Included recipes" lists each recipe with how many times it's planned (e.g. "Caldo verde × 2").
 
 **Backend**
 
