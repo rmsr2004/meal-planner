@@ -68,17 +68,21 @@ function isWeekStart(text) {
 }
 
 async function loadPlan(userId, weekStart) {
-    const plan = await plansRepository.findByUserAndWeek(userId, weekStart);
-    return toPublicPlan(weekStart, plan?.slots ?? []);
+    const plannedSlots = await findPlannedSlots(userId, weekStart);
+    return toPublicPlan(weekStart, plannedSlots);
 }
 
-async function toPublicPlan(weekStart, slots) {
+async function findPlannedSlots(userId, weekStart) {
+    const plan = await plansRepository.findByUserAndWeek(userId, weekStart);
+    const slots = plan?.slots ?? [];
     const recipes = await recipesRepository.findByIds(slots.map((slot) => slot.recipeId));
     const recipesById = new Map(recipes.map((recipe) => [recipe._id.toString(), recipe]));
-    const plannedSlots = slots
+    return slots
         .map((slot) => ({ ...slot, recipe: recipesById.get(slot.recipeId.toString()) }))
         .filter((slot) => slot.recipe);
+}
 
+function toPublicPlan(weekStart, plannedSlots) {
     return {
         weekStart,
         slots: plannedSlots.map(({ day, meal, recipe }) => ({ day, meal, recipe: toRecipeSummary(recipe) })),
@@ -90,8 +94,12 @@ async function toPublicPlan(weekStart, slots) {
 }
 
 function countDistinctIngredients(recipes) {
-    const names = recipes.flatMap((recipe) => recipe.ingredients.map((ingredient) => ingredient.name.trim().toLowerCase()));
+    const names = recipes.flatMap((recipe) => recipe.ingredients.map((ingredient) => ingredientKey(ingredient.name)));
     return new Set(names).size;
 }
 
-module.exports = { getPlan, setSlot, clearSlot };
+function ingredientKey(name) {
+    return name.trim().toLowerCase();
+}
+
+module.exports = { getPlan, setSlot, clearSlot, isWeekStart, findPlannedSlots, ingredientKey };
