@@ -154,7 +154,7 @@ Mockup: Shopping list (p. 5).
 **Backend**
 
 - [x] BR-F5.1 `GET /shopping-list/:weekStart` aggregates the ingredients of every planned meal, **summing quantities of the same ingredient with the same unit** (e.g. 2 × 400 g salt cod → 800 g).
-- [ ] BR-F5.2 Each ingredient maps to a category. Unknown ingredients go to "Other".
+- [x] BR-F5.2 Each ingredient maps to a category. Unknown ingredients go to "Other".
 - [ ] BR-F5.3 `PUT /shopping-list/:weekStart/items/:ingredient` with `{ bought: true|false }` stores the bought state per user and week.
 - [ ] BR-F5.4 If the plan changes, the list is recomputed. Bought state is kept for ingredients that are still on the list.
 

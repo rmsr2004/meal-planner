@@ -22,7 +22,7 @@ const routes = [
     { method: 'DELETE', path: '/plans/:weekStart/slots/:day/:meal', handler: handleClearSlot, description: 'Clears a slot of the plan; returns the updated plan' },
     { method: 'GET', path: '/recipes', handler: handleListRecipes, description: 'Lists the recipes of every user, sorted by title; filtered by text (search) and tag' },
     { method: 'GET', path: '/me/recipes', handler: handleListOwnRecipes, description: 'Lists the recipes created by the logged-in user, sorted by title' },
-    { method: 'GET', path: '/shopping-list/:weekStart', handler: handleGetShoppingList, description: 'Returns the ingredients of every planned meal of the week added up, and how many times each recipe is planned' },
+    { method: 'GET', path: '/shopping-list/:weekStart', handler: handleGetShoppingList, description: 'Returns the ingredients of every planned meal of the week added up and grouped by category, and how many times each recipe is planned' },
 ];
 
 async function router(message, response) {

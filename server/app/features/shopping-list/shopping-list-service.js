@@ -1,6 +1,7 @@
 const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
 const { isWeekStart, findPlannedSlots, ingredientKey } = require('../plans/plans-service.js');
+const { CATEGORIES, findCategory } = require('./ingredient-categories.js');
 
 async function getShoppingList(userId, weekStart) {
     if (!isWeekStart(weekStart)) {
@@ -10,8 +11,9 @@ async function getShoppingList(userId, weekStart) {
     const plannedSlots = await findPlannedSlots(userId, weekStart);
     const plannedRecipes = plannedSlots.map((slot) => slot.recipe);
     const items = sumIngredients(plannedRecipes);
+    const categories = groupByCategory(items);
     const recipes = countRecipes(plannedRecipes);
-    return success({ weekStart, items, recipes });
+    return success({ weekStart, categories, recipes });
 }
 
 function sumIngredients(recipes) {
@@ -22,6 +24,12 @@ function sumIngredients(recipes) {
         items.set(key, { ...item, quantity: item.quantity + quantity });
     }
     return [...items.values()].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+}
+
+function groupByCategory(items) {
+    return CATEGORIES
+        .map((name) => ({ name, items: items.filter((item) => findCategory(item.name) === name) }))
+        .filter((category) => category.items.length > 0);
 }
 
 function countRecipes(recipes) {
