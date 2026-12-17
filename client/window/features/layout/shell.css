@@ -1,7 +1,8 @@
 .shell {
     display: grid;
-    grid-template-columns: 14rem 1fr;
-    min-height: 100vh;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    height: 100vh;
 }
 
 .sidebar {
@@ -125,6 +126,11 @@
     background: var(--page);
 }
 
+.content {
+    margin-top: var(--titlebar-height);
+    overflow-y: auto;
+}
+
 .screen {
-    padding: max(2.5rem, calc(var(--titlebar-height) + 1rem)) 2.5rem 2.5rem;
+    padding: max(1rem, calc(2.5rem - var(--titlebar-height))) 2.5rem 2.5rem;
 }
