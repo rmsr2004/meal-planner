@@ -150,6 +150,16 @@ To enable it, create a GitHub OAuth App (*GitHub → Settings → Developer sett
 
 Put its Client ID and a Client secret in `server/.env` (locally) or in the repository secrets (deployed). The callback URL must match `PUBLIC_URL` exactly; otherwise GitHub shows "The redirect_uri is not associated with this application".
 
+## Recipe links
+
+**Share** on a recipe copies a link like `mealplanner://recipes/<id>`. When the app starts, it registers itself as the handler for `mealplanner://` links. Opening a link (from a browser, or with `open` on macOS, `xdg-open` on Linux or `start` on Windows) brings the app to that recipe, after logging in if needed. Only one copy of the app runs at a time: if a link starts a second copy, it passes the link to the one already open and quits.
+
+While developing (`pnpm start` or `pnpm start:local`), the app isn't a packaged application yet, so:
+
+- on macOS, links open the recipe while the app is running. When it is closed, macOS opens a plain Electron window instead;
+- on Windows and Linux, it hasn't been tested yet;
+- on any system, a link can be passed when starting the app: `pnpm start:local mealplanner://recipes/<id>`.
+
 ## API
 
 | Method | Path | Description |
