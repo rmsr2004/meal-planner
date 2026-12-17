@@ -166,8 +166,10 @@ Put its Client ID and a Client secret in `server/.env` (locally) or in the repos
 | `PUT` | `/plans/:weekStart/slots/:day/:meal` | Puts the recipe `{ recipeId }` in a slot, replacing any recipe already there; returns the updated plan |
 | `DELETE` | `/plans/:weekStart/slots/:day/:meal` | Clears a slot; returns the updated plan |
 | `GET` | `/recipes?search=&tag=` | Lists the recipes of every user, sorted by title. `search` keeps those whose title or ingredients contain every word, ignoring case and accents. `tag` is one of `Vegetarian`, `Quick`, `Soups`, `Fish`, `Desserts` |
-| `GET` | `/recipes/:id` | Returns a recipe with its author, ingredients and steps |
+| `GET` | `/recipes/:id` | Returns a recipe with its author, ingredients, steps and whether it is one of the user's favourites |
 | `GET` | `/me/recipes` | Lists the recipes created by the logged-in user, sorted by title |
+| `PUT` | `/me/favourites/:recipeId` | Adds a recipe to the user's favourites |
+| `DELETE` | `/me/favourites/:recipeId` | Removes a recipe from the user's favourites |
 
 Requests that need a login send the token in the `Authorization: Bearer <token>` header. Errors come back as `{ "error": "..." }` with a matching HTTP status.
 

@@ -25,7 +25,7 @@ async function handleGetRecipe(message, response, { id }) {
         return;
     }
 
-    const recipe = await getRecipe(id);
+    const recipe = await getRecipe(user.value._id, id);
     if (!recipe.success) {
         sendError(response, recipe.error);
         return;

@@ -4,6 +4,7 @@ const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
 const recipesRepository = require('./recipes-repository.js');
 const usersRepository = require('../auth/users-repository.js');
+const favouritesRepository = require('../favourites/favourites-repository.js');
 
 const TAGS = ['Vegetarian', 'Quick', 'Soups', 'Fish', 'Desserts'];
 const RECIPE_ID_PATTERN = /^[0-9a-f]{24}$/i;
@@ -22,7 +23,7 @@ async function listRecipes({ search, tag }) {
     return success(recipes.map(toRecipeSummary));
 }
 
-async function getRecipe(recipeId) {
+async function getRecipe(userId, recipeId) {
     const id = parseRecipeId(recipeId);
     const recipe = id && await recipesRepository.findById(id);
     if (!recipe) {
@@ -30,7 +31,8 @@ async function getRecipe(recipeId) {
     }
 
     const author = await usersRepository.findById(recipe.authorId);
-    return success(toFullRecipe(recipe, author));
+    const favourite = await favouritesRepository.isFavourite(userId, recipe._id);
+    return success(toFullRecipe(recipe, author, favourite));
 }
 
 async function listOwnRecipes(userId) {
@@ -42,12 +44,13 @@ function parseRecipeId(text) {
     return RECIPE_ID_PATTERN.test(text) ? ObjectId.createFromHexString(text) : null;
 }
 
-function toFullRecipe(recipe, author) {
+function toFullRecipe(recipe, author, favourite) {
     return {
         ...toRecipeSummary(recipe),
         author: author ? { username: author.username, displayName: author.displayName } : null,
         ingredients: recipe.ingredients.map(({ name, quantity, unit }) => ({ name, quantity, unit })),
         steps: recipe.steps,
+        favourite,
     };
 }
 
