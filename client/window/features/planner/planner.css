@@ -233,3 +233,18 @@
     color: var(--muted);
     font-size: 0.9rem;
 }
+
+@media (max-width: 1360px) {
+    .planner-grid {
+        grid-template-columns: 5rem repeat(7, minmax(0, 1fr));
+        gap: 0.3rem;
+    }
+
+    .slot {
+        padding: 0.6rem 0.3rem;
+    }
+
+    .slot-title {
+        font-size: 0.8rem;
+    }
+}
