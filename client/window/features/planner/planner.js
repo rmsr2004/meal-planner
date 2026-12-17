@@ -20,6 +20,7 @@ function setupPlanner() {
     planner.querySelector('#previous-week').addEventListener('click', () => moveWeek(-1));
     planner.querySelector('#next-week').addEventListener('click', () => moveWeek(1));
 
+    slotMenu.querySelector('#open-slot-recipe').addEventListener('click', openMenuSlot);
     slotMenu.querySelector('#replace-slot').addEventListener('click', replaceMenuSlot);
     slotMenu.querySelector('#remove-slot').addEventListener('click', removeMenuSlot);
     document.addEventListener('click', closeSlotMenu);
@@ -33,6 +34,12 @@ function setupPlanner() {
 function moveWeek(weeks) {
     shownWeekStart = addDays(shownWeekStart, weeks * DAYS.length);
     loadWeek();
+}
+
+function openMenuSlot() {
+    const { recipe } = menuSlot;
+    closeSlotMenu();
+    openRecipe(plannerToken, recipe.id);
 }
 
 function replaceMenuSlot() {
@@ -168,7 +175,7 @@ function createSlot({ weekStart, day, meal, recipe }) {
         if (menuSlot?.button === slot) {
             closeSlotMenu();
         } else {
-            openSlotMenu({ button: slot, weekStart, day, meal });
+            openSlotMenu({ button: slot, weekStart, day, meal, recipe });
         }
     });
     return slot;
