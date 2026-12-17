@@ -4,6 +4,7 @@ const path = require('node:path');
 const config = require('./config.js');
 
 const GITHUB_DONE_PATH = '/github-done';
+const TITLE_BAR_OVERLAY = { color: '#00000000', symbolColor: '#1c1c1a', height: 40 };
 
 let pendingGithubLogin = null;
 
@@ -16,6 +17,8 @@ async function main() {
         webPreferences: { preload: path.join(__dirname, 'window/renderer.js'), contextIsolation: false },
         ...config.window,
         title: 'Meal Planner',
+        titleBarStyle: 'hidden',
+        titleBarOverlay: TITLE_BAR_OVERLAY,
     });
 
     ipcMain.handle('get-server-url', () => serverUrl);

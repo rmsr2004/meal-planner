@@ -10,8 +10,14 @@
     font-size: 2rem;
 }
 
+.discover-header h1,
+.discover-header button.primary {
+    flex-shrink: 0;
+}
+
 .discover-search {
-    width: min(21rem, 100%);
+    width: 21rem;
+    min-width: 0;
     padding: 0.75rem 1rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);

@@ -12,6 +12,16 @@
     --planned-background: #e6efe9;
     --planned-border: #c6dbcd;
     --radius: 10px;
+    --titlebar-height: 0px;
+}
+
+.platform-darwin {
+    --titlebar-height: 40px;
+}
+
+.platform-win32,
+.platform-linux {
+    --titlebar-height: env(titlebar-area-height, 0px);
 }
 
 * {
@@ -29,6 +39,20 @@ body {
 button,
 input {
     font: inherit;
+}
+
+.titlebar {
+    position: fixed;
+    inset: 0 0 auto;
+    height: var(--titlebar-height);
+    pointer-events: none;
+    -webkit-app-region: drag;
+}
+
+button,
+input,
+a {
+    -webkit-app-region: no-drag;
 }
 
 [hidden] {
