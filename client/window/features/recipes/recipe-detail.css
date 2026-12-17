@@ -1,0 +1,133 @@
+.back-link {
+    margin-bottom: 1.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    cursor: pointer;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.recipe-message {
+    margin: 0;
+    color: var(--muted);
+}
+
+.recipe-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.recipe-hero .recipe-photo {
+    aspect-ratio: 3 / 2;
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.recipe-summary {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.recipe-title {
+    margin: 0.5rem 0 1rem;
+    font-size: 2.2rem;
+    line-height: 1.15;
+}
+
+.recipe-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.recipe-fact {
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: #ebebe6;
+    font-size: 0.85rem;
+}
+
+.recipe-fact.tag {
+    background: var(--brand-background);
+    color: var(--accent);
+}
+
+.recipe-author {
+    margin: 1rem 0 0;
+    color: var(--muted);
+}
+
+.recipe-sections {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.recipe-panel {
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: white;
+}
+
+.recipe-panel h2 {
+    margin: 0 0 1rem;
+    font-size: 1.05rem;
+}
+
+.ingredient-list,
+.step-list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ingredient-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.ingredient-amount {
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.step-list {
+    counter-reset: step;
+}
+
+.step-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    counter-increment: step;
+}
+
+.step-list li::before {
+    content: counter(step);
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    margin-top: -0.1rem;
+    border-radius: 50%;
+    background: var(--brand-background);
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 600;
+}

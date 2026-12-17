@@ -60,14 +60,26 @@
 }
 
 .recipe-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
     height: 100%;
+    padding: 0;
     overflow: hidden;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: white;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.recipe-card:hover {
+    border-color: var(--muted);
 }
 
 .recipe-photo {
+    display: block;
     aspect-ratio: 16 / 10;
     background: #ebebe6;
 }
@@ -80,6 +92,7 @@
 }
 
 .recipe-card-body {
+    display: block;
     padding: 0.9rem 1rem 1rem;
 }
 
