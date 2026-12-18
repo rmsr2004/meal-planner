@@ -16,9 +16,10 @@ let plannerToken = null;
 let shownWeekStart = null;
 let menuSlot = null;
 
-function setupPlanner() {
+function setupPlanner({ onGenerateShoppingList }) {
     planner.querySelector('#previous-week').addEventListener('click', () => moveWeek(-1));
     planner.querySelector('#next-week').addEventListener('click', () => moveWeek(1));
+    planner.querySelector('#generate-shopping-list').addEventListener('click', onGenerateShoppingList);
 
     slotMenu.querySelector('#replace-slot').addEventListener('click', replaceMenuSlot);
     slotMenu.querySelector('#remove-slot').addEventListener('click', removeMenuSlot);

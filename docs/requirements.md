@@ -122,7 +122,7 @@ Mockup: Planner (p. 4).
 - [x] FR-F4.3 An empty slot shows **+ Add**, which opens a recipe picker (search your own recipes and favourites).
 - [ ] FR-F4.4 A filled slot can be opened (recipe detail), replaced or removed.
 - [x] FR-F4.5 Footer stats: "X of 21 meals planned" and "N different ingredients".
-- [ ] FR-F4.6 **Generate shopping list** builds the list for the shown week and opens it (F5).
+- [x] FR-F4.6 **Generate shopping list** builds the list for the shown week and opens it (F5).
 
 **Backend**
 
@@ -160,8 +160,8 @@ Mockup: Shopping list (p. 5).
 
 **Acceptance criteria**
 
-- [ ] Planning the same recipe twice doubles its ingredients on the list.
-- [ ] Bought items stay ticked after restarting the app.
+- [x] Planning the same recipe twice doubles its ingredients on the list.
+- [x] Bought items stay ticked after restarting the app.
 
 ---
 
