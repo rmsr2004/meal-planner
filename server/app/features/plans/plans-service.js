@@ -4,6 +4,7 @@ const { success, failure } = require('../../shared/result.js');
 const plansRepository = require('./plans-repository.js');
 const recipesRepository = require('../recipes/recipes-repository.js');
 const { toRecipeSummary } = require('../recipes/recipes-service.js');
+const shoppingListsRepository = require('../shopping-list/shopping-lists-repository.js');
 
 const WEEK_START_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MONDAY = 1;
@@ -33,7 +34,8 @@ async function setSlot(userId, { weekStart, day, meal }, { recipeId }) {
     }
 
     await plansRepository.setSlot(userId, weekStart, { day, meal, recipeId: recipe._id });
-    return success(await loadPlan(userId, weekStart));
+    const plan = await loadChangedPlan(userId, weekStart);
+    return success(plan);
 }
 
 async function clearSlot(userId, { weekStart, day, meal }) {
@@ -43,7 +45,8 @@ async function clearSlot(userId, { weekStart, day, meal }) {
     }
 
     await plansRepository.clearSlot(userId, weekStart, { day, meal });
-    return success(await loadPlan(userId, weekStart));
+    const plan = await loadChangedPlan(userId, weekStart);
+    return success(plan);
 }
 
 function validateSlot({ weekStart, day, meal }) {
@@ -67,6 +70,14 @@ function isWeekStart(text) {
     return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text) && date.getUTCDay() === MONDAY;
 }
 
+async function loadChangedPlan(userId, weekStart) {
+    const plannedSlots = await findPlannedSlots(userId, weekStart);
+    const plannedRecipes = plannedSlots.map((slot) => slot.recipe);
+    const ingredientKeys = distinctIngredientKeys(plannedRecipes);
+    await shoppingListsRepository.removeBoughtExcept(userId, weekStart, ingredientKeys);
+    return toPublicPlan(weekStart, plannedSlots);
+}
+
 async function loadPlan(userId, weekStart) {
     const plannedSlots = await findPlannedSlots(userId, weekStart);
     return toPublicPlan(weekStart, plannedSlots);
@@ -83,19 +94,21 @@ async function findPlannedSlots(userId, weekStart) {
 }
 
 function toPublicPlan(weekStart, plannedSlots) {
+    const plannedRecipes = plannedSlots.map((slot) => slot.recipe);
+    const ingredientKeys = distinctIngredientKeys(plannedRecipes);
     return {
         weekStart,
         slots: plannedSlots.map(({ day, meal, recipe }) => ({ day, meal, recipe: toRecipeSummary(recipe) })),
         stats: {
             plannedMeals: plannedSlots.length,
-            distinctIngredients: countDistinctIngredients(plannedSlots.map((slot) => slot.recipe)),
+            distinctIngredients: ingredientKeys.length,
         },
     };
 }
 
-function countDistinctIngredients(recipes) {
-    const names = recipes.flatMap((recipe) => recipe.ingredients.map((ingredient) => ingredientKey(ingredient.name)));
-    return new Set(names).size;
+function distinctIngredientKeys(recipes) {
+    const keys = recipes.flatMap((recipe) => recipe.ingredients.map((ingredient) => ingredientKey(ingredient.name)));
+    return [...new Set(keys)];
 }
 
 function ingredientKey(name) {

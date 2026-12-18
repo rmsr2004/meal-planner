@@ -12,8 +12,12 @@ async function removeBought(userId, weekStart, ingredient) {
     await shoppingLists().updateOne({ userId, weekStart }, { $pull: { bought: ingredient } });
 }
 
+async function removeBoughtExcept(userId, weekStart, ingredients) {
+    await shoppingLists().updateOne({ userId, weekStart }, { $pull: { bought: { $nin: ingredients } } });
+}
+
 function shoppingLists() {
     return database.getDb().collection('shoppingLists');
 }
 
-module.exports = { findByUserAndWeek, addBought, removeBought };
+module.exports = { findByUserAndWeek, addBought, removeBought, removeBoughtExcept };
