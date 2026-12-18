@@ -11,6 +11,8 @@ const shoppingListError = shoppingListScreen.querySelector('.form-error');
 const shoppingListMessage = shoppingListScreen.querySelector('.shopping-list-message');
 const shoppingListLayout = shoppingListScreen.querySelector('.shopping-list-layout');
 const shoppingCategories = shoppingListScreen.querySelector('.shopping-categories');
+const boughtCount = shoppingListScreen.querySelector('.bought-count');
+const boughtProgress = shoppingListScreen.querySelector('.bought-progress');
 const includedRecipes = shoppingListScreen.querySelector('.included-recipes');
 
 let shoppingListQuery = null;
@@ -44,8 +46,10 @@ function renderShoppingList({ categories, recipes }) {
 
     const categoryCards = categories.map(createCategoryCard);
     const recipeItems = recipes.map(createIncludedRecipe);
+    const items = categories.flatMap((category) => category.items);
     shoppingCategories.replaceChildren(...categoryCards);
     includedRecipes.replaceChildren(...recipeItems);
+    showProgress(items);
     showOnlyInShoppingList(shoppingListLayout);
 }
 
@@ -70,9 +74,15 @@ function createShoppingItem(item) {
     const name = createText('shopping-item-name', item.name);
     const quantity = createText('shopping-item-quantity', quantityText);
 
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'shopping-item';
+    button.setAttribute('aria-pressed', String(item.bought));
+    button.append(name, quantity);
+    button.addEventListener('click', () => toggleBought(item));
+
     const row = document.createElement('li');
-    row.className = 'shopping-item';
-    row.append(name, quantity);
+    row.append(button);
     return row;
 }
 
@@ -96,6 +106,30 @@ function createIncludedRecipe({ title, timesPlanned }) {
     const item = document.createElement('li');
     item.textContent = `${title} × ${timesPlanned}`;
     return item;
+}
+
+function showProgress(items) {
+    const bought = items.filter((item) => item.bought).length;
+    boughtCount.textContent = `${bought} of ${items.length} items bought`;
+    boughtProgress.max = items.length;
+    boughtProgress.value = bought;
+}
+
+async function toggleBought({ name, bought }) {
+    const query = { ...shoppingListQuery };
+    shoppingListQuery = query;
+    shoppingListError.hidden = true;
+    try {
+        const shoppingList = await setBought(query.token, query.weekStart, name, !bought);
+        if (query === shoppingListQuery) {
+            renderShoppingList(shoppingList);
+        }
+    } catch (problem) {
+        if (query === shoppingListQuery) {
+            shoppingListError.textContent = problem.message;
+            shoppingListError.hidden = false;
+        }
+    }
 }
 
 function showShoppingListMessage(text) {
