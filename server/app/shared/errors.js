@@ -30,6 +30,9 @@ const errors = {
     RECIPE_NOT_FOUND: { code: 'RECIPE_NOT_FOUND', status: 404, message: 'Recipe not found' },
     INVALID_TAG: { code: 'INVALID_TAG', status: 400, message: 'Tag must be one of Vegetarian, Quick, Soups, Fish, Desserts' },
     SEARCH_TOO_LONG: { code: 'SEARCH_TOO_LONG', status: 400, message: `Search must be at most ${config.searchMaxLength} characters` },
+
+    INVALID_BOUGHT: { code: 'INVALID_BOUGHT', status: 400, message: 'bought must be true or false' },
+    INGREDIENT_NOT_FOUND: { code: 'INGREDIENT_NOT_FOUND', status: 404, message: 'Ingredient is not on the shopping list of this week' },
 };
 
 module.exports = errors;

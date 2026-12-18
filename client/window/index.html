@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="features/layout/shell.css">
     <link rel="stylesheet" href="features/discover/discover.css">
     <link rel="stylesheet" href="features/planner/planner.css">
+    <link rel="stylesheet" href="features/shopping-list/shopping-list.css">
 
     <script src="shared/api.js" defer></script>
     <script src="shared/forms.js" defer></script>
@@ -22,6 +23,8 @@
     <script src="features/planner/planner-api.js" defer></script>
     <script src="features/planner/recipe-picker.js" defer></script>
     <script src="features/planner/planner.js" defer></script>
+    <script src="features/shopping-list/shopping-list-api.js" defer></script>
+    <script src="features/shopping-list/shopping-list.js" defer></script>
     <script src="app.js" defer></script>
 </head>
 
@@ -91,6 +94,7 @@
             <ul class="nav-list">
                 <li><button type="button" class="nav-item" data-screen="discover">Discover</button></li>
                 <li><button type="button" class="nav-item" data-screen="planner">Planner</button></li>
+                <li><button type="button" class="nav-item" data-screen="shopping-list">Shopping list</button></li>
             </ul>
 
             <div class="user-menu">
@@ -161,6 +165,24 @@
                     <span class="planned-meals"></span>
                     <span class="distinct-ingredients"></span>
                 </footer>
+            </section>
+
+            <section class="screen" id="shopping-list" hidden>
+                <h1 class="shopping-list-title">Shopping list</h1>
+                <p class="shopping-list-week"></p>
+
+                <p class="form-error" role="alert" hidden></p>
+                <p class="shopping-list-message" hidden></p>
+
+                <div class="shopping-list-layout" hidden>
+                    <div class="shopping-categories"></div>
+                    <aside class="shopping-card">
+                        <p class="bought-count" id="bought-count"></p>
+                        <progress class="bought-progress" aria-labelledby="bought-count"></progress>
+                        <h2 class="included-recipes-title">Included recipes</h2>
+                        <ul class="included-recipes"></ul>
+                    </aside>
+                </div>
             </section>
         </main>
     </div>

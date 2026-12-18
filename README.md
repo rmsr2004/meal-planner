@@ -167,6 +167,8 @@ Put its Client ID and a Client secret in `server/.env` (locally) or in the repos
 | `DELETE` | `/plans/:weekStart/slots/:day/:meal` | Clears a slot; returns the updated plan |
 | `GET` | `/recipes?search=&tag=` | Lists the recipes of every user, sorted by title. `search` keeps those whose title or ingredients contain every word, ignoring case and accents. `tag` is one of `Vegetarian`, `Quick`, `Soups`, `Fish`, `Desserts` |
 | `GET` | `/me/recipes` | Lists the recipes created by the logged-in user, sorted by title |
+| `GET` | `/shopping-list/:weekStart` | Returns the shopping list of the week: the ingredients of every planned meal, with the quantities of the same ingredient and unit added up and the items grouped by category (`Fruit and veg`, `Fish and meat`, `Store cupboard`, `Eggs and dairy`, `Other`), and how many times each recipe is planned |
+| `PUT` | `/shopping-list/:weekStart/items/:ingredient` | Marks the ingredient, given by its name, as bought or not with `{ bought: true\|false }`; returns the updated shopping list |
 
 Requests that need a login send the token in the `Authorization: Bearer <token>` header. Errors come back as `{ "error": "..." }` with a matching HTTP status.
 

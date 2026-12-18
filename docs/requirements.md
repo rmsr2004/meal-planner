@@ -122,7 +122,7 @@ Mockup: Planner (p. 4).
 - [x] FR-F4.3 An empty slot shows **+ Add**, which opens a recipe picker (search your own recipes and favourites).
 - [ ] FR-F4.4 A filled slot can be opened (recipe detail), replaced or removed.
 - [x] FR-F4.5 Footer stats: "X of 21 meals planned" and "N different ingredients".
-- [ ] FR-F4.6 **Generate shopping list** builds the list for the shown week and opens it (F5).
+- [x] FR-F4.6 **Generate shopping list** builds the list for the shown week and opens it (F5).
 
 **Backend**
 
@@ -145,23 +145,23 @@ Mockup: Shopping list (p. 5).
 
 **Frontend**
 
-- [ ] FR-F5.1 Header shows the week it belongs to ("Week of Nov 23 – 29 · generated from your planner").
-- [ ] FR-F5.2 Items are grouped by category (Fruit and veg, Fish and meat, Store cupboard, Eggs and dairy, Other), each with its total quantity.
-- [ ] FR-F5.3 Clicking an item marks it as bought (struck through). Clicking again unmarks it.
-- [ ] FR-F5.4 Progress card shows "X of Y items bought" with a progress bar.
-- [ ] FR-F5.5 "Included recipes" lists each recipe with how many times it's planned (e.g. "Caldo verde × 2").
+- [x] FR-F5.1 Header shows the week it belongs to ("Week of Nov 23 – 29 · generated from your planner").
+- [x] FR-F5.2 Items are grouped by category (Fruit and veg, Fish and meat, Store cupboard, Eggs and dairy, Other), each with its total quantity.
+- [x] FR-F5.3 Clicking an item marks it as bought (struck through). Clicking again unmarks it.
+- [x] FR-F5.4 Progress card shows "X of Y items bought" with a progress bar.
+- [x] FR-F5.5 "Included recipes" lists each recipe with how many times it's planned (e.g. "Caldo verde × 2").
 
 **Backend**
 
-- [ ] BR-F5.1 `GET /shopping-list/:weekStart` aggregates the ingredients of every planned meal, **summing quantities of the same ingredient with the same unit** (e.g. 2 × 400 g salt cod → 800 g).
-- [ ] BR-F5.2 Each ingredient maps to a category. Unknown ingredients go to "Other".
-- [ ] BR-F5.3 `PUT /shopping-list/:weekStart/items/:ingredient` with `{ bought: true|false }` stores the bought state per user and week.
-- [ ] BR-F5.4 If the plan changes, the list is recomputed. Bought state is kept for ingredients that are still on the list.
+- [x] BR-F5.1 `GET /shopping-list/:weekStart` aggregates the ingredients of every planned meal, **summing quantities of the same ingredient with the same unit** (e.g. 2 × 400 g salt cod → 800 g).
+- [x] BR-F5.2 Each ingredient maps to a category. Unknown ingredients go to "Other".
+- [x] BR-F5.3 `PUT /shopping-list/:weekStart/items/:ingredient` with `{ bought: true|false }` stores the bought state per user and week.
+- [x] BR-F5.4 If the plan changes, the list is recomputed. Bought state is kept for ingredients that are still on the list.
 
 **Acceptance criteria**
 
-- [ ] Planning the same recipe twice doubles its ingredients on the list.
-- [ ] Bought items stay ticked after restarting the app.
+- [x] Planning the same recipe twice doubles its ingredients on the list.
+- [x] Bought items stay ticked after restarting the app.
 
 ---
 
