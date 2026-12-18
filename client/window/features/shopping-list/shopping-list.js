@@ -16,6 +16,7 @@ const boughtProgress = shoppingListScreen.querySelector('.bought-progress');
 const includedRecipes = shoppingListScreen.querySelector('.included-recipes');
 
 let shoppingListQuery = null;
+let pendingBoughtChanges = Promise.resolve();
 
 function openShoppingList(token, monday) {
     const weekRange = formatWeekRange(monday);
@@ -79,7 +80,7 @@ function createShoppingItem(item) {
     button.className = 'shopping-item';
     button.setAttribute('aria-pressed', String(item.bought));
     button.append(name, quantity);
-    button.addEventListener('click', () => toggleBought(item));
+    button.addEventListener('click', () => toggleBought(item, button));
 
     const row = document.createElement('li');
     row.append(button);
@@ -115,20 +116,30 @@ function showProgress(items) {
     boughtProgress.value = bought;
 }
 
-async function toggleBought({ name, bought }) {
+function toggleBought(item, button) {
     const query = { ...shoppingListQuery };
     shoppingListQuery = query;
     shoppingListError.hidden = true;
+    showBought(item, button, !item.bought);
+    pendingBoughtChanges = pendingBoughtChanges.then(() => sendBought(query, item, button));
+}
+
+function showBought(item, button, bought) {
+    item.bought = bought;
+    button.setAttribute('aria-pressed', String(bought));
+}
+
+async function sendBought(query, item, button) {
+    const { name, bought } = item;
     try {
-        const shoppingList = await setBought(query.token, query.weekStart, name, !bought);
+        const shoppingList = await setBought(query.token, query.weekStart, name, bought);
         if (query === shoppingListQuery) {
             renderShoppingList(shoppingList);
         }
     } catch (problem) {
-        if (query === shoppingListQuery) {
-            shoppingListError.textContent = problem.message;
-            shoppingListError.hidden = false;
-        }
+        showBought(item, button, !bought);
+        shoppingListError.textContent = problem.message;
+        shoppingListError.hidden = false;
     }
 }
 
