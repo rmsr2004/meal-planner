@@ -83,3 +83,26 @@ button.primary:disabled {
     opacity: 0.6;
     cursor: wait;
 }
+
+button.secondary {
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: white;
+    color: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+button.secondary.destructive {
+    color: var(--danger);
+}
+
+button.secondary:hover:not(:disabled) {
+    background: var(--page);
+}
+
+button.secondary:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}

@@ -10,3 +10,7 @@ function getRecipes(token, filters) {
     const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value));
     return request(`/recipes?${query}`, { token });
 }
+
+function deleteRecipe(token, recipeId) {
+    return request(`/recipes/${recipeId}`, { method: 'DELETE', token });
+}

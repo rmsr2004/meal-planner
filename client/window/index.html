@@ -26,6 +26,7 @@
     <script src="features/planner/planner.js" defer></script>
     <script src="features/shopping-list/shopping-list-api.js" defer></script>
     <script src="features/shopping-list/shopping-list.js" defer></script>
+    <script src="features/my-recipes/delete-dialog.js" defer></script>
     <script src="features/my-recipes/my-recipes.js" defer></script>
     <script src="app.js" defer></script>
 </head>
@@ -199,6 +200,16 @@
                 <p class="form-error" role="alert" hidden></p>
                 <p class="my-recipes-message" hidden></p>
                 <ul class="my-recipes-list" hidden></ul>
+
+                <dialog class="delete-dialog" id="delete-recipe" aria-labelledby="delete-title" aria-describedby="delete-warning">
+                    <h2 class="delete-title" id="delete-title"></h2>
+                    <p class="delete-warning" id="delete-warning"></p>
+                    <p class="form-error" role="alert" hidden></p>
+                    <div class="delete-actions">
+                        <button type="button" class="secondary" id="cancel-delete">Cancel</button>
+                        <button type="button" class="secondary destructive" id="confirm-delete">Delete recipe</button>
+                    </div>
+                </dialog>
             </section>
         </main>
     </div>

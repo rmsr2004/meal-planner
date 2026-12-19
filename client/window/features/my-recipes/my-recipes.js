@@ -13,7 +13,7 @@ let myRecipesQuery = null;
 let recipesByTab = null;
 let shownTab = 'created';
 
-function setupMyRecipes() {
+function setupMyRecipes({ onRecipesChanged }) {
     for (const tab of recipeTabs) {
         tab.addEventListener('click', () => {
             selectRecipeTab(tab.dataset.tab);
@@ -22,6 +22,13 @@ function setupMyRecipes() {
             }
         });
     }
+
+    setupDeleteDialog({
+        onDeleted: () => {
+            loadMyRecipes({ token: myRecipesQuery.token });
+            onRecipesChanged();
+        },
+    });
 }
 
 function openMyRecipes(token) {
@@ -89,6 +96,10 @@ function createMyRecipeRow(recipe) {
     const row = document.createElement('li');
     row.className = 'my-recipe';
     row.append(photo, summary, usage);
+    if (isOwnRecipe(recipe)) {
+        const deleteButton = createDeleteButton(recipe);
+        row.append(deleteButton);
+    }
     return row;
 }
 
@@ -97,6 +108,20 @@ function formatUsage(planCount) {
         return 'Not planned';
     }
     return planCount === 1 ? 'In 1 plan' : `In ${planCount} plans`;
+}
+
+function isOwnRecipe(recipe) {
+    return recipesByTab.created.some((ownRecipe) => ownRecipe.id === recipe.id);
+}
+
+function createDeleteButton(recipe) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'secondary destructive';
+    button.textContent = 'Delete';
+    button.setAttribute('aria-label', `Delete ${recipe.title}`);
+    button.addEventListener('click', () => openDeleteDialog(myRecipesQuery.token, recipe));
+    return button;
 }
 
 function showMyRecipesMessage(text) {

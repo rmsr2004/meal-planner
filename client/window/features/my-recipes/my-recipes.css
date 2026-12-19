@@ -90,3 +90,37 @@
     color: var(--muted);
     font-size: 0.85rem;
 }
+
+.my-recipe button {
+    flex-shrink: 0;
+}
+
+.delete-dialog {
+    width: min(28rem, 90vw);
+    padding: 1.5rem;
+    border: 0;
+    border-radius: var(--radius);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.15);
+    color: inherit;
+}
+
+.delete-dialog::backdrop {
+    background: rgb(0 0 0 / 0.3);
+}
+
+.delete-title {
+    margin: 0;
+    font-size: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.delete-warning {
+    margin: 0.75rem 0 1.25rem;
+    color: var(--muted);
+}
+
+.delete-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+}
