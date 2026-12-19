@@ -183,7 +183,7 @@ Mockups: My recipes (p. 7), New recipe (p. 8).
 
 - [x] BR-F6.1 `POST /recipes`, `PUT /recipes/:id`, `DELETE /recipes/:id`. Only the author may edit or delete (otherwise `403`).
 - [x] BR-F6.2 `GET /me/recipes` and `GET /me/favourites` for the two tabs, including the "in N plans" count.
-- [ ] BR-F6.3 Photo upload: `POST /recipes/:id/photo` (image types only, size limit e.g. 5 MB).
+- [x] BR-F6.3 Photo upload: `POST /recipes/:id/photo` (image types only, size limit e.g. 5 MB).
 - [x] BR-F6.4 Deleting a recipe also removes it from plans and favourites.
 - Data: `recipes { _id, authorId, title, timeMin, serves, tags[], photoUrl, ingredients: [{ name, quantity, unit }], steps: [string], createdAt }`
 

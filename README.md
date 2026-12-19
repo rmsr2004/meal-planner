@@ -92,8 +92,9 @@ Settings that can change live in a `config.cfg` file in each part, in `KEY=value
 | Key | Meaning |
 |---|---|
 | `PORT` | Port the API listens on |
-| `PUBLIC_URL` | Address of the API as seen from the browser; used to build the GitHub callback URL |
+| `PUBLIC_URL` | Address of the API as seen from the browser and the app; used to build the GitHub callback URL and the recipe photo URLs |
 | `MAX_BODY_BYTES` | Largest accepted request body |
+| `MAX_PHOTO_BYTES` | Largest accepted recipe photo (5 MB) |
 | `MONGO_URL`, `MONGO_TIMEOUT_MS` | MongoDB connection string and how long to wait for it |
 | `SESSION_LIFETIME_SECONDS` | How long a login lasts (7 days) |
 | `USERNAME_MIN_LENGTH`, `USERNAME_MAX_LENGTH` | Username length rules |
@@ -169,7 +170,9 @@ Put its Client ID and a Client secret in `server/.env` (locally) or in the repos
 | `POST` | `/recipes` | Creates a recipe owned by the logged-in user from `{ title, timeMin, serves, tags, ingredients: [{ name, quantity, unit }], steps }`; returns the full recipe. `tags` and `unit` are optional |
 | `GET` | `/recipes/:id` | Returns the full recipe, with its ingredients and steps |
 | `PUT` | `/recipes/:id` | Replaces the details of a recipe with the same fields as `POST /recipes`; only its author may do it (otherwise `403`); returns the full recipe |
+| `POST` | `/recipes/:id/photo` | Sets the photo of a recipe, replacing the previous one; only its author may do it (otherwise `403`). The body is the image itself: JPEG, PNG or WebP, up to 5 MB. Returns the full recipe, with the new `photoUrl` |
 | `DELETE` | `/recipes/:id` | Deletes a recipe and removes it from every plan and favourites list; only its author may do it (otherwise `403`) |
+| `GET` | `/photos/:id` | Returns a recipe photo; needs no login, so that `photoUrl` can be used in an image |
 | `GET` | `/me/recipes` | Lists the recipes created by the logged-in user, sorted by title, each with `planCount`: how many weekly plans, of any user, include it |
 | `GET` | `/me/favourites` | Lists the favourite recipes of the logged-in user, sorted by title, each with `planCount` as in `/me/recipes` |
 | `GET` | `/shopping-list/:weekStart` | Returns the shopping list of the week: the ingredients of every planned meal, with the quantities of the same ingredient and unit added up and the items grouped by category (`Fruit and veg`, `Fish and meat`, `Store cupboard`, `Eggs and dairy`, `Other`), and how many times each recipe is planned |
@@ -193,7 +196,7 @@ Repository secrets (*Settings → Secrets and variables → Actions*):
 |---|---|---|
 | `PORT` | yes | Port of the API |
 | `MONGO_URL` | yes | MongoDB connection string |
-| `PUBLIC_URL` | for GitHub login | e.g. `http://10.17.0.211:3000`, without a trailing `/` |
+| `PUBLIC_URL` | for GitHub login and recipe photos | e.g. `http://10.17.0.211:3000`, without a trailing `/` |
 | `CLIENT_ID_GITHUB` | for GitHub login | Client ID of the deployed OAuth App |
 | `CLIENT_SECRET_GITHUB` | for GitHub login | Client secret of the deployed OAuth App |
 

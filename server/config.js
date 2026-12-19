@@ -18,6 +18,7 @@ const config = {
     port: readNumber('PORT'),
     publicUrl: readText('PUBLIC_URL'),
     maxBodyBytes: readNumber('MAX_BODY_BYTES'),
+    maxPhotoBytes: readNumber('MAX_PHOTO_BYTES'),
 
     mongoUrl: readText('MONGO_URL'),
     mongoTimeoutMs: readNumber('MONGO_TIMEOUT_MS'),

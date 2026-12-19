@@ -1,8 +1,11 @@
+const { randomUUID } = require('node:crypto');
 const { ObjectId } = require('mongodb');
 const config = require('../../../config.js');
 const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
 const favouritesRepository = require('../favourites/favourites-repository.js');
+const { detectPhotoType } = require('../photos/photo-types.js');
+const photosRepository = require('../photos/photos-repository.js');
 const plansRepository = require('../plans/plans-repository.js');
 const { TAGS, isRecipeId, validateRecipe } = require('./recipe-validation.js');
 const recipesRepository = require('./recipes-repository.js');
@@ -90,6 +93,29 @@ async function updateRecipe(userId, recipeId, fields) {
     return success(publicRecipe);
 }
 
+async function setRecipePhoto(userId, recipeId, data) {
+    const ownRecipe = await findOwnRecipe(userId, recipeId);
+    if (!ownRecipe.success) {
+        return ownRecipe;
+    }
+    const type = detectPhotoType(data);
+    if (!type) {
+        return failure(errors.INVALID_PHOTO);
+    }
+
+    const { _id: id } = ownRecipe.value;
+    const photoId = randomUUID();
+    await photosRepository.insert({ _id: photoId, recipeId: id, type, data });
+    const recipe = await recipesRepository.update(id, { photoUrl: `/photos/${photoId}` });
+    if (!recipe) {
+        await photosRepository.removeByRecipe(id);
+        return failure(errors.RECIPE_NOT_FOUND);
+    }
+    await photosRepository.removeByRecipeExcept(id, photoId);
+    const publicRecipe = toPublicRecipe(recipe);
+    return success(publicRecipe);
+}
+
 async function deleteRecipe(userId, recipeId) {
     const ownRecipe = await findOwnRecipe(userId, recipeId);
     if (!ownRecipe.success) {
@@ -100,6 +126,7 @@ async function deleteRecipe(userId, recipeId) {
     await recipesRepository.remove(id);
     await plansRepository.removeRecipe(id);
     await favouritesRepository.removeRecipe(id);
+    await photosRepository.removeByRecipe(id);
     return success(null);
 }
 
@@ -168,10 +195,11 @@ function toRecipeSummary(recipe) {
         timeMin: recipe.timeMin,
         serves: recipe.serves,
         tags: recipe.tags,
-        photoUrl: recipe.photoUrl,
+        photoUrl: recipe.photoUrl && `${config.publicUrl}${recipe.photoUrl}`,
     };
 }
 
 module.exports = {
-    listRecipes, listOwnRecipes, listFavouriteRecipes, getRecipe, createRecipe, updateRecipe, deleteRecipe, toRecipeSummary,
+    listRecipes, listOwnRecipes, listFavouriteRecipes, getRecipe, createRecipe, updateRecipe, setRecipePhoto, deleteRecipe,
+    toRecipeSummary,
 };

@@ -1,5 +1,7 @@
 const config = require('../../config.js');
 
+const BYTES_PER_MB = 1024 * 1024;
+
 const errors = {
     MISSING_CONTENT_LENGTH: { code: 'MISSING_CONTENT_LENGTH', status: 411, message: 'Request body is missing its Content-Length' },
     BODY_TOO_LARGE: { code: 'BODY_TOO_LARGE', status: 413, message: 'Request body is too large' },
@@ -34,6 +36,9 @@ const errors = {
     INVALID_SERVES: { code: 'INVALID_SERVES', status: 400, message: 'Serves must be a positive whole number' },
     INVALID_INGREDIENTS: { code: 'INVALID_INGREDIENTS', status: 400, message: 'Add at least one ingredient, each with a name and a positive quantity' },
     INVALID_STEPS: { code: 'INVALID_STEPS', status: 400, message: 'Add at least one step, and leave none of them empty' },
+    INVALID_PHOTO: { code: 'INVALID_PHOTO', status: 415, message: 'Photo must be a JPEG, PNG or WebP image' },
+    PHOTO_TOO_LARGE: { code: 'PHOTO_TOO_LARGE', status: 413, message: `Photo must be at most ${config.maxPhotoBytes / BYTES_PER_MB} MB` },
+    PHOTO_NOT_FOUND: { code: 'PHOTO_NOT_FOUND', status: 404, message: 'Photo not found' },
     INVALID_TAG: { code: 'INVALID_TAG', status: 400, message: 'Tag must be one of Vegetarian, Quick, Soups, Fish, Desserts' },
     SEARCH_TOO_LONG: { code: 'SEARCH_TOO_LONG', status: 400, message: `Search must be at most ${config.searchMaxLength} characters` },
 
