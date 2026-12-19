@@ -23,8 +23,12 @@ async function insert(recipe) {
     return { ...recipe, _id: insertedId };
 }
 
+function update(id, fields) {
+    return recipes().findOneAndUpdate({ _id: id }, { $set: fields }, { returnDocument: 'after' });
+}
+
 function recipes() {
     return database.getDb().collection('recipes');
 }
 
-module.exports = { findMatching, findById, findByIds, findByAuthor, insert };
+module.exports = { findMatching, findById, findByIds, findByAuthor, insert, update };

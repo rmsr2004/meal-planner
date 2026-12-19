@@ -2,6 +2,11 @@ const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
 
 const TAGS = ['Vegetarian', 'Quick', 'Soups', 'Fish', 'Desserts'];
+const RECIPE_ID_PATTERN = /^[0-9a-f]{24}$/i;
+
+function isRecipeId(value) {
+    return typeof value === 'string' && RECIPE_ID_PATTERN.test(value);
+}
 
 function validateRecipe({ title, timeMin, serves, tags = [], ingredients, steps }) {
     if (!isFilledText(title)) {
@@ -61,4 +66,4 @@ function cleanIngredient({ name, quantity, unit = '' }) {
     return { name: name.trim(), quantity, unit: unit.trim() };
 }
 
-module.exports = { TAGS, validateRecipe };
+module.exports = { TAGS, isRecipeId, validateRecipe };

@@ -2,6 +2,7 @@ const { ObjectId } = require('mongodb');
 const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
 const plansRepository = require('./plans-repository.js');
+const { isRecipeId } = require('../recipes/recipe-validation.js');
 const recipesRepository = require('../recipes/recipes-repository.js');
 const { toRecipeSummary } = require('../recipes/recipes-service.js');
 const shoppingListsRepository = require('../shopping-list/shopping-lists-repository.js');
@@ -10,7 +11,6 @@ const WEEK_START_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MONDAY = 1;
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const MEALS = ['breakfast', 'lunch', 'dinner'];
-const RECIPE_ID_PATTERN = /^[0-9a-f]{24}$/i;
 
 async function getPlan(userId, weekStart) {
     if (!isWeekStart(weekStart)) {
@@ -24,7 +24,7 @@ async function setSlot(userId, { weekStart, day, meal }, { recipeId }) {
     if (!slot.success) {
         return slot;
     }
-    if (typeof recipeId !== 'string' || !RECIPE_ID_PATTERN.test(recipeId)) {
+    if (!isRecipeId(recipeId)) {
         return failure(errors.INVALID_RECIPE_ID);
     }
 

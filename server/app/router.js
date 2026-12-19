@@ -5,7 +5,9 @@ const {
 } = require('./features/auth/handler.js');
 const { handleHealth } = require('./features/health/handler.js');
 const { handleGetPlan, handleSetSlot, handleClearSlot } = require('./features/plans/handler.js');
-const { handleListRecipes, handleListOwnRecipes, handleCreateRecipe } = require('./features/recipes/handler.js');
+const {
+    handleListRecipes, handleListOwnRecipes, handleGetRecipe, handleCreateRecipe, handleUpdateRecipe,
+} = require('./features/recipes/handler.js');
 const { handleGetShoppingList, handleSetBought } = require('./features/shopping-list/handler.js');
 
 const routes = [
@@ -22,6 +24,8 @@ const routes = [
     { method: 'DELETE', path: '/plans/:weekStart/slots/:day/:meal', handler: handleClearSlot, description: 'Clears a slot of the plan; returns the updated plan' },
     { method: 'GET', path: '/recipes', handler: handleListRecipes, description: 'Lists the recipes of every user, sorted by title; filtered by text (search) and tag' },
     { method: 'POST', path: '/recipes', handler: handleCreateRecipe, description: 'Creates a recipe owned by the logged-in user; returns the full recipe' },
+    { method: 'GET', path: '/recipes/:id', handler: handleGetRecipe, description: 'Returns the full recipe, with its ingredients and steps' },
+    { method: 'PUT', path: '/recipes/:id', handler: handleUpdateRecipe, description: 'Replaces the details of a recipe; only its author may do it; returns the full recipe' },
     { method: 'GET', path: '/me/recipes', handler: handleListOwnRecipes, description: 'Lists the recipes created by the logged-in user, sorted by title' },
     { method: 'GET', path: '/shopping-list/:weekStart', handler: handleGetShoppingList, description: 'Returns the ingredients of every planned meal of the week added up and grouped by category, and how many times each recipe is planned' },
     { method: 'PUT', path: '/shopping-list/:weekStart/items/:ingredient', handler: handleSetBought, description: 'Marks an ingredient of the week as bought or not bought; returns the updated shopping list' },

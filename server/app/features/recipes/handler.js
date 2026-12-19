@@ -1,7 +1,7 @@
 const { readJsonBody } = require('../../http/request.js');
 const { sendError, sendJson } = require('../../http/response.js');
 const { requireUser } = require('../auth/sessions.js');
-const { listRecipes, listOwnRecipes, createRecipe } = require('./recipes-service.js');
+const { listRecipes, listOwnRecipes, getRecipe, createRecipe, updateRecipe } = require('./recipes-service.js');
 
 async function handleListRecipes(message, response) {
     const user = await requireUser(message);
@@ -25,7 +25,29 @@ async function handleListOwnRecipes(message, response) {
         sendError(response, user.error);
         return;
     }
-    sendJson(response, 200, { recipes: await listOwnRecipes(user.value._id) });
+
+    const recipes = await listOwnRecipes(user.value._id);
+    if (!recipes.success) {
+        sendError(response, recipes.error);
+        return;
+    }
+
+    sendJson(response, 200, { recipes: recipes.value });
+}
+
+async function handleGetRecipe(message, response, { id }) {
+    const user = await requireUser(message);
+    if (!user.success) {
+        sendError(response, user.error);
+        return;
+    }
+
+    const recipe = await getRecipe(id);
+    if (!recipe.success) {
+        sendError(response, recipe.error);
+        return;
+    }
+    sendJson(response, 200, { recipe: recipe.value });
 }
 
 async function handleCreateRecipe(message, response) {
@@ -49,4 +71,25 @@ async function handleCreateRecipe(message, response) {
     sendJson(response, 201, { recipe: recipe.value });
 }
 
-module.exports = { handleListRecipes, handleListOwnRecipes, handleCreateRecipe };
+async function handleUpdateRecipe(message, response, { id }) {
+    const user = await requireUser(message);
+    if (!user.success) {
+        sendError(response, user.error);
+        return;
+    }
+
+    const body = await readJsonBody(message);
+    if (!body.success) {
+        sendError(response, body.error);
+        return;
+    }
+
+    const recipe = await updateRecipe(user.value._id, id, body.value);
+    if (!recipe.success) {
+        sendError(response, recipe.error);
+        return;
+    }
+    sendJson(response, 200, { recipe: recipe.value });
+}
+
+module.exports = { handleListRecipes, handleListOwnRecipes, handleGetRecipe, handleCreateRecipe, handleUpdateRecipe };

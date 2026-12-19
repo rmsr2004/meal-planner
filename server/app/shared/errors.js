@@ -28,6 +28,7 @@ const errors = {
     INVALID_MEAL: { code: 'INVALID_MEAL', status: 400, message: 'Meal must be one of breakfast, lunch, dinner' },
     INVALID_RECIPE_ID: { code: 'INVALID_RECIPE_ID', status: 400, message: 'recipeId must be a valid recipe id' },
     RECIPE_NOT_FOUND: { code: 'RECIPE_NOT_FOUND', status: 404, message: 'Recipe not found' },
+    NOT_RECIPE_AUTHOR: { code: 'NOT_RECIPE_AUTHOR', status: 403, message: 'Only the author can change this recipe' },
     INVALID_TITLE: { code: 'INVALID_TITLE', status: 400, message: 'Title is required' },
     INVALID_TIME: { code: 'INVALID_TIME', status: 400, message: 'Time must be a positive whole number of minutes' },
     INVALID_SERVES: { code: 'INVALID_SERVES', status: 400, message: 'Serves must be a positive whole number' },

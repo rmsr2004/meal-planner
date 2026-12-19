@@ -1,7 +1,8 @@
+const { ObjectId } = require('mongodb');
 const config = require('../../../config.js');
 const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
-const { TAGS, validateRecipe } = require('./recipe-validation.js');
+const { TAGS, isRecipeId, validateRecipe } = require('./recipe-validation.js');
 const recipesRepository = require('./recipes-repository.js');
 
 const ACCENTED_LETTERS = { a: 'àáâãäå', c: 'ç', e: 'èéêë', i: 'ìíîï', n: 'ñ', o: 'òóôõö', u: 'ùúûü', y: 'ýÿ' };
@@ -24,6 +25,16 @@ async function listOwnRecipes(userId) {
     return recipes.map(toRecipeSummary);
 }
 
+async function getRecipe(recipeId) {
+    const recipe = await findRecipe(recipeId);
+    if (!recipe.success) {
+        return recipe;
+    }
+
+    const publicRecipe = toPublicRecipe(recipe.value);
+    return success(publicRecipe);
+}
+
 async function createRecipe(userId, fields) {
     const validRecipe = validateRecipe(fields);
     if (!validRecipe.success) {
@@ -38,6 +49,42 @@ async function createRecipe(userId, fields) {
     });
     const publicRecipe = toPublicRecipe(recipe);
     return success(publicRecipe);
+}
+
+async function updateRecipe(userId, recipeId, fields) {
+    const ownRecipe = await findOwnRecipe(userId, recipeId);
+    if (!ownRecipe.success) {
+        return ownRecipe;
+    }
+    const validRecipe = validateRecipe(fields);
+    if (!validRecipe.success) {
+        return validRecipe;
+    }
+
+    const recipe = await recipesRepository.update(ownRecipe.value._id, validRecipe.value);
+    if (!recipe) {
+        return failure(errors.RECIPE_NOT_FOUND);
+    }
+    const publicRecipe = toPublicRecipe(recipe);
+    return success(publicRecipe);
+}
+
+async function findOwnRecipe(userId, recipeId) {
+    const recipe = await findRecipe(recipeId);
+    if (recipe.success && !recipe.value.authorId.equals(userId)) {
+        return failure(errors.NOT_RECIPE_AUTHOR);
+    }
+    return recipe;
+}
+
+async function findRecipe(recipeId) {
+    if (!isRecipeId(recipeId)) {
+        return failure(errors.INVALID_RECIPE_ID);
+    }
+
+    const id = ObjectId.createFromHexString(recipeId);
+    const recipe = await recipesRepository.findById(id);
+    return recipe ? success(recipe) : failure(errors.RECIPE_NOT_FOUND);
 }
 
 function recipeFilter({ text, tag }) {
@@ -91,4 +138,4 @@ function toRecipeSummary(recipe) {
     };
 }
 
-module.exports = { listRecipes, listOwnRecipes, createRecipe, toRecipeSummary };
+module.exports = { listRecipes, listOwnRecipes, getRecipe, createRecipe, updateRecipe, toRecipeSummary };
