@@ -28,6 +28,14 @@ async function listOwnRecipes(userId) {
     return success(summaries);
 }
 
+async function listFavouriteRecipes(userId) {
+    const recipeIds = await favouritesRepository.findRecipeIds(userId);
+    const recipes = await recipesRepository.findByIds(recipeIds);
+    const sortedRecipes = recipes.sort((a, b) => a.title.localeCompare(b.title, 'en'));
+    const summaries = await withPlanCounts(sortedRecipes);
+    return success(summaries);
+}
+
 async function withPlanCounts(recipes) {
     const recipeIds = recipes.map((recipe) => recipe._id);
     const counts = await plansRepository.countByRecipe(recipeIds);
@@ -164,4 +172,6 @@ function toRecipeSummary(recipe) {
     };
 }
 
-module.exports = { listRecipes, listOwnRecipes, getRecipe, createRecipe, updateRecipe, deleteRecipe, toRecipeSummary };
+module.exports = {
+    listRecipes, listOwnRecipes, listFavouriteRecipes, getRecipe, createRecipe, updateRecipe, deleteRecipe, toRecipeSummary,
+};
