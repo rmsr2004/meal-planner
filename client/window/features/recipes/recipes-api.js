@@ -23,6 +23,10 @@ function updateRecipe(token, recipeId, recipe) {
     return request(`/recipes/${recipeId}`, { method: 'PUT', body: recipe, token });
 }
 
+function setRecipePhoto(token, recipeId, photo) {
+    return request(`/recipes/${recipeId}/photo`, { method: 'POST', body: photo, token });
+}
+
 function deleteRecipe(token, recipeId) {
     return request(`/recipes/${recipeId}`, { method: 'DELETE', token });
 }

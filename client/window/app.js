@@ -10,7 +10,7 @@ function startApp({ openGithubLogin, cancelGithubLogin }) {
     setupPlanner({ onGenerateShoppingList: showShoppingList });
     setupRecipePicker();
     setupMyRecipes({ onNewRecipe: showNewRecipe, onEditRecipe: showEditRecipe, onRecipesChanged: refreshRecipeScreens });
-    setupRecipeForm({ onSaved: handleRecipeSaved, onClosed: showMyRecipes });
+    setupRecipeForm({ onSaved: handleRecipeSaved, onClosed: showMyRecipes, onRecipesChanged: refreshRecipeScreens });
     restoreSession();
 }
 

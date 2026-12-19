@@ -7,7 +7,8 @@ const saveRecipeButton = recipeForm.querySelector('#save-recipe');
 
 let editedRecipe = null;
 
-function setupRecipeForm({ onSaved, onClosed }) {
+function setupRecipeForm({ onSaved, onClosed, onRecipesChanged }) {
+    setupPhotoField({ onChosen: () => hideFormError(recipeForm), onRefused: showRecipeFormError });
     recipeForm.querySelector('#leave-recipe-form').addEventListener('click', onClosed);
     recipeForm.querySelector('#cancel-recipe').addEventListener('click', onClosed);
     recipeForm.querySelector('#add-ingredient').addEventListener('click', () => {
@@ -20,7 +21,7 @@ function setupRecipeForm({ onSaved, onClosed }) {
     });
     recipeForm.addEventListener('submit', (event) => {
         event.preventDefault();
-        saveRecipe(onSaved);
+        saveRecipe({ onSaved, onRecipesChanged });
     });
 }
 
@@ -56,6 +57,7 @@ function clearRecipeForm(heading) {
     recipeFormHeading.textContent = heading;
     recipeForm.reset();
     hideFormError(recipeForm);
+    resetPhotoField(null);
     ingredientRows.replaceChildren();
     stepRows.replaceChildren();
 }
@@ -66,6 +68,7 @@ function setRecipeFormReady(ready) {
 }
 
 function fillRecipeForm(recipe) {
+    resetPhotoField(recipe.photoUrl);
     const { title, timeMin, serves } = recipeForm.elements;
     title.value = recipe.title;
     timeMin.value = recipe.timeMin;
@@ -126,7 +129,7 @@ function createRowInput(className, label, value) {
     return input;
 }
 
-async function saveRecipe(onSaved) {
+async function saveRecipe({ onSaved, onRecipesChanged }) {
     hideFormError(recipeForm);
     const problem = findRecipeFormProblem();
     if (problem) {
@@ -135,10 +138,14 @@ async function saveRecipe(onSaved) {
         return;
     }
 
-    const recipe = readRecipeForm();
+    const edited = editedRecipe;
+    const fields = readRecipeForm();
     saveRecipeButton.disabled = true;
     try {
-        await sendRecipe(recipe);
+        const { recipe } = await sendRecipe(edited, fields);
+        edited.id = recipe.id;
+        onRecipesChanged();
+        await sendPhoto(edited);
         onSaved();
     } catch (failure) {
         showRecipeFormError(failure.message);
@@ -147,9 +154,19 @@ async function saveRecipe(onSaved) {
     }
 }
 
-function sendRecipe(recipe) {
-    const { token, id } = editedRecipe;
-    return id ? updateRecipe(token, id, recipe) : createRecipe(token, recipe);
+function sendRecipe({ token, id }, fields) {
+    return id ? updateRecipe(token, id, fields) : createRecipe(token, fields);
+}
+
+async function sendPhoto({ token, id }) {
+    if (!chosenPhoto) {
+        return;
+    }
+    try {
+        await setRecipePhoto(token, id, chosenPhoto);
+    } catch (problem) {
+        throw createApiError(problem.status, `The recipe was saved, but its photo was not. ${problem.message}`);
+    }
 }
 
 function findRecipeFormProblem() {

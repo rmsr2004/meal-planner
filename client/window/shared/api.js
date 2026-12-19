@@ -5,8 +5,9 @@ function connectTo(url) {
 }
 
 async function request(path, { method = 'GET', body, token } = {}) {
+    const isFile = body instanceof Blob;
     const headers = {};
-    if (body) {
+    if (body && !isFile) {
         headers['Content-Type'] = 'application/json';
     }
     if (token) {
@@ -18,7 +19,7 @@ async function request(path, { method = 'GET', body, token } = {}) {
         response = await fetch(`${serverUrl}${path}`, {
             method,
             headers,
-            body: body && JSON.stringify(body),
+            body: isFile ? body : body && JSON.stringify(body),
         });
     } catch {
         throw createApiError(0, 'Could not reach the server. Check your connection and try again.');

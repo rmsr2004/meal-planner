@@ -29,6 +29,7 @@
     <script src="features/shopping-list/shopping-list.js" defer></script>
     <script src="features/my-recipes/delete-dialog.js" defer></script>
     <script src="features/my-recipes/my-recipes.js" defer></script>
+    <script src="features/recipe-form/photo-field.js" defer></script>
     <script src="features/recipe-form/recipe-form.js" defer></script>
     <script src="app.js" defer></script>
 </head>
@@ -229,6 +230,11 @@
 
                 <div class="recipe-form-layout">
                     <div class="recipe-form-card">
+                        <label class="recipe-photo-field" id="recipe-photo-field">
+                            <span>Drop a photo here or browse</span>
+                            <img alt="Recipe photo" hidden>
+                            <input type="file" accept="image/jpeg,image/png,image/webp">
+                        </label>
                         <label class="recipe-form-field">Title
                             <input name="title">
                         </label>

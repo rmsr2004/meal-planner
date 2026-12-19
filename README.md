@@ -131,7 +131,7 @@ Without these two values the server still runs, but **Continue with GitHub** ans
 | `LOGIN_TIMEOUT_MS_GITHUB` | How long the app waits for the GitHub login to finish |
 | `WINDOW_WIDTH`, `WINDOW_HEIGHT`, `WINDOW_MIN_WIDTH`, `WINDOW_MIN_HEIGHT` | Window size |
 | `SESSION_STORAGE_KEY` | Name under which the session token is kept |
-| `USERNAME_MIN_LENGTH`, `USERNAME_MAX_LENGTH`, `PASSWORD_MIN_LENGTH` | Checks done before calling the server; keep them equal to the server's |
+| `USERNAME_MIN_LENGTH`, `USERNAME_MAX_LENGTH`, `PASSWORD_MIN_LENGTH`, `MAX_PHOTO_BYTES` | Checks done before calling the server; keep them equal to the server's |
 
 ## Login with GitHub
 

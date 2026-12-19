@@ -176,7 +176,7 @@ Mockups: My recipes (p. 7), New recipe (p. 8).
 - [x] FR-F6.1 Two tabs with counts: **Created by me · N** and **Favourites · N**.
 - [x] FR-F6.2 Each row shows photo, title, tag, time, servings and usage ("In 2 plans" / "Not planned"), with **Edit** and **Delete** buttons (Edit/Delete only on recipes you created).
 - [x] FR-F6.3 Delete asks for confirmation and warns if the recipe is used in plans.
-- [ ] FR-F6.4 Recipe form (new and edit): photo (drag-and-drop or browse), title, time (min), serves, tags, ingredient rows (name + quantity + unit, removable, **+ Add ingredient**), method steps (numbered, **+ Add step**), and **Cancel** / **Save recipe** buttons.
+- [x] FR-F6.4 Recipe form (new and edit): photo (drag-and-drop or browse), title, time (min), serves, tags, ingredient rows (name + quantity + unit, removable, **+ Add ingredient**), method steps (numbered, **+ Add step**), and **Cancel** / **Save recipe** buttons.
 - [x] FR-F6.5 Validate before saving: title required, time and serves are positive numbers, at least one ingredient and one step.
 
 **Backend**
