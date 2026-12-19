@@ -106,7 +106,7 @@ Mockup: Recipe detail (p. 6).
 
 - [x] Add to plan with Thursday/Dinner makes the recipe appear in that slot in the Planner.
 - [ ] Share copies a link. Pasting it into a browser or a terminal `open`/`xdg-open` command opens the recipe in the app.
-- [ ] Favourite survives restarting the app and appears under My recipes → Favourites.
+- [x] Favourite survives restarting the app and appears under My recipes → Favourites.
 
 ---
 
