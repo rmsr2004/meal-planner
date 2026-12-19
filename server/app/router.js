@@ -27,7 +27,7 @@ const routes = [
     { method: 'GET', path: '/recipes/:id', handler: handleGetRecipe, description: 'Returns the full recipe, with its ingredients and steps' },
     { method: 'PUT', path: '/recipes/:id', handler: handleUpdateRecipe, description: 'Replaces the details of a recipe; only its author may do it; returns the full recipe' },
     { method: 'DELETE', path: '/recipes/:id', handler: handleDeleteRecipe, description: 'Deletes a recipe and removes it from every plan and favourites list; only its author may do it' },
-    { method: 'GET', path: '/me/recipes', handler: handleListOwnRecipes, description: 'Lists the recipes created by the logged-in user, sorted by title' },
+    { method: 'GET', path: '/me/recipes', handler: handleListOwnRecipes, description: 'Lists the recipes created by the logged-in user, sorted by title, with how many plans include each one' },
     { method: 'GET', path: '/shopping-list/:weekStart', handler: handleGetShoppingList, description: 'Returns the ingredients of every planned meal of the week added up and grouped by category, and how many times each recipe is planned' },
     { method: 'PUT', path: '/shopping-list/:weekStart/items/:ingredient', handler: handleSetBought, description: 'Marks an ingredient of the week as bought or not bought; returns the updated shopping list' },
 ];

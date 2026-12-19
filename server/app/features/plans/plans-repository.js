@@ -4,6 +4,16 @@ function findByUserAndWeek(userId, weekStart) {
     return plans().findOne({ userId, weekStart });
 }
 
+function countByRecipe(recipeIds) {
+    return plans().aggregate([
+        { $match: { 'slots.recipeId': { $in: recipeIds } } },
+        { $project: { recipeId: { $setUnion: '$slots.recipeId' } } },
+        { $unwind: '$recipeId' },
+        { $match: { recipeId: { $in: recipeIds } } },
+        { $group: { _id: '$recipeId', planCount: { $sum: 1 } } },
+    ]).toArray();
+}
+
 async function setSlot(userId, weekStart, slot) {
     await plans().updateOne(
         { userId, weekStart },
@@ -33,4 +43,4 @@ function plans() {
     return database.getDb().collection('plans');
 }
 
-module.exports = { findByUserAndWeek, setSlot, clearSlot, removeRecipe };
+module.exports = { findByUserAndWeek, countByRecipe, setSlot, clearSlot, removeRecipe };

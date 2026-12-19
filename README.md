@@ -170,7 +170,7 @@ Put its Client ID and a Client secret in `server/.env` (locally) or in the repos
 | `GET` | `/recipes/:id` | Returns the full recipe, with its ingredients and steps |
 | `PUT` | `/recipes/:id` | Replaces the details of a recipe with the same fields as `POST /recipes`; only its author may do it (otherwise `403`); returns the full recipe |
 | `DELETE` | `/recipes/:id` | Deletes a recipe and removes it from every plan and favourites list; only its author may do it (otherwise `403`) |
-| `GET` | `/me/recipes` | Lists the recipes created by the logged-in user, sorted by title |
+| `GET` | `/me/recipes` | Lists the recipes created by the logged-in user, sorted by title, each with `planCount`: how many weekly plans, of any user, include it |
 | `GET` | `/shopping-list/:weekStart` | Returns the shopping list of the week: the ingredients of every planned meal, with the quantities of the same ingredient and unit added up and the items grouped by category (`Fruit and veg`, `Fish and meat`, `Store cupboard`, `Eggs and dairy`, `Other`), and how many times each recipe is planned |
 | `PUT` | `/shopping-list/:weekStart/items/:ingredient` | Marks the ingredient, given by its name, as bought or not with `{ bought: true\|false }`; returns the updated shopping list |
 

@@ -24,8 +24,18 @@ async function listRecipes({ search, tag }) {
 
 async function listOwnRecipes(userId) {
     const recipes = await recipesRepository.findByAuthor(userId);
-    const summaries = recipes.map(toRecipeSummary);
+    const summaries = await withPlanCounts(recipes);
     return success(summaries);
+}
+
+async function withPlanCounts(recipes) {
+    const recipeIds = recipes.map((recipe) => recipe._id);
+    const counts = await plansRepository.countByRecipe(recipeIds);
+    const planCounts = new Map(counts.map(({ _id, planCount }) => [_id.toString(), planCount]));
+    return recipes.map((recipe) => {
+        const summary = toRecipeSummary(recipe);
+        return { ...summary, planCount: planCounts.get(summary.id) ?? 0 };
+    });
 }
 
 async function getRecipe(recipeId) {
