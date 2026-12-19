@@ -12,7 +12,8 @@ let discoverTag = '';
 let discoverQuery = null;
 let searchTimer = null;
 
-function setupDiscover() {
+function setupDiscover({ onNewRecipe }) {
+    discover.querySelector('#new-recipe').addEventListener('click', onNewRecipe);
     discoverSearch.addEventListener('input', () => {
         clearTimeout(searchTimer);
         searchTimer = setTimeout(loadRecipes, SEARCH_DELAY_MS);

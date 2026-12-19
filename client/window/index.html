@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="features/discover/discover.css">
     <link rel="stylesheet" href="features/planner/planner.css">
     <link rel="stylesheet" href="features/shopping-list/shopping-list.css">
+    <link rel="stylesheet" href="features/my-recipes/my-recipes.css">
+    <link rel="stylesheet" href="features/recipe-form/recipe-form.css">
 
     <script src="shared/api.js" defer></script>
     <script src="shared/forms.js" defer></script>
@@ -25,6 +27,10 @@
     <script src="features/planner/planner.js" defer></script>
     <script src="features/shopping-list/shopping-list-api.js" defer></script>
     <script src="features/shopping-list/shopping-list.js" defer></script>
+    <script src="features/my-recipes/delete-dialog.js" defer></script>
+    <script src="features/my-recipes/my-recipes.js" defer></script>
+    <script src="features/recipe-form/photo-field.js" defer></script>
+    <script src="features/recipe-form/recipe-form.js" defer></script>
     <script src="app.js" defer></script>
 </head>
 
@@ -95,6 +101,7 @@
                 <li><button type="button" class="nav-item" data-screen="discover">Discover</button></li>
                 <li><button type="button" class="nav-item" data-screen="planner">Planner</button></li>
                 <li><button type="button" class="nav-item" data-screen="shopping-list">Shopping list</button></li>
+                <li><button type="button" class="nav-item" data-screen="my-recipes">My recipes</button></li>
             </ul>
 
             <div class="user-menu">
@@ -184,6 +191,97 @@
                     </aside>
                 </div>
             </section>
+
+            <section class="screen" id="my-recipes" hidden>
+                <header class="my-recipes-header">
+                    <h1>My recipes</h1>
+                    <button type="button" class="primary" id="new-own-recipe">New recipe</button>
+                </header>
+
+                <div class="recipe-tabs" role="group" aria-label="Choose which recipes to show">
+                    <button type="button" class="recipe-tab" data-tab="created" data-label="Created by me" aria-pressed="true">Created by me</button>
+                    <button type="button" class="recipe-tab" data-tab="favourites" data-label="Favourites" aria-pressed="false">Favourites</button>
+                </div>
+
+                <p class="form-error" role="alert" hidden></p>
+                <p class="my-recipes-message" hidden></p>
+                <ul class="my-recipes-list" hidden></ul>
+
+                <dialog class="delete-dialog" id="delete-recipe" aria-labelledby="delete-title" aria-describedby="delete-warning">
+                    <h2 class="delete-title" id="delete-title"></h2>
+                    <p class="delete-warning" id="delete-warning"></p>
+                    <p class="form-error" role="alert" hidden></p>
+                    <div class="delete-actions">
+                        <button type="button" class="secondary" id="cancel-delete">Cancel</button>
+                        <button type="button" class="secondary destructive" id="confirm-delete">Delete recipe</button>
+                    </div>
+                </dialog>
+            </section>
+
+            <form class="screen" id="recipe-form" novalidate hidden>
+                <button type="button" class="leave-recipe-form" id="leave-recipe-form">← My recipes</button>
+                <header class="recipe-form-header">
+                    <h1>New recipe</h1>
+                    <button type="button" class="secondary" id="cancel-recipe">Cancel</button>
+                    <button type="submit" class="primary" id="save-recipe">Save recipe</button>
+                </header>
+
+                <p class="form-error" role="alert" hidden></p>
+
+                <div class="recipe-form-layout">
+                    <div class="recipe-form-card">
+                        <label class="recipe-photo-field" id="recipe-photo-field">
+                            <span>Drop a photo here or browse</span>
+                            <img alt="Recipe photo" hidden>
+                            <input type="file" accept="image/jpeg,image/png,image/webp">
+                        </label>
+                        <label class="recipe-form-field">Title
+                            <input name="title">
+                        </label>
+                        <div class="recipe-form-numbers">
+                            <label class="recipe-form-field">Time (min)
+                                <input name="timeMin" type="number" min="1" step="1">
+                            </label>
+                            <label class="recipe-form-field">Serves
+                                <input name="serves" type="number" min="1" step="1">
+                            </label>
+                        </div>
+                        <fieldset class="recipe-form-tags">
+                            <legend>Tags</legend>
+                                <label class="recipe-form-tag"><input type="checkbox" name="tags" value="Vegetarian">Vegetarian</label>
+                                <label class="recipe-form-tag"><input type="checkbox" name="tags" value="Quick">Quick</label>
+                                <label class="recipe-form-tag"><input type="checkbox" name="tags" value="Soups">Soups</label>
+                                <label class="recipe-form-tag"><input type="checkbox" name="tags" value="Fish">Fish</label>
+                                <label class="recipe-form-tag"><input type="checkbox" name="tags" value="Desserts">Desserts</label>
+                        </fieldset>
+                    </div>
+
+                    <div class="recipe-form-column">
+                        <section class="recipe-form-card">
+                            <h2>Ingredients</h2>
+                            <ul class="ingredient-rows"></ul>
+                            <button type="button" class="add-row" id="add-ingredient">+ Add ingredient</button>
+                        </section>
+                        <section class="recipe-form-card">
+                            <h2>Method</h2>
+                            <ol class="step-rows"></ol>
+                            <button type="button" class="add-row" id="add-step">+ Add step</button>
+                        </section>
+                    </div>
+                </div>
+
+                <datalist id="ingredient-units">
+                    <option value="g"></option>
+                    <option value="kg"></option>
+                    <option value="ml"></option>
+                    <option value="l"></option>
+                    <option value="tsp"></option>
+                    <option value="tbsp"></option>
+                    <option value="cup"></option>
+                    <option value="cloves"></option>
+                    <option value="tin"></option>
+                </datalist>
+            </form>
         </main>
     </div>
 </body>

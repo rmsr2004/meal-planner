@@ -64,7 +64,7 @@ Mockup: Discover (p. 3).
 - [x] FR-F2.2 Search box that matches recipe titles **or ingredient names**.
 - [x] FR-F2.3 Tag filter chips: All, Vegetarian, Quick, Soups, Fish, Desserts. One chip is active at a time, and **All** is the default.
 - [ ] FR-F2.4 Clicking a card opens the recipe detail (F3).
-- [ ] FR-F2.5 **New recipe** button opens the recipe form (F6).
+- [x] FR-F2.5 **New recipe** button opens the recipe form (F6).
 - [x] FR-F2.6 Empty state when no recipe matches.
 
 **Backend**
@@ -173,24 +173,24 @@ Mockups: My recipes (p. 7), New recipe (p. 8).
 
 **Frontend**
 
-- [ ] FR-F6.1 Two tabs with counts: **Created by me · N** and **Favourites · N**.
-- [ ] FR-F6.2 Each row shows photo, title, tag, time, servings and usage ("In 2 plans" / "Not planned"), with **Edit** and **Delete** buttons (Edit/Delete only on recipes you created).
-- [ ] FR-F6.3 Delete asks for confirmation and warns if the recipe is used in plans.
-- [ ] FR-F6.4 Recipe form (new and edit): photo (drag-and-drop or browse), title, time (min), serves, tags, ingredient rows (name + quantity + unit, removable, **+ Add ingredient**), method steps (numbered, **+ Add step**), and **Cancel** / **Save recipe** buttons.
-- [ ] FR-F6.5 Validate before saving: title required, time and serves are positive numbers, at least one ingredient and one step.
+- [x] FR-F6.1 Two tabs with counts: **Created by me · N** and **Favourites · N**.
+- [x] FR-F6.2 Each row shows photo, title, tag, time, servings and usage ("In 2 plans" / "Not planned"), with **Edit** and **Delete** buttons (Edit/Delete only on recipes you created).
+- [x] FR-F6.3 Delete asks for confirmation and warns if the recipe is used in plans.
+- [x] FR-F6.4 Recipe form (new and edit): photo (drag-and-drop or browse), title, time (min), serves, tags, ingredient rows (name + quantity + unit, removable, **+ Add ingredient**), method steps (numbered, **+ Add step**), and **Cancel** / **Save recipe** buttons.
+- [x] FR-F6.5 Validate before saving: title required, time and serves are positive numbers, at least one ingredient and one step.
 
 **Backend**
 
-- [ ] BR-F6.1 `POST /recipes`, `PUT /recipes/:id`, `DELETE /recipes/:id`. Only the author may edit or delete (otherwise `403`).
-- [ ] BR-F6.2 `GET /me/recipes` and `GET /me/favourites` for the two tabs, including the "in N plans" count.
-- [ ] BR-F6.3 Photo upload: `POST /recipes/:id/photo` (image types only, size limit e.g. 5 MB).
-- [ ] BR-F6.4 Deleting a recipe also removes it from plans and favourites.
+- [x] BR-F6.1 `POST /recipes`, `PUT /recipes/:id`, `DELETE /recipes/:id`. Only the author may edit or delete (otherwise `403`).
+- [x] BR-F6.2 `GET /me/recipes` and `GET /me/favourites` for the two tabs, including the "in N plans" count.
+- [x] BR-F6.3 Photo upload: `POST /recipes/:id/photo` (image types only, size limit e.g. 5 MB).
+- [x] BR-F6.4 Deleting a recipe also removes it from plans and favourites.
 - Data: `recipes { _id, authorId, title, timeMin, serves, tags[], photoUrl, ingredients: [{ name, quantity, unit }], steps: [string], createdAt }`
 
 **Acceptance criteria**
 
-- [ ] A new recipe appears in Discover and My recipes right after saving.
-- [ ] A user can't edit or delete someone else's recipe, even by calling the API directly.
+- [x] A new recipe appears in Discover and My recipes right after saving.
+- [x] A user can't edit or delete someone else's recipe, even by calling the API directly.
 
 ---
 

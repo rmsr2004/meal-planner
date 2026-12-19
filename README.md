@@ -70,7 +70,21 @@ pnpm start
 
 ### Demo account
 
-The demo data creates the user **`ana`** with the password **`demo1234`**, together with some recipes and a weekly plan.
+The demo data creates the user **`ana`** with the password **`demo1234`**, together with some recipes, their photos and a weekly plan.
+
+The photos are in `server/app/db/demo-photos`. They come from Wikimedia Commons, reduced to 960 pixels wide:
+
+| Recipe | Photo | Author | Licence |
+|---|---|---|---|
+| Bacalhau à Brás | [Bacalhau a Bras](https://commons.wikimedia.org/wiki/File:Bacalhau_a_Bras.jpg) | Fpenteado at en.wikipedia | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| Caldo verde | [Caldo verde - Jul 2008](https://commons.wikimedia.org/wiki/File:Caldo_verde_-_Jul_2008.jpg) | Therese C | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+| Arroz de pato | [Arroz de Pato (4948416093)](https://commons.wikimedia.org/wiki/File:Arroz_de_Pato_%284948416093%29.jpg) | ricardo from London | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+| Bifanas | [Bifana on a plate](https://commons.wikimedia.org/wiki/File:Bifana_on_a_plate.jpg) | Alberto González | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| Salada de grão | [Colorful healthy Chickpea Salad - 49859083608](https://commons.wikimedia.org/wiki/File:Colorful_healthy_Chickpea_Salad_-_49859083608.jpg) | FitTasteTic | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| Francesinha | [Francesinha encaixados porto portugal](https://commons.wikimedia.org/wiki/File:Francesinha_encaixados_porto_portugal.jpg) | Ih8connecticut | [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en) |
+| Sopa de legumes | [Vegetable soup 6](https://commons.wikimedia.org/wiki/File:Vegetable_soup_6.jpg) | Gannu03 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| Pudim flan | [Homemade Flan](https://commons.wikimedia.org/wiki/File:Homemade_Flan.jpg) | Cary Bass | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5) |
+| Panquecas | [Pancakes on plate, July 2023](https://commons.wikimedia.org/wiki/File:Pancakes_on_plate,_July_2023.jpg) | Infrogmation of New Orleans | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 
 ## Running the client
 
@@ -92,8 +106,9 @@ Settings that can change live in a `config.cfg` file in each part, in `KEY=value
 | Key | Meaning |
 |---|---|
 | `PORT` | Port the API listens on |
-| `PUBLIC_URL` | Address of the API as seen from the browser; used to build the GitHub callback URL |
+| `PUBLIC_URL` | Address of the API as seen from the browser and the app; used to build the GitHub callback URL and the recipe photo URLs |
 | `MAX_BODY_BYTES` | Largest accepted request body |
+| `MAX_PHOTO_BYTES` | Largest accepted recipe photo (5 MB) |
 | `MONGO_URL`, `MONGO_TIMEOUT_MS` | MongoDB connection string and how long to wait for it |
 | `SESSION_LIFETIME_SECONDS` | How long a login lasts (7 days) |
 | `USERNAME_MIN_LENGTH`, `USERNAME_MAX_LENGTH` | Username length rules |
@@ -130,7 +145,7 @@ Without these two values the server still runs, but **Continue with GitHub** ans
 | `LOGIN_TIMEOUT_MS_GITHUB` | How long the app waits for the GitHub login to finish |
 | `WINDOW_WIDTH`, `WINDOW_HEIGHT`, `WINDOW_MIN_WIDTH`, `WINDOW_MIN_HEIGHT` | Window size |
 | `SESSION_STORAGE_KEY` | Name under which the session token is kept |
-| `USERNAME_MIN_LENGTH`, `USERNAME_MAX_LENGTH`, `PASSWORD_MIN_LENGTH` | Checks done before calling the server; keep them equal to the server's |
+| `USERNAME_MIN_LENGTH`, `USERNAME_MAX_LENGTH`, `PASSWORD_MIN_LENGTH`, `MAX_PHOTO_BYTES` | Checks done before calling the server; keep them equal to the server's |
 
 ## Login with GitHub
 
@@ -166,7 +181,14 @@ Put its Client ID and a Client secret in `server/.env` (locally) or in the repos
 | `PUT` | `/plans/:weekStart/slots/:day/:meal` | Puts the recipe `{ recipeId }` in a slot, replacing any recipe already there; returns the updated plan |
 | `DELETE` | `/plans/:weekStart/slots/:day/:meal` | Clears a slot; returns the updated plan |
 | `GET` | `/recipes?search=&tag=` | Lists the recipes of every user, sorted by title. `search` keeps those whose title or ingredients contain every word, ignoring case and accents. `tag` is one of `Vegetarian`, `Quick`, `Soups`, `Fish`, `Desserts` |
-| `GET` | `/me/recipes` | Lists the recipes created by the logged-in user, sorted by title |
+| `POST` | `/recipes` | Creates a recipe owned by the logged-in user from `{ title, timeMin, serves, tags, ingredients: [{ name, quantity, unit }], steps }`; returns the full recipe. `tags` and `unit` are optional |
+| `GET` | `/recipes/:id` | Returns the full recipe, with its ingredients and steps |
+| `PUT` | `/recipes/:id` | Replaces the details of a recipe with the same fields as `POST /recipes`; only its author may do it (otherwise `403`); returns the full recipe |
+| `POST` | `/recipes/:id/photo` | Sets the photo of a recipe, replacing the previous one; only its author may do it (otherwise `403`). The body is the image itself: JPEG, PNG or WebP, up to 5 MB. Returns the full recipe, with the new `photoUrl` |
+| `DELETE` | `/recipes/:id` | Deletes a recipe and removes it from every plan and favourites list; only its author may do it (otherwise `403`) |
+| `GET` | `/photos/:id` | Returns a recipe photo; needs no login, so that `photoUrl` can be used in an image |
+| `GET` | `/me/recipes` | Lists the recipes created by the logged-in user, sorted by title, each with `planCount`: how many weekly plans, of any user, include it |
+| `GET` | `/me/favourites` | Lists the favourite recipes of the logged-in user, sorted by title, each with `planCount` as in `/me/recipes` |
 | `GET` | `/shopping-list/:weekStart` | Returns the shopping list of the week: the ingredients of every planned meal, with the quantities of the same ingredient and unit added up and the items grouped by category (`Fruit and veg`, `Fish and meat`, `Store cupboard`, `Eggs and dairy`, `Other`), and how many times each recipe is planned |
 | `PUT` | `/shopping-list/:weekStart/items/:ingredient` | Marks the ingredient, given by its name, as bought or not with `{ bought: true\|false }`; returns the updated shopping list |
 
@@ -188,7 +210,7 @@ Repository secrets (*Settings → Secrets and variables → Actions*):
 |---|---|---|
 | `PORT` | yes | Port of the API |
 | `MONGO_URL` | yes | MongoDB connection string |
-| `PUBLIC_URL` | for GitHub login | e.g. `http://10.17.0.211:3000`, without a trailing `/` |
+| `PUBLIC_URL` | for GitHub login and recipe photos | e.g. `http://10.17.0.211:3000`, without a trailing `/` |
 | `CLIENT_ID_GITHUB` | for GitHub login | Client ID of the deployed OAuth App |
 | `CLIENT_SECRET_GITHUB` | for GitHub login | Client secret of the deployed OAuth App |
 

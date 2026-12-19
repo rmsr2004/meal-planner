@@ -6,9 +6,11 @@ function startApp({ openGithubLogin, cancelGithubLogin }) {
     setupLogin({ onLoggedIn: startSession, onCreateAccount: showRegister, openGithubLogin, cancelGithubLogin });
     setupRegister({ onRegistered: startSession, onBackToLogin: () => showLogin() });
     setupShell({ onNavigate: handleNavigate, onLogout: handleLogout });
-    setupDiscover();
+    setupDiscover({ onNewRecipe: showNewRecipe });
     setupPlanner({ onGenerateShoppingList: showShoppingList });
     setupRecipePicker();
+    setupMyRecipes({ onNewRecipe: showNewRecipe, onEditRecipe: showEditRecipe, onRecipesChanged: refreshRecipeScreens });
+    setupRecipeForm({ onSaved: handleRecipeSaved, onClosed: showMyRecipes, onRecipesChanged: refreshRecipeScreens });
     restoreSession();
 }
 
@@ -42,9 +44,37 @@ function showShoppingList() {
     handleNavigate('shopping-list');
 }
 
+function showNewRecipe() {
+    showScreen('recipe-form', 'my-recipes');
+    openNewRecipeForm(session.token);
+}
+
+function showEditRecipe(recipeId) {
+    showScreen('recipe-form', 'my-recipes');
+    openEditRecipeForm(session.token, recipeId);
+}
+
+function handleRecipeSaved() {
+    showMyRecipes();
+    refreshRecipeScreens();
+}
+
+function showMyRecipes() {
+    showScreen('my-recipes');
+    handleNavigate('my-recipes');
+}
+
+function refreshRecipeScreens() {
+    loadRecipes();
+    loadWeek();
+}
+
 function handleNavigate(screen) {
     if (screen === 'shopping-list') {
         openShoppingList(session.token, shownWeekStart);
+    }
+    if (screen === 'my-recipes') {
+        openMyRecipes(session.token);
     }
 }
 

@@ -20,6 +20,7 @@ const config = {
         sessionStorageKey: readText('SESSION_STORAGE_KEY'),
         username: { minLength: readNumber('USERNAME_MIN_LENGTH'), maxLength: readNumber('USERNAME_MAX_LENGTH') },
         password: { minLength: readNumber('PASSWORD_MIN_LENGTH') },
+        maxPhotoBytes: readNumber('MAX_PHOTO_BYTES'),
     },
 };
 

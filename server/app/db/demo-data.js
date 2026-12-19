@@ -1,12 +1,17 @@
+const fs = require('node:fs/promises');
+const path = require('node:path');
 const config = require('../../config.js');
 const database = require('./database.js');
 const { hashPassword } = require('../features/auth/passwords.js');
+const { setRecipePhoto } = require('../features/recipes/recipes-service.js');
+
+const PHOTOS_FOLDER = path.join(__dirname, 'demo-photos');
 
 const DEMO_USER = { username: 'ana', password: 'demo1234', displayName: 'Ana' };
 
 const RECIPES = [
     {
-        title: 'Bacalhau à Brás', tags: ['Fish'], timeMin: 45, serves: 4,
+        title: 'Bacalhau à Brás', tags: ['Fish'], timeMin: 45, serves: 4, photo: 'bacalhau-a-bras.jpg',
         ingredients: [
             ingredient('Shredded salt cod', 400, 'g'), ingredient('Potato sticks', 200, 'g'), ingredient('Eggs', 6),
             ingredient('Onions', 2), ingredient('Garlic', 2, 'cloves'), ingredient('Olive oil', 4, 'tbsp'),
@@ -20,7 +25,7 @@ const RECIPES = [
         ],
     },
     {
-        title: 'Caldo verde', tags: ['Soups'], timeMin: 30, serves: 4,
+        title: 'Caldo verde', tags: ['Soups'], timeMin: 30, serves: 4, photo: 'caldo-verde.jpg',
         ingredients: [
             ingredient('Potatoes', 600, 'g'), ingredient('Spring greens', 150, 'g'), ingredient('Chouriço', 75, 'g'),
             ingredient('Onions', 1), ingredient('Garlic', 2, 'cloves'), ingredient('Olive oil', 3, 'tbsp'),
@@ -32,7 +37,7 @@ const RECIPES = [
         ],
     },
     {
-        title: 'Arroz de pato', tags: [], timeMin: 90, serves: 6,
+        title: 'Arroz de pato', tags: [], timeMin: 90, serves: 6, photo: 'arroz-de-pato.jpg',
         ingredients: [ingredient('Duck', 1), ingredient('Rice', 500, 'g'), ingredient('Chouriço', 100, 'g'), ingredient('Onions', 1)],
         steps: [
             'Cook the duck in water with the onion, then shred the meat.',
@@ -41,7 +46,7 @@ const RECIPES = [
         ],
     },
     {
-        title: 'Bifanas', tags: [], timeMin: 40, serves: 4,
+        title: 'Bifanas', tags: [], timeMin: 40, serves: 4, photo: 'bifanas.jpg',
         ingredients: [
             ingredient('Pork steaks', 600, 'g'), ingredient('Garlic', 4, 'cloves'),
             ingredient('White wine', 200, 'ml'), ingredient('Bread rolls', 4),
@@ -53,7 +58,7 @@ const RECIPES = [
         ],
     },
     {
-        title: 'Salada de grão', tags: ['Vegetarian', 'Quick'], timeMin: 15, serves: 2,
+        title: 'Salada de grão', tags: ['Vegetarian', 'Quick'], timeMin: 15, serves: 2, photo: 'salada-de-grao.jpg',
         ingredients: [ingredient('Chickpeas', 1, 'tin'), ingredient('Onions', 1), ingredient('Eggs', 2), ingredient('Olive oil', 2, 'tbsp')],
         steps: [
             'Boil the eggs for 10 minutes and chop them.',
@@ -62,7 +67,7 @@ const RECIPES = [
         ],
     },
     {
-        title: 'Francesinha', tags: [], timeMin: 60, serves: 2,
+        title: 'Francesinha', tags: [], timeMin: 60, serves: 2, photo: 'francesinha.jpg',
         ingredients: [
             ingredient('Bread slices', 4), ingredient('Ham', 100, 'g'), ingredient('Sausages', 2),
             ingredient('Beef steak', 200, 'g'), ingredient('Cheese slices', 8), ingredient('Eggs', 2), ingredient('Beer', 330, 'ml'),
@@ -74,12 +79,12 @@ const RECIPES = [
         ],
     },
     {
-        title: 'Sopa de legumes', tags: ['Vegetarian', 'Soups'], timeMin: 25, serves: 4,
+        title: 'Sopa de legumes', tags: ['Vegetarian', 'Soups'], timeMin: 25, serves: 4, photo: 'sopa-de-legumes.jpg',
         ingredients: [ingredient('Carrots', 300, 'g'), ingredient('Potatoes', 300, 'g'), ingredient('Onions', 1), ingredient('Olive oil', 2, 'tbsp')],
         steps: ['Chop the vegetables and boil them for 20 minutes.', 'Blend and season with olive oil and salt.'],
     },
     {
-        title: 'Pudim flan', tags: ['Desserts'], timeMin: 70, serves: 6,
+        title: 'Pudim flan', tags: ['Desserts'], timeMin: 70, serves: 6, photo: 'pudim-flan.jpg',
         ingredients: [ingredient('Eggs', 6), ingredient('Milk', 500, 'ml'), ingredient('Sugar', 200, 'g')],
         steps: [
             'Caramelise half of the sugar in the mould.',
@@ -88,7 +93,7 @@ const RECIPES = [
         ],
     },
     {
-        title: 'Panquecas', tags: ['Quick'], timeMin: 20, serves: 4,
+        title: 'Panquecas', tags: ['Quick'], timeMin: 20, serves: 4, photo: 'panquecas.jpg',
         ingredients: [ingredient('Flour', 200, 'g'), ingredient('Milk', 300, 'ml'), ingredient('Eggs', 2), ingredient('Butter', 25, 'g')],
         steps: ['Whisk flour, milk and eggs into a smooth batter.', 'Cook ladlefuls in a buttered pan, 1 minute per side.'],
     },
@@ -120,13 +125,16 @@ async function main() {
     });
 
     const recipeIds = {};
-    for (const recipe of RECIPES) {
+    for (const { photo, ...recipe } of RECIPES) {
         const saved = await insertIfMissing(db.collection('recipes'), { authorId: user._id, title: recipe.title }, {
             ...recipe,
             photoUrl: null,
             createdAt: now,
         });
         recipeIds[recipe.title] = saved._id;
+        if (!saved.photoUrl) {
+            await addPhoto(saved, photo);
+        }
     }
 
     const weekStart = currentWeekStart();
@@ -148,6 +156,7 @@ async function createIndexes(db) {
     await db.collection('recipes').createIndex({ authorId: 1 });
     await db.collection('recipes').createIndex({ tags: 1 });
     await db.collection('recipes').createIndex({ title: 'text', 'ingredients.name': 'text' });
+    await db.collection('photos').createIndex({ recipeId: 1 });
     await db.collection('plans').createIndex({ userId: 1, weekStart: 1 }, { unique: true });
     await db.collection('shoppingLists').createIndex({ userId: 1, weekStart: 1 }, { unique: true });
 }
@@ -155,6 +164,16 @@ async function createIndexes(db) {
 async function insertIfMissing(collection, filter, document) {
     await collection.updateOne(filter, { $setOnInsert: { ...filter, ...document } }, { upsert: true });
     return collection.findOne(filter);
+}
+
+async function addPhoto(recipe, fileName) {
+    const file = path.join(PHOTOS_FOLDER, fileName);
+    const data = await fs.readFile(file);
+    const recipeId = recipe._id.toString();
+    const result = await setRecipePhoto(recipe.authorId, recipeId, data);
+    if (!result.success) {
+        throw new Error(`${fileName}: ${result.error.message}`);
+    }
 }
 
 function currentWeekStart() {
