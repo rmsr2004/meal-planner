@@ -1,9 +1,9 @@
 const config = require('../../../config.js');
 const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
+const { TAGS, validateRecipe } = require('./recipe-validation.js');
 const recipesRepository = require('./recipes-repository.js');
 
-const TAGS = ['Vegetarian', 'Quick', 'Soups', 'Fish', 'Desserts'];
 const ACCENTED_LETTERS = { a: 'àáâãäå', c: 'ç', e: 'èéêë', i: 'ìíîï', n: 'ñ', o: 'òóôõö', u: 'ùúûü', y: 'ýÿ' };
 
 async function listRecipes({ search, tag }) {
@@ -22,6 +22,22 @@ async function listRecipes({ search, tag }) {
 async function listOwnRecipes(userId) {
     const recipes = await recipesRepository.findByAuthor(userId);
     return recipes.map(toRecipeSummary);
+}
+
+async function createRecipe(userId, fields) {
+    const validRecipe = validateRecipe(fields);
+    if (!validRecipe.success) {
+        return validRecipe;
+    }
+
+    const recipe = await recipesRepository.insert({
+        ...validRecipe.value,
+        authorId: userId,
+        photoUrl: null,
+        createdAt: new Date(),
+    });
+    const publicRecipe = toPublicRecipe(recipe);
+    return success(publicRecipe);
 }
 
 function recipeFilter({ text, tag }) {
@@ -56,6 +72,14 @@ function escapeRegExp(text) {
     return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function toPublicRecipe(recipe) {
+    return {
+        ...toRecipeSummary(recipe),
+        ingredients: recipe.ingredients,
+        steps: recipe.steps,
+    };
+}
+
 function toRecipeSummary(recipe) {
     return {
         id: recipe._id.toString(),
@@ -67,4 +91,4 @@ function toRecipeSummary(recipe) {
     };
 }
 
-module.exports = { listRecipes, listOwnRecipes, toRecipeSummary };
+module.exports = { listRecipes, listOwnRecipes, createRecipe, toRecipeSummary };
