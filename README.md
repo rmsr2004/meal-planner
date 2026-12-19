@@ -70,7 +70,21 @@ pnpm start
 
 ### Demo account
 
-The demo data creates the user **`ana`** with the password **`demo1234`**, together with some recipes and a weekly plan.
+The demo data creates the user **`ana`** with the password **`demo1234`**, together with some recipes, their photos and a weekly plan.
+
+The photos are in `server/app/db/demo-photos`. They come from Wikimedia Commons, reduced to 960 pixels wide:
+
+| Recipe | Photo | Author | Licence |
+|---|---|---|---|
+| Bacalhau à Brás | [Bacalhau a Bras](https://commons.wikimedia.org/wiki/File:Bacalhau_a_Bras.jpg) | Fpenteado at en.wikipedia | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| Caldo verde | [Caldo verde - Jul 2008](https://commons.wikimedia.org/wiki/File:Caldo_verde_-_Jul_2008.jpg) | Therese C | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+| Arroz de pato | [Arroz de Pato (4948416093)](https://commons.wikimedia.org/wiki/File:Arroz_de_Pato_%284948416093%29.jpg) | ricardo from London | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+| Bifanas | [Bifana on a plate](https://commons.wikimedia.org/wiki/File:Bifana_on_a_plate.jpg) | Alberto González | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| Salada de grão | [Colorful healthy Chickpea Salad - 49859083608](https://commons.wikimedia.org/wiki/File:Colorful_healthy_Chickpea_Salad_-_49859083608.jpg) | FitTasteTic | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| Francesinha | [Francesinha encaixados porto portugal](https://commons.wikimedia.org/wiki/File:Francesinha_encaixados_porto_portugal.jpg) | Ih8connecticut | [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en) |
+| Sopa de legumes | [Vegetable soup 6](https://commons.wikimedia.org/wiki/File:Vegetable_soup_6.jpg) | Gannu03 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| Pudim flan | [Homemade Flan](https://commons.wikimedia.org/wiki/File:Homemade_Flan.jpg) | Cary Bass | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5) |
+| Panquecas | [Pancakes on plate, July 2023](https://commons.wikimedia.org/wiki/File:Pancakes_on_plate,_July_2023.jpg) | Infrogmation of New Orleans | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 
 ## Running the client
 
