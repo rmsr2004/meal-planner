@@ -16,6 +16,10 @@ async function clearSlot(userId, weekStart, { day, meal }) {
     await plans().updateOne({ userId, weekStart }, { $pull: { slots: { day, meal } } });
 }
 
+async function removeRecipe(recipeId) {
+    await plans().updateMany({ 'slots.recipeId': recipeId }, { $pull: { slots: { recipeId } } });
+}
+
 function otherSlots({ day, meal }) {
     return {
         $filter: {
@@ -29,4 +33,4 @@ function plans() {
     return database.getDb().collection('plans');
 }
 
-module.exports = { findByUserAndWeek, setSlot, clearSlot };
+module.exports = { findByUserAndWeek, setSlot, clearSlot, removeRecipe };

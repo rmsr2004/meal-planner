@@ -1,7 +1,7 @@
 const { readJsonBody } = require('../../http/request.js');
 const { sendError, sendJson } = require('../../http/response.js');
 const { requireUser } = require('../auth/sessions.js');
-const { listRecipes, listOwnRecipes, getRecipe, createRecipe, updateRecipe } = require('./recipes-service.js');
+const { listRecipes, listOwnRecipes, getRecipe, createRecipe, updateRecipe, deleteRecipe } = require('./recipes-service.js');
 
 async function handleListRecipes(message, response) {
     const user = await requireUser(message);
@@ -92,4 +92,21 @@ async function handleUpdateRecipe(message, response, { id }) {
     sendJson(response, 200, { recipe: recipe.value });
 }
 
-module.exports = { handleListRecipes, handleListOwnRecipes, handleGetRecipe, handleCreateRecipe, handleUpdateRecipe };
+async function handleDeleteRecipe(message, response, { id }) {
+    const user = await requireUser(message);
+    if (!user.success) {
+        sendError(response, user.error);
+        return;
+    }
+
+    const deletion = await deleteRecipe(user.value._id, id);
+    if (!deletion.success) {
+        sendError(response, deletion.error);
+        return;
+    }
+    response.writeHead(204).end();
+}
+
+module.exports = {
+    handleListRecipes, handleListOwnRecipes, handleGetRecipe, handleCreateRecipe, handleUpdateRecipe, handleDeleteRecipe,
+};

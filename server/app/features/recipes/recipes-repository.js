@@ -27,8 +27,12 @@ function update(id, fields) {
     return recipes().findOneAndUpdate({ _id: id }, { $set: fields }, { returnDocument: 'after' });
 }
 
+async function remove(id) {
+    await recipes().deleteOne({ _id: id });
+}
+
 function recipes() {
     return database.getDb().collection('recipes');
 }
 
-module.exports = { findMatching, findById, findByIds, findByAuthor, insert, update };
+module.exports = { findMatching, findById, findByIds, findByAuthor, insert, update, remove };

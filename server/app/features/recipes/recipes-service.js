@@ -2,6 +2,8 @@ const { ObjectId } = require('mongodb');
 const config = require('../../../config.js');
 const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
+const favouritesRepository = require('../favourites/favourites-repository.js');
+const plansRepository = require('../plans/plans-repository.js');
 const { TAGS, isRecipeId, validateRecipe } = require('./recipe-validation.js');
 const recipesRepository = require('./recipes-repository.js');
 
@@ -22,7 +24,8 @@ async function listRecipes({ search, tag }) {
 
 async function listOwnRecipes(userId) {
     const recipes = await recipesRepository.findByAuthor(userId);
-    return recipes.map(toRecipeSummary);
+    const summaries = recipes.map(toRecipeSummary);
+    return success(summaries);
 }
 
 async function getRecipe(recipeId) {
@@ -67,6 +70,19 @@ async function updateRecipe(userId, recipeId, fields) {
     }
     const publicRecipe = toPublicRecipe(recipe);
     return success(publicRecipe);
+}
+
+async function deleteRecipe(userId, recipeId) {
+    const ownRecipe = await findOwnRecipe(userId, recipeId);
+    if (!ownRecipe.success) {
+        return ownRecipe;
+    }
+
+    const { _id: id } = ownRecipe.value;
+    await recipesRepository.remove(id);
+    await plansRepository.removeRecipe(id);
+    await favouritesRepository.removeRecipe(id);
+    return success(null);
 }
 
 async function findOwnRecipe(userId, recipeId) {
@@ -138,4 +154,4 @@ function toRecipeSummary(recipe) {
     };
 }
 
-module.exports = { listRecipes, listOwnRecipes, getRecipe, createRecipe, updateRecipe, toRecipeSummary };
+module.exports = { listRecipes, listOwnRecipes, getRecipe, createRecipe, updateRecipe, deleteRecipe, toRecipeSummary };
