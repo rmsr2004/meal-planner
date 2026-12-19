@@ -81,6 +81,7 @@
 .recipe-photo {
     display: block;
     aspect-ratio: 16 / 10;
+    overflow: hidden;
     background: #ebebe6;
 }
 
