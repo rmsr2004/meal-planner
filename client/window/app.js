@@ -9,6 +9,7 @@ function startApp({ openGithubLogin, cancelGithubLogin }) {
     setupDiscover();
     setupPlanner({ onGenerateShoppingList: showShoppingList });
     setupRecipePicker();
+    setupMyRecipes();
     restoreSession();
 }
 
@@ -45,6 +46,9 @@ function showShoppingList() {
 function handleNavigate(screen) {
     if (screen === 'shopping-list') {
         openShoppingList(session.token, shownWeekStart);
+    }
+    if (screen === 'my-recipes') {
+        openMyRecipes(session.token);
     }
 }
 

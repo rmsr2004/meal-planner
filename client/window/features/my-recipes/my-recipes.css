@@ -1,0 +1,92 @@
+.my-recipes-heading {
+    margin: 0 0 1.5rem;
+    font-size: 2rem;
+}
+
+.recipe-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.recipe-tab {
+    padding: 0.5rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: white;
+    color: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.recipe-tab:hover {
+    border-color: var(--muted);
+}
+
+.recipe-tab[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: white;
+}
+
+.my-recipes-message {
+    margin: 0;
+    padding: 3rem 1rem;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    color: var(--muted);
+    text-align: center;
+}
+
+.my-recipes-list {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: white;
+    list-style: none;
+}
+
+.my-recipe {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1.25rem;
+}
+
+.my-recipe + .my-recipe {
+    border-top: 1px solid var(--border);
+}
+
+.my-recipe .recipe-photo {
+    flex-shrink: 0;
+    width: 4rem;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 6px;
+}
+
+.my-recipe-summary {
+    flex: 1;
+    min-width: 0;
+}
+
+.my-recipe-title {
+    display: block;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.my-recipe-meta {
+    display: block;
+    margin-top: 0.3rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.my-recipe-usage {
+    flex-shrink: 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
