@@ -1,9 +1,11 @@
 const recipeForm = document.querySelector('#recipe-form');
+const recipeFormHeading = recipeForm.querySelector('h1');
+const recipeFormLayout = recipeForm.querySelector('.recipe-form-layout');
 const ingredientRows = recipeForm.querySelector('.ingredient-rows');
 const stepRows = recipeForm.querySelector('.step-rows');
 const saveRecipeButton = recipeForm.querySelector('#save-recipe');
 
-let recipeFormToken = null;
+let editedRecipe = null;
 
 function setupRecipeForm({ onSaved, onClosed }) {
     recipeForm.querySelector('#leave-recipe-form').addEventListener('click', onClosed);
@@ -22,24 +24,70 @@ function setupRecipeForm({ onSaved, onClosed }) {
     });
 }
 
-function prepareRecipeForm(token) {
-    recipeFormToken = token;
+function openNewRecipeForm(token) {
+    editedRecipe = { token, id: null };
+    clearRecipeForm('New recipe');
+    addIngredientRow();
+    addStepRow();
+    setRecipeFormReady(true);
+    recipeForm.elements.title.focus();
+}
+
+async function openEditRecipeForm(token, recipeId) {
+    const opened = { token, id: recipeId };
+    editedRecipe = opened;
+    clearRecipeForm('Edit recipe');
+    setRecipeFormReady(false);
+    try {
+        const { recipe } = await getRecipe(token, recipeId);
+        if (opened === editedRecipe) {
+            fillRecipeForm(recipe);
+            setRecipeFormReady(true);
+            recipeForm.elements.title.focus();
+        }
+    } catch (problem) {
+        if (opened === editedRecipe) {
+            showRecipeFormError(problem.message);
+        }
+    }
+}
+
+function clearRecipeForm(heading) {
+    recipeFormHeading.textContent = heading;
     recipeForm.reset();
     hideFormError(recipeForm);
     ingredientRows.replaceChildren();
     stepRows.replaceChildren();
-    addIngredientRow();
-    addStepRow();
-    recipeForm.elements.title.focus();
 }
 
-function addIngredientRow() {
-    const name = createRowInput('ingredient-name-input', 'Ingredient');
-    const quantity = createRowInput('ingredient-quantity-input', 'Quantity');
+function setRecipeFormReady(ready) {
+    recipeFormLayout.hidden = !ready;
+    saveRecipeButton.disabled = !ready;
+}
+
+function fillRecipeForm(recipe) {
+    const { title, timeMin, serves } = recipeForm.elements;
+    title.value = recipe.title;
+    timeMin.value = recipe.timeMin;
+    serves.value = recipe.serves;
+    for (const tag of recipeForm.querySelectorAll('[name="tags"]')) {
+        tag.checked = recipe.tags.includes(tag.value);
+    }
+    for (const ingredient of recipe.ingredients) {
+        addIngredientRow(ingredient);
+    }
+    for (const step of recipe.steps) {
+        addStepRow(step);
+    }
+}
+
+function addIngredientRow(ingredient = { name: '', quantity: '', unit: '' }) {
+    const name = createRowInput('ingredient-name-input', 'Ingredient', ingredient.name);
+    const quantity = createRowInput('ingredient-quantity-input', 'Quantity', ingredient.quantity);
     quantity.type = 'number';
     quantity.min = '0';
     quantity.step = 'any';
-    const unit = createRowInput('ingredient-unit-input', 'Unit');
+    const unit = createRowInput('ingredient-unit-input', 'Unit', ingredient.unit);
     unit.setAttribute('list', 'ingredient-units');
 
     const row = document.createElement('li');
@@ -60,8 +108,8 @@ function createRemoveButton(row) {
     return button;
 }
 
-function addStepRow() {
-    const step = createRowInput('step-input', 'Describe this step');
+function addStepRow(text = '') {
+    const step = createRowInput('step-input', 'Describe this step', text);
     const row = document.createElement('li');
     row.className = 'step-row';
     row.append(step);
@@ -69,11 +117,12 @@ function addStepRow() {
     return row;
 }
 
-function createRowInput(className, label) {
+function createRowInput(className, label, value) {
     const input = document.createElement('input');
     input.className = className;
     input.placeholder = label;
     input.setAttribute('aria-label', label);
+    input.value = value;
     return input;
 }
 
@@ -89,13 +138,18 @@ async function saveRecipe(onSaved) {
     const recipe = readRecipeForm();
     saveRecipeButton.disabled = true;
     try {
-        await createRecipe(recipeFormToken, recipe);
+        await sendRecipe(recipe);
         onSaved();
     } catch (failure) {
         showRecipeFormError(failure.message);
     } finally {
         saveRecipeButton.disabled = false;
     }
+}
+
+function sendRecipe(recipe) {
+    const { token, id } = editedRecipe;
+    return id ? updateRecipe(token, id, recipe) : createRecipe(token, recipe);
 }
 
 function findRecipeFormProblem() {

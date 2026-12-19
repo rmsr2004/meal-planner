@@ -12,8 +12,10 @@ const myRecipesList = myRecipesScreen.querySelector('.my-recipes-list');
 let myRecipesQuery = null;
 let recipesByTab = null;
 let shownTab = 'created';
+let openRecipeEditor = null;
 
-function setupMyRecipes({ onNewRecipe, onRecipesChanged }) {
+function setupMyRecipes({ onNewRecipe, onEditRecipe, onRecipesChanged }) {
+    openRecipeEditor = onEditRecipe;
     myRecipesScreen.querySelector('#new-own-recipe').addEventListener('click', onNewRecipe);
     for (const tab of recipeTabs) {
         tab.addEventListener('click', () => {
@@ -98,8 +100,9 @@ function createMyRecipeRow(recipe) {
     row.className = 'my-recipe';
     row.append(photo, summary, usage);
     if (isOwnRecipe(recipe)) {
+        const editButton = createEditButton(recipe);
         const deleteButton = createDeleteButton(recipe);
-        row.append(deleteButton);
+        row.append(editButton, deleteButton);
     }
     return row;
 }
@@ -115,13 +118,25 @@ function isOwnRecipe(recipe) {
     return recipesByTab.created.some((ownRecipe) => ownRecipe.id === recipe.id);
 }
 
+function createEditButton(recipe) {
+    const button = createRowButton('Edit', recipe);
+    button.addEventListener('click', () => openRecipeEditor(recipe.id));
+    return button;
+}
+
 function createDeleteButton(recipe) {
+    const button = createRowButton('Delete', recipe);
+    button.classList.add('destructive');
+    button.addEventListener('click', () => openDeleteDialog(myRecipesQuery.token, recipe));
+    return button;
+}
+
+function createRowButton(action, recipe) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'secondary destructive';
-    button.textContent = 'Delete';
-    button.setAttribute('aria-label', `Delete ${recipe.title}`);
-    button.addEventListener('click', () => openDeleteDialog(myRecipesQuery.token, recipe));
+    button.className = 'secondary';
+    button.textContent = action;
+    button.setAttribute('aria-label', `${action} ${recipe.title}`);
     return button;
 }
 

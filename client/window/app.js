@@ -9,7 +9,7 @@ function startApp({ openGithubLogin, cancelGithubLogin }) {
     setupDiscover({ onNewRecipe: showNewRecipe });
     setupPlanner({ onGenerateShoppingList: showShoppingList });
     setupRecipePicker();
-    setupMyRecipes({ onNewRecipe: showNewRecipe, onRecipesChanged: refreshRecipeScreens });
+    setupMyRecipes({ onNewRecipe: showNewRecipe, onEditRecipe: showEditRecipe, onRecipesChanged: refreshRecipeScreens });
     setupRecipeForm({ onSaved: handleRecipeSaved, onClosed: showMyRecipes });
     restoreSession();
 }
@@ -46,7 +46,12 @@ function showShoppingList() {
 
 function showNewRecipe() {
     showScreen('recipe-form', 'my-recipes');
-    prepareRecipeForm(session.token);
+    openNewRecipeForm(session.token);
+}
+
+function showEditRecipe(recipeId) {
+    showScreen('recipe-form', 'my-recipes');
+    openEditRecipeForm(session.token, recipeId);
 }
 
 function handleRecipeSaved() {
