@@ -1,5 +1,12 @@
-.my-recipes-heading {
-    margin: 0 0 1.5rem;
+.my-recipes-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+
+.my-recipes-header h1 {
+    margin: 0;
     font-size: 2rem;
 }
 

@@ -11,6 +11,10 @@ function getRecipes(token, filters) {
     return request(`/recipes?${query}`, { token });
 }
 
+function createRecipe(token, recipe) {
+    return request('/recipes', { method: 'POST', body: recipe, token });
+}
+
 function deleteRecipe(token, recipeId) {
     return request(`/recipes/${recipeId}`, { method: 'DELETE', token });
 }

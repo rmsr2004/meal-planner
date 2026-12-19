@@ -33,12 +33,12 @@ function setupShell({ onNavigate, onLogout }) {
     });
 }
 
-function showScreen(name) {
+function showScreen(name, navName = name) {
     for (const screen of screens) {
         screen.hidden = screen.id !== name;
     }
     for (const navItem of navItems) {
-        if (navItem.dataset.screen === name) {
+        if (navItem.dataset.screen === navName) {
             navItem.setAttribute('aria-current', 'page');
         } else {
             navItem.removeAttribute('aria-current');

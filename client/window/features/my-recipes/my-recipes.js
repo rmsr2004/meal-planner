@@ -13,7 +13,8 @@ let myRecipesQuery = null;
 let recipesByTab = null;
 let shownTab = 'created';
 
-function setupMyRecipes({ onRecipesChanged }) {
+function setupMyRecipes({ onNewRecipe, onRecipesChanged }) {
+    myRecipesScreen.querySelector('#new-own-recipe').addEventListener('click', onNewRecipe);
     for (const tab of recipeTabs) {
         tab.addEventListener('click', () => {
             selectRecipeTab(tab.dataset.tab);

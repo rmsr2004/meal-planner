@@ -6,10 +6,11 @@ function startApp({ openGithubLogin, cancelGithubLogin }) {
     setupLogin({ onLoggedIn: startSession, onCreateAccount: showRegister, openGithubLogin, cancelGithubLogin });
     setupRegister({ onRegistered: startSession, onBackToLogin: () => showLogin() });
     setupShell({ onNavigate: handleNavigate, onLogout: handleLogout });
-    setupDiscover();
+    setupDiscover({ onNewRecipe: showNewRecipe });
     setupPlanner({ onGenerateShoppingList: showShoppingList });
     setupRecipePicker();
-    setupMyRecipes({ onRecipesChanged: refreshRecipeScreens });
+    setupMyRecipes({ onNewRecipe: showNewRecipe, onRecipesChanged: refreshRecipeScreens });
+    setupRecipeForm({ onSaved: handleRecipeSaved, onClosed: showMyRecipes });
     restoreSession();
 }
 
@@ -41,6 +42,21 @@ function startSession(newSession) {
 function showShoppingList() {
     showScreen('shopping-list');
     handleNavigate('shopping-list');
+}
+
+function showNewRecipe() {
+    showScreen('recipe-form', 'my-recipes');
+    prepareRecipeForm(session.token);
+}
+
+function handleRecipeSaved() {
+    showMyRecipes();
+    refreshRecipeScreens();
+}
+
+function showMyRecipes() {
+    showScreen('my-recipes');
+    handleNavigate('my-recipes');
 }
 
 function refreshRecipeScreens() {
