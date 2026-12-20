@@ -6,10 +6,10 @@ What is still missing on `main` as of 2026-12-20 (commit `6ff0836`), from the pu
 
 The server side is done. The detail page in the app only has the back link: the items below are ticked in `requirements.md` and described in PR #6 and the README, but their code was never written, so they have to be implemented from scratch.
 
-- [ ] **Add to plan (FR-F3.2):** choose a day and a meal of the week shown in the Planner. Ask before replacing a recipe already in that slot. Uses `PUT /plans/:weekStart/slots/:day/:meal`.
-- [ ] **Favourite (FR-F3.3):** button that turns on and off and shows the current state. Uses `PUT` and `DELETE /me/favourites/:recipeId`; `GET /recipes/:id` already returns `favourite`.
-- [ ] **Share (FR-F3.4):** copy `mealplanner://recipes/<id>` and show "Link copied".
-- [ ] **Open shared links (FR-F3.5, BR-F3.4):**
+- [x] **Add to plan (FR-F3.2):** choose a day and a meal of the week shown in the Planner. Ask before replacing a recipe already in that slot. Uses `PUT /plans/:weekStart/slots/:day/:meal`.
+- [x] **Favourite (FR-F3.3):** button that turns on and off and shows the current state. Uses `PUT` and `DELETE /me/favourites/:recipeId`; `GET /recipes/:id` already returns `favourite`.
+- [x] **Share (FR-F3.4):** copy `mealplanner://recipes/<id>` and show "Link copied".
+- [x] **Open shared links (FR-F3.5, BR-F3.4):**
   - register the `mealplanner://` protocol in `client/main.js`;
   - allow only one copy of the app, and pass it the links opened while it is running;
   - open the recipe, after logging in if needed.
@@ -44,8 +44,8 @@ Depends on the `mealplanner://` protocol and the single copy of the app from sec
 - [ ] README: link to the live server.
 - [ ] README: table with what each student did.
 - [ ] README: declaration of the use of GenAI (tools, purpose, parts affected, and how the output was reviewed). The brief makes this mandatory.
-- [ ] `requirements.md`: untick FR-F3.2 to FR-F3.5, BR-F3.4 and the "Add to plan" and "Favourite" acceptance criteria of F3 until they are done.
-- [ ] README: "Recipe links" describes a feature that does not exist yet. Review it when section 1 is done.
+- [x] `requirements.md`: untick FR-F3.2 to FR-F3.5, BR-F3.4 and the "Add to plan" and "Favourite" acceptance criteria of F3 until they are done. *No longer needed: section 1 is done, so they stay ticked.*
+- [x] README: "Recipe links" describes a feature that does not exist yet. Review it when section 1 is done. *Reviewed: it matches the app.*
 
 ## 6. To check by hand
 
