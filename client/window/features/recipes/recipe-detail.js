@@ -1,3 +1,5 @@
+const RECIPE_LINK_PREFIX = 'mealplanner://recipes/';
+
 const recipeScreen = document.querySelector('#recipe');
 const recipeBack = recipeScreen.querySelector('.back-link');
 const recipeError = recipeScreen.querySelector('.form-error');
@@ -5,6 +7,7 @@ const recipeMessage = recipeScreen.querySelector('.recipe-message');
 const recipeContent = recipeScreen.querySelector('.recipe-content');
 const recipeStatus = recipeScreen.querySelector('.recipe-status');
 const favouriteButton = recipeScreen.querySelector('#toggle-favourite');
+const shareButton = recipeScreen.querySelector('#share-recipe');
 const planDay = recipeScreen.querySelector('#plan-day');
 const planMeal = recipeScreen.querySelector('#plan-meal');
 const addToPlanButton = recipeScreen.querySelector('#add-to-plan');
@@ -20,6 +23,7 @@ function setupRecipeDetail() {
     planDay.value = DAYS[(new Date().getDay() + 6) % 7];
     addToPlanButton.addEventListener('click', addToPlan);
     favouriteButton.addEventListener('click', toggleFavourite);
+    shareButton.addEventListener('click', shareRecipe);
 }
 
 async function addToPlan() {
@@ -55,6 +59,20 @@ async function addToPlan() {
         }
     } finally {
         addToPlanButton.disabled = false;
+    }
+}
+
+async function shareRecipe() {
+    const recipe = shownRecipe;
+    try {
+        await navigator.clipboard.writeText(`${RECIPE_LINK_PREFIX}${recipe.id}`);
+        if (recipe === shownRecipe) {
+            showRecipeStatus('Link copied.');
+        }
+    } catch {
+        if (recipe === shownRecipe) {
+            showRecipeStatus('Could not copy the link. Try again.', true);
+        }
     }
 }
 
