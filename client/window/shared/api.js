@@ -1,7 +1,12 @@
 let serverUrl = null;
+let notifySessionExpired = null;
 
 function connectTo(url) {
     serverUrl = url;
+}
+
+function setupApi({ onSessionExpired }) {
+    notifySessionExpired = onSessionExpired;
 }
 
 async function request(path, { method = 'GET', body, token } = {}) {
@@ -27,7 +32,11 @@ async function request(path, { method = 'GET', body, token } = {}) {
 
     const data = await response.json().catch(() => null);
     if (!response.ok) {
-        throw createApiError(response.status, data?.error ?? `The server answered with status ${response.status}`);
+        const problem = createApiError(response.status, data?.error ?? `The server answered with status ${response.status}`);
+        if (token && problem.status === 401) {
+            notifySessionExpired(token, problem.message);
+        }
+        throw problem;
     }
     return data;
 }
