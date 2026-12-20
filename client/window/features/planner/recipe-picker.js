@@ -42,12 +42,18 @@ function showPickerMessage(text) {
 
 async function loadPickerRecipes(token) {
     try {
-        const { recipes } = await getOwnRecipes(token);
-        pickerRecipes = recipes;
+        const [own, favourites] = await Promise.all([getOwnRecipes(token), getFavouriteRecipes(token)]);
+        pickerRecipes = mergeRecipes(own.recipes, favourites.recipes);
         renderPickerList();
     } catch (problem) {
         showPickerMessage(problem.message);
     }
+}
+
+function mergeRecipes(ownRecipes, favouriteRecipes) {
+    const ownIds = new Set(ownRecipes.map((recipe) => recipe.id));
+    const otherFavourites = favouriteRecipes.filter((recipe) => !ownIds.has(recipe.id));
+    return [...ownRecipes, ...otherFavourites].sort((a, b) => a.title.localeCompare(b.title, 'en'));
 }
 
 function renderPickerList() {
@@ -60,7 +66,7 @@ function renderPickerList() {
     pickerList.replaceChildren(...matches.map(createPickerItem));
 
     if (pickerRecipes.length === 0) {
-        showPickerMessage("You haven't created any recipes yet.");
+        showPickerMessage('You have no recipes or favourites yet.');
     } else if (matches.length === 0) {
         showPickerMessage('No recipes match your search.');
     } else {

@@ -3,6 +3,7 @@ const START_SCREEN = 'discover';
 let session = null;
 
 function startApp({ openGithubLogin, cancelGithubLogin }) {
+    setupApi({ onSessionExpired: handleSessionExpired });
     setupLogin({ onLoggedIn: startSession, onCreateAccount: showRegister, openGithubLogin, cancelGithubLogin });
     setupRegister({ onRegistered: startSession, onBackToLogin: () => showLogin() });
     setupShell({ onNavigate: handleNavigate, onLogout: handleLogout });
@@ -13,6 +14,21 @@ function startApp({ openGithubLogin, cancelGithubLogin }) {
     setupMyRecipes({ onNewRecipe: showNewRecipe, onEditRecipe: showEditRecipe, onRecipesChanged: refreshRecipeScreens });
     setupRecipeForm({ onSaved: handleRecipeSaved, onClosed: showMyRecipes, onRecipesChanged: refreshRecipeScreens });
     restoreSession();
+}
+
+function handleSessionExpired(token, message) {
+    if (session?.token !== token) {
+        return;
+    }
+    closeDialogs();
+    endSession();
+    showLogin(message);
+}
+
+function closeDialogs() {
+    for (const dialog of document.querySelectorAll('dialog[open]')) {
+        dialog.close();
+    }
 }
 
 async function restoreSession() {

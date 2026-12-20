@@ -16,11 +16,12 @@ function setupShell({ onNavigate, onLogout }) {
         });
     }
 
-    userBadge.addEventListener('click', (event) => {
-        event.stopPropagation();
-        setMenuOpen(userMenu.hidden);
+    userBadge.addEventListener('click', () => setMenuOpen(userMenu.hidden));
+    document.addEventListener('click', (event) => {
+        if (!userBadge.contains(event.target)) {
+            setMenuOpen(false);
+        }
     });
-    document.addEventListener('click', () => setMenuOpen(false));
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
             setMenuOpen(false);
