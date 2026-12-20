@@ -4,8 +4,11 @@ const BYTES_PER_MB = 1024 * 1024;
 const photoField = document.querySelector('#recipe-photo-field');
 const photoInput = photoField.querySelector('input');
 const photoPreview = photoField.querySelector('img');
+const removePhotoButton = document.querySelector('#remove-photo');
 
 let chosenPhoto = null;
+let hasSavedPhoto = false;
+let savedPhotoRemoved = false;
 
 function setupPhotoField({ onChosen, onRefused }) {
     photoInput.addEventListener('change', () => {
@@ -19,6 +22,7 @@ function setupPhotoField({ onChosen, onRefused }) {
         photoField.classList.remove('dragging');
         choosePhoto(event.dataTransfer.files[0], { onChosen, onRefused });
     });
+    removePhotoButton.addEventListener('click', removePhoto);
     photoPreview.addEventListener('error', () => showPhotoPreview(null));
 
     for (const eventName of ['dragover', 'drop']) {
@@ -28,7 +32,16 @@ function setupPhotoField({ onChosen, onRefused }) {
 
 function resetPhotoField(savedPhotoUrl) {
     chosenPhoto = null;
+    hasSavedPhoto = Boolean(savedPhotoUrl);
+    savedPhotoRemoved = false;
     showPhotoPreview(savedPhotoUrl);
+}
+
+function removePhoto() {
+    chosenPhoto = null;
+    savedPhotoRemoved = hasSavedPhoto;
+    showPhotoPreview(null);
+    photoInput.focus();
 }
 
 function choosePhoto(file, { onChosen, onRefused }) {
@@ -45,6 +58,7 @@ function choosePhoto(file, { onChosen, onRefused }) {
     }
 
     chosenPhoto = file;
+    savedPhotoRemoved = false;
     const previewUrl = URL.createObjectURL(file);
     showPhotoPreview(previewUrl);
     onChosen();
@@ -60,4 +74,5 @@ function showPhotoPreview(url) {
         photoPreview.removeAttribute('src');
     }
     photoPreview.hidden = !url;
+    removePhotoButton.hidden = !url;
 }

@@ -27,6 +27,10 @@ function setRecipePhoto(token, recipeId, photo) {
     return request(`/recipes/${recipeId}/photo`, { method: 'POST', body: photo, token });
 }
 
+function removeRecipePhoto(token, recipeId) {
+    return request(`/recipes/${recipeId}/photo`, { method: 'DELETE', token });
+}
+
 function deleteRecipe(token, recipeId) {
     return request(`/recipes/${recipeId}`, { method: 'DELETE', token });
 }

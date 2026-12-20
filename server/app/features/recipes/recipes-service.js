@@ -120,6 +120,22 @@ async function setRecipePhoto(userId, recipeId, data) {
     return success(publicRecipe);
 }
 
+async function removeRecipePhoto(userId, recipeId) {
+    const ownRecipe = await findOwnRecipe(userId, recipeId);
+    if (!ownRecipe.success) {
+        return ownRecipe;
+    }
+
+    const { _id: id } = ownRecipe.value;
+    const recipe = await recipesRepository.update(id, { photoUrl: null });
+    if (!recipe) {
+        return failure(errors.RECIPE_NOT_FOUND);
+    }
+    await photosRepository.removeByRecipe(id);
+    const publicRecipe = toPublicRecipe(recipe);
+    return success(publicRecipe);
+}
+
 async function deleteRecipe(userId, recipeId) {
     const ownRecipe = await findOwnRecipe(userId, recipeId);
     if (!ownRecipe.success) {
@@ -208,6 +224,6 @@ function toRecipeSummary(recipe) {
 }
 
 module.exports = {
-    listRecipes, listOwnRecipes, listFavouriteRecipes, getRecipe, createRecipe, updateRecipe, setRecipePhoto, deleteRecipe,
-    findRecipe, toRecipeSummary,
+    listRecipes, listOwnRecipes, listFavouriteRecipes, getRecipe, createRecipe, updateRecipe, setRecipePhoto, removeRecipePhoto,
+    deleteRecipe, findRecipe, toRecipeSummary,
 };

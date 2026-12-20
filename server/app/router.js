@@ -9,7 +9,7 @@ const { handleGetPhoto } = require('./features/photos/handler.js');
 const { handleGetPlan, handleSetSlot, handleClearSlot } = require('./features/plans/handler.js');
 const {
     handleListRecipes, handleListOwnRecipes, handleListFavouriteRecipes, handleGetRecipe, handleCreateRecipe, handleUpdateRecipe,
-    handleSetRecipePhoto, handleDeleteRecipe,
+    handleSetRecipePhoto, handleRemoveRecipePhoto, handleDeleteRecipe,
 } = require('./features/recipes/handler.js');
 const { handleGetShoppingList, handleSetBought } = require('./features/shopping-list/handler.js');
 
@@ -30,6 +30,7 @@ const routes = [
     { method: 'GET', path: '/recipes/:id', handler: handleGetRecipe, description: 'Returns a recipe with its author, ingredients, steps and whether it is a favourite' },
     { method: 'PUT', path: '/recipes/:id', handler: handleUpdateRecipe, description: 'Replaces the details of a recipe; only its author may do it; returns the full recipe' },
     { method: 'POST', path: '/recipes/:id/photo', handler: handleSetRecipePhoto, description: 'Sets the photo of a recipe from the image in the body, replacing the previous one; only its author may do it; returns the full recipe' },
+    { method: 'DELETE', path: '/recipes/:id/photo', handler: handleRemoveRecipePhoto, description: 'Removes the photo of a recipe; only its author may do it; returns the full recipe' },
     { method: 'DELETE', path: '/recipes/:id', handler: handleDeleteRecipe, description: 'Deletes a recipe and removes it from every plan and favourites list; only its author may do it' },
     { method: 'GET', path: '/photos/:id', handler: handleGetPhoto, description: 'Returns a recipe photo; needs no login, so that pages can show it' },
     { method: 'GET', path: '/me/recipes', handler: handleListOwnRecipes, description: 'Lists the recipes created by the logged-in user, sorted by title, with how many plans include each one' },
