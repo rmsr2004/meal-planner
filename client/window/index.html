@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="features/auth/auth.css">
     <link rel="stylesheet" href="features/layout/shell.css">
     <link rel="stylesheet" href="features/discover/discover.css">
+    <link rel="stylesheet" href="features/recipes/recipe-detail.css">
     <link rel="stylesheet" href="features/planner/planner.css">
     <link rel="stylesheet" href="features/shopping-list/shopping-list.css">
     <link rel="stylesheet" href="features/my-recipes/my-recipes.css">
@@ -21,6 +22,7 @@
     <script src="features/auth/register.js" defer></script>
     <script src="features/layout/shell.js" defer></script>
     <script src="features/recipes/recipes-api.js" defer></script>
+    <script src="features/recipes/recipe-detail.js" defer></script>
     <script src="features/discover/discover.js" defer></script>
     <script src="features/planner/planner-api.js" defer></script>
     <script src="features/planner/recipe-picker.js" defer></script>
@@ -141,6 +143,34 @@
                 <ul class="recipe-grid"></ul>
             </section>
 
+            <section class="screen recipe-detail" id="recipe" hidden>
+                <button type="button" class="back-link">← Discover</button>
+                <p class="form-error" role="alert" hidden></p>
+                <p class="recipe-message" hidden>Loading recipe…</p>
+
+                <article class="recipe-content" hidden>
+                    <div class="recipe-hero">
+                        <div class="recipe-hero-photo"></div>
+                        <div class="recipe-summary">
+                            <h1 class="recipe-title"></h1>
+                            <ul class="recipe-facts"></ul>
+                            <p class="recipe-author"></p>
+                        </div>
+                    </div>
+
+                    <div class="recipe-sections">
+                        <section class="recipe-panel">
+                            <h2>Ingredients</h2>
+                            <ul class="ingredient-list"></ul>
+                        </section>
+                        <section class="recipe-panel">
+                            <h2>Method</h2>
+                            <ol class="step-list"></ol>
+                        </section>
+                    </div>
+                </article>
+            </section>
+
             <section class="screen planner" id="planner" hidden>
                 <header class="planner-header">
                     <h1 class="week-range"></h1>
@@ -153,7 +183,7 @@
                 <div class="planner-grid"></div>
 
                 <div class="slot-menu" role="menu" hidden>
-                    <button type="button" role="menuitem" id="open-slot-recipe" disabled>Open</button>
+                    <button type="button" role="menuitem" id="open-slot-recipe">Open</button>
                     <button type="button" role="menuitem" id="replace-slot">Replace</button>
                     <button type="button" role="menuitem" class="danger" id="remove-slot">Remove</button>
                 </div>

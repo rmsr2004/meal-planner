@@ -63,7 +63,7 @@ Mockup: Discover (p. 3).
 - [x] FR-F2.1 Grid of recipe cards showing photo, title, total time and servings.
 - [x] FR-F2.2 Search box that matches recipe titles **or ingredient names**.
 - [x] FR-F2.3 Tag filter chips: All, Vegetarian, Quick, Soups, Fish, Desserts. One chip is active at a time, and **All** is the default.
-- [ ] FR-F2.4 Clicking a card opens the recipe detail (F3).
+- [x] FR-F2.4 Clicking a card opens the recipe detail (F3).
 - [x] FR-F2.5 **New recipe** button opens the recipe form (F6).
 - [x] FR-F2.6 Empty state when no recipe matches.
 
@@ -87,25 +87,26 @@ Mockup: Recipe detail (p. 6).
 
 **Frontend**
 
-- [ ] FR-F3.1 Show photo, title, tags, time, servings, author ("By Ana"), the ingredient list with quantities, and numbered method steps.
-- [ ] FR-F3.2 **Add to plan:** choose a day (Mon–Sun of the current planner week) and a meal (Breakfast/Lunch/Dinner), then confirm. If the slot is already taken, ask before replacing it.
-- [ ] FR-F3.3 **Favourite** toggles on and off, and the button shows the current state.
-- [ ] FR-F3.4 **Share:** a Share button copies the recipe's link to the clipboard and shows a short "Link copied" confirmation.
-- [ ] FR-F3.5 Opening a shared link takes the user to that recipe in the app (after logging in, if needed).
-- [ ] FR-F3.6 "← Discover" back link returns to the previous screen.
+- [x] FR-F3.1 Show photo, title, tags, time, servings, author ("By Ana"), the ingredient list with quantities, and numbered method steps.
+- [x] FR-F3.2 **Add to plan:** choose a day (Mon–Sun of the current planner week) and a meal (Breakfast/Lunch/Dinner), then confirm. If the slot is already taken, ask before replacing it.
+- [x] FR-F3.3 **Favourite** toggles on and off, and the button shows the current state.
+- [x] FR-F3.4 **Share:** a Share button copies the recipe's link to the clipboard and shows a short "Link copied" confirmation.
+- [x] FR-F3.5 Opening a shared link takes the user to that recipe in the app (after logging in, if needed).
+- [x] FR-F3.6 "← Discover" back link returns to the previous screen.
 
 **Backend**
 
-- [ ] BR-F3.1 `GET /recipes/:id` returns the full recipe.
-- [ ] BR-F3.2 `PUT /me/favourites/:recipeId` and `DELETE /me/favourites/:recipeId` add and remove a favourite.
-- [ ] BR-F3.3 Adding to the plan uses the planner endpoint (BR-F4.2).
-- [ ] BR-F3.4 Share link format: `mealplanner://recipes/<id>`. The Electron app registers the `mealplanner://` protocol, so the link opens the app at that recipe.
+- [x] BR-F3.1 `GET /recipes/:id` returns the full recipe.
+- [x] BR-F3.2 `PUT /me/favourites/:recipeId` and `DELETE /me/favourites/:recipeId` add and remove a favourite.
+- [x] BR-F3.3 Adding to the plan uses the planner endpoint (BR-F4.2).
+- [x] BR-F3.4 Share link format: `mealplanner://recipes/<id>`. The Electron app registers the `mealplanner://` protocol, so the link opens the app at that recipe.
+- Data: `favourites { _id, userId, recipeId, createdAt }`, unique on `(userId, recipeId)`.
 
 **Acceptance criteria**
 
-- [ ] Add to plan with Thursday/Dinner makes the recipe appear in that slot in the Planner.
+- [x] Add to plan with Thursday/Dinner makes the recipe appear in that slot in the Planner.
 - [ ] Share copies a link. Pasting it into a browser or a terminal `open`/`xdg-open` command opens the recipe in the app.
-- [ ] Favourite survives restarting the app and appears under My recipes → Favourites.
+- [x] Favourite survives restarting the app and appears under My recipes → Favourites.
 
 ---
 
@@ -120,7 +121,7 @@ Mockup: Planner (p. 4).
 - [x] FR-F4.1 Grid of 7 days (Mon–Sun) × 3 meals (Breakfast, Lunch, Dinner). Filled slots show the recipe title and time.
 - [x] FR-F4.2 Header shows the week range (e.g. "Nov 23 – 29"), with **‹ / ›** buttons to move between weeks. It opens on the current week.
 - [x] FR-F4.3 An empty slot shows **+ Add**, which opens a recipe picker (search your own recipes and favourites).
-- [ ] FR-F4.4 A filled slot can be opened (recipe detail), replaced or removed.
+- [x] FR-F4.4 A filled slot can be opened (recipe detail), replaced or removed.
 - [x] FR-F4.5 Footer stats: "X of 21 meals planned" and "N different ingredients".
 - [x] FR-F4.6 **Generate shopping list** builds the list for the shown week and opens it (F5).
 

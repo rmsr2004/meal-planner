@@ -165,6 +165,16 @@ To enable it, create a GitHub OAuth App (*GitHub → Settings → Developer sett
 
 Put its Client ID and a Client secret in `server/.env` (locally) or in the repository secrets (deployed). The callback URL must match `PUBLIC_URL` exactly; otherwise GitHub shows "The redirect_uri is not associated with this application".
 
+## Recipe links
+
+**Share** on a recipe copies a link like `mealplanner://recipes/<id>`. When the app starts, it registers itself as the handler for `mealplanner://` links. Opening a link (from a browser, or with `open` on macOS, `xdg-open` on Linux or `start` on Windows) brings the app to that recipe, after logging in if needed. Only one copy of the app runs at a time: if a link starts a second copy, it passes the link to the one already open and quits.
+
+While developing (`pnpm start` or `pnpm start:local`), the app isn't a packaged application yet, so:
+
+- on macOS, links open the recipe while the app is running. When it is closed, macOS opens a plain Electron window instead;
+- on Windows and Linux, it hasn't been tested yet;
+- on any system, a link can be passed when starting the app: `pnpm start:local mealplanner://recipes/<id>`.
+
 ## API
 
 | Method | Path | Description |
@@ -182,13 +192,15 @@ Put its Client ID and a Client secret in `server/.env` (locally) or in the repos
 | `DELETE` | `/plans/:weekStart/slots/:day/:meal` | Clears a slot; returns the updated plan |
 | `GET` | `/recipes?search=&tag=` | Lists the recipes of every user, sorted by title. `search` keeps those whose title or ingredients contain every word, ignoring case and accents. `tag` is one of `Vegetarian`, `Quick`, `Soups`, `Fish`, `Desserts` |
 | `POST` | `/recipes` | Creates a recipe owned by the logged-in user from `{ title, timeMin, serves, tags, ingredients: [{ name, quantity, unit }], steps }`; returns the full recipe. `tags` and `unit` are optional |
-| `GET` | `/recipes/:id` | Returns the full recipe, with its ingredients and steps |
+| `GET` | `/recipes/:id` | Returns a recipe with its author, ingredients, steps and whether it is one of the user's favourites |
 | `PUT` | `/recipes/:id` | Replaces the details of a recipe with the same fields as `POST /recipes`; only its author may do it (otherwise `403`); returns the full recipe |
 | `POST` | `/recipes/:id/photo` | Sets the photo of a recipe, replacing the previous one; only its author may do it (otherwise `403`). The body is the image itself: JPEG, PNG or WebP, up to 5 MB. Returns the full recipe, with the new `photoUrl` |
 | `DELETE` | `/recipes/:id` | Deletes a recipe and removes it from every plan and favourites list; only its author may do it (otherwise `403`) |
 | `GET` | `/photos/:id` | Returns a recipe photo; needs no login, so that `photoUrl` can be used in an image |
 | `GET` | `/me/recipes` | Lists the recipes created by the logged-in user, sorted by title, each with `planCount`: how many weekly plans, of any user, include it |
 | `GET` | `/me/favourites` | Lists the favourite recipes of the logged-in user, sorted by title, each with `planCount` as in `/me/recipes` |
+| `PUT` | `/me/favourites/:recipeId` | Adds a recipe to the user's favourites |
+| `DELETE` | `/me/favourites/:recipeId` | Removes a recipe from the user's favourites |
 | `GET` | `/shopping-list/:weekStart` | Returns the shopping list of the week: the ingredients of every planned meal, with the quantities of the same ingredient and unit added up and the items grouped by category (`Fruit and veg`, `Fish and meat`, `Store cupboard`, `Eggs and dairy`, `Other`), and how many times each recipe is planned |
 | `PUT` | `/shopping-list/:weekStart/items/:ingredient` | Marks the ingredient, given by its name, as bought or not with `{ bought: true\|false }`; returns the updated shopping list |
 

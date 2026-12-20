@@ -3,6 +3,7 @@ const { ObjectId } = require('mongodb');
 const config = require('../../../config.js');
 const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
+const usersRepository = require('../auth/users-repository.js');
 const favouritesRepository = require('../favourites/favourites-repository.js');
 const { detectPhotoType } = require('../photos/photo-types.js');
 const photosRepository = require('../photos/photos-repository.js');
@@ -23,6 +24,18 @@ async function listRecipes({ search, tag }) {
 
     const recipes = await recipesRepository.findMatching(recipeFilter({ text, tag }));
     return success(recipes.map(toRecipeSummary));
+}
+
+async function getRecipe(userId, recipeId) {
+    const recipe = await findRecipe(recipeId);
+    if (!recipe.success) {
+        return recipe;
+    }
+
+    const { _id: id, authorId } = recipe.value;
+    const author = await usersRepository.findById(authorId);
+    const favourite = await favouritesRepository.isFavourite(userId, id);
+    return success(toFullRecipe(recipe.value, author, favourite));
 }
 
 async function listOwnRecipes(userId) {
@@ -47,16 +60,6 @@ async function withPlanCounts(recipes) {
         const summary = toRecipeSummary(recipe);
         return { ...summary, planCount: planCounts.get(summary.id) ?? 0 };
     });
-}
-
-async function getRecipe(recipeId) {
-    const recipe = await findRecipe(recipeId);
-    if (!recipe.success) {
-        return recipe;
-    }
-
-    const publicRecipe = toPublicRecipe(recipe.value);
-    return success(publicRecipe);
 }
 
 async function createRecipe(userId, fields) {
@@ -148,6 +151,14 @@ async function findRecipe(recipeId) {
     return recipe ? success(recipe) : failure(errors.RECIPE_NOT_FOUND);
 }
 
+function toFullRecipe(recipe, author, favourite) {
+    return {
+        ...toPublicRecipe(recipe),
+        author: author ? { username: author.username, displayName: author.displayName } : null,
+        favourite,
+    };
+}
+
 function recipeFilter({ text, tag }) {
     const conditions = searchWords(text).map((word) => {
         const pattern = { $regex: accentInsensitivePattern(word), $options: 'i' };
@@ -201,5 +212,5 @@ function toRecipeSummary(recipe) {
 
 module.exports = {
     listRecipes, listOwnRecipes, listFavouriteRecipes, getRecipe, createRecipe, updateRecipe, setRecipePhoto, deleteRecipe,
-    toRecipeSummary,
+    findRecipe, toRecipeSummary,
 };

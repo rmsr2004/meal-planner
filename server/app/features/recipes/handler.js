@@ -21,6 +21,21 @@ async function handleListRecipes(message, response) {
     sendJson(response, 200, { recipes: recipes.value });
 }
 
+async function handleGetRecipe(message, response, { id }) {
+    const user = await requireUser(message);
+    if (!user.success) {
+        sendError(response, user.error);
+        return;
+    }
+
+    const recipe = await getRecipe(user.value._id, id);
+    if (!recipe.success) {
+        sendError(response, recipe.error);
+        return;
+    }
+    sendJson(response, 200, { recipe: recipe.value });
+}
+
 async function handleListOwnRecipes(message, response) {
     const user = await requireUser(message);
     if (!user.success) {
@@ -50,21 +65,6 @@ async function handleListFavouriteRecipes(message, response) {
         return;
     }
     sendJson(response, 200, { recipes: recipes.value });
-}
-
-async function handleGetRecipe(message, response, { id }) {
-    const user = await requireUser(message);
-    if (!user.success) {
-        sendError(response, user.error);
-        return;
-    }
-
-    const recipe = await getRecipe(id);
-    if (!recipe.success) {
-        sendError(response, recipe.error);
-        return;
-    }
-    sendJson(response, 200, { recipe: recipe.value });
 }
 
 async function handleCreateRecipe(message, response) {

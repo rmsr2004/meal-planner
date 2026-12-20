@@ -37,6 +37,9 @@ function showScreen(name, navName = name) {
     for (const screen of screens) {
         screen.hidden = screen.id !== name;
     }
+    if (!findNavItem(navName)) {
+        return;
+    }
     for (const navItem of navItems) {
         if (navItem.dataset.screen === navName) {
             navItem.setAttribute('aria-current', 'page');
@@ -44,6 +47,18 @@ function showScreen(name, navName = name) {
             navItem.removeAttribute('aria-current');
         }
     }
+}
+
+function shownScreen() {
+    return [...screens].find((screen) => !screen.hidden)?.id;
+}
+
+function screenTitle(name) {
+    return findNavItem(name).textContent;
+}
+
+function findNavItem(name) {
+    return [...navItems].find((navItem) => navItem.dataset.screen === name);
 }
 
 function setMenuOpen(open) {

@@ -7,6 +7,7 @@ function startApp({ openGithubLogin, cancelGithubLogin }) {
     setupRegister({ onRegistered: startSession, onBackToLogin: () => showLogin() });
     setupShell({ onNavigate: handleNavigate, onLogout: handleLogout });
     setupDiscover({ onNewRecipe: showNewRecipe });
+    setupRecipeDetail();
     setupPlanner({ onGenerateShoppingList: showShoppingList });
     setupRecipePicker();
     setupMyRecipes({ onNewRecipe: showNewRecipe, onEditRecipe: showEditRecipe, onRecipesChanged: refreshRecipeScreens });

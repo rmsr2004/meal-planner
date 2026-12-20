@@ -84,16 +84,18 @@ function emptyMessage({ search, tag }) {
 }
 
 function createRecipeCard(recipe) {
-    const body = document.createElement('div');
+    const body = document.createElement('span');
     body.className = 'recipe-card-body';
     body.append(
         createText('recipe-card-title', recipe.title),
         createText('recipe-card-meta', `${recipe.timeMin} min · serves ${recipe.serves}`),
     );
 
-    const card = document.createElement('article');
+    const card = document.createElement('button');
+    card.type = 'button';
     card.className = 'recipe-card';
     card.append(createRecipePhoto(recipe.photoUrl), body);
+    card.addEventListener('click', () => openRecipe(discoverToken, recipe.id));
 
     const item = document.createElement('li');
     item.append(card);
@@ -101,7 +103,7 @@ function createRecipeCard(recipe) {
 }
 
 function createRecipePhoto(photoUrl) {
-    const photo = document.createElement('div');
+    const photo = document.createElement('span');
     photo.className = 'recipe-photo';
     if (photoUrl) {
         const image = document.createElement('img');

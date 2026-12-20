@@ -3,6 +3,7 @@ const { sendError } = require('./http/response.js');
 const {
     handleRegister, handleLogin, handleMe, handleLogout, handleGithubStart, handleGithubCallback, handleGithubExchange,
 } = require('./features/auth/handler.js');
+const { handleAddFavourite, handleRemoveFavourite } = require('./features/favourites/handler.js');
 const { handleHealth } = require('./features/health/handler.js');
 const { handleGetPhoto } = require('./features/photos/handler.js');
 const { handleGetPlan, handleSetSlot, handleClearSlot } = require('./features/plans/handler.js');
@@ -26,13 +27,15 @@ const routes = [
     { method: 'DELETE', path: '/plans/:weekStart/slots/:day/:meal', handler: handleClearSlot, description: 'Clears a slot of the plan; returns the updated plan' },
     { method: 'GET', path: '/recipes', handler: handleListRecipes, description: 'Lists the recipes of every user, sorted by title; filtered by text (search) and tag' },
     { method: 'POST', path: '/recipes', handler: handleCreateRecipe, description: 'Creates a recipe owned by the logged-in user; returns the full recipe' },
-    { method: 'GET', path: '/recipes/:id', handler: handleGetRecipe, description: 'Returns the full recipe, with its ingredients and steps' },
+    { method: 'GET', path: '/recipes/:id', handler: handleGetRecipe, description: 'Returns a recipe with its author, ingredients, steps and whether it is a favourite' },
     { method: 'PUT', path: '/recipes/:id', handler: handleUpdateRecipe, description: 'Replaces the details of a recipe; only its author may do it; returns the full recipe' },
     { method: 'POST', path: '/recipes/:id/photo', handler: handleSetRecipePhoto, description: 'Sets the photo of a recipe from the image in the body, replacing the previous one; only its author may do it; returns the full recipe' },
     { method: 'DELETE', path: '/recipes/:id', handler: handleDeleteRecipe, description: 'Deletes a recipe and removes it from every plan and favourites list; only its author may do it' },
     { method: 'GET', path: '/photos/:id', handler: handleGetPhoto, description: 'Returns a recipe photo; needs no login, so that pages can show it' },
     { method: 'GET', path: '/me/recipes', handler: handleListOwnRecipes, description: 'Lists the recipes created by the logged-in user, sorted by title, with how many plans include each one' },
     { method: 'GET', path: '/me/favourites', handler: handleListFavouriteRecipes, description: 'Lists the favourite recipes of the logged-in user, sorted by title, with how many plans include each one' },
+    { method: 'PUT', path: '/me/favourites/:recipeId', handler: handleAddFavourite, description: 'Adds a recipe to the favourites of the logged-in user' },
+    { method: 'DELETE', path: '/me/favourites/:recipeId', handler: handleRemoveFavourite, description: 'Removes a recipe from the favourites of the logged-in user' },
     { method: 'GET', path: '/shopping-list/:weekStart', handler: handleGetShoppingList, description: 'Returns the ingredients of every planned meal of the week added up and grouped by category, and how many times each recipe is planned' },
     { method: 'PUT', path: '/shopping-list/:weekStart/items/:ingredient', handler: handleSetBought, description: 'Marks an ingredient of the week as bought or not bought; returns the updated shopping list' },
 ];
