@@ -67,6 +67,51 @@
     color: var(--muted);
 }
 
+.recipe-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 1.5rem;
+}
+
+.recipe-actions .secondary {
+    padding: 0.85rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: white;
+    color: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.recipe-actions .secondary:hover:not(:disabled) {
+    border-color: var(--muted);
+}
+
+.recipe-actions .secondary[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--brand-background);
+    color: var(--accent);
+}
+
+.recipe-actions .secondary:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.recipe-status {
+    margin: 0.75rem 0 0;
+    color: var(--planned);
+    font-size: 0.9rem;
+}
+
+.recipe-status.error {
+    color: var(--danger);
+}
+
 .recipe-sections {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);

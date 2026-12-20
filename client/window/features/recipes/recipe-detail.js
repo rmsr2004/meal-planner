@@ -3,13 +3,35 @@ const recipeBack = recipeScreen.querySelector('.back-link');
 const recipeError = recipeScreen.querySelector('.form-error');
 const recipeMessage = recipeScreen.querySelector('.recipe-message');
 const recipeContent = recipeScreen.querySelector('.recipe-content');
+const recipeStatus = recipeScreen.querySelector('.recipe-status');
+const favouriteButton = recipeScreen.querySelector('#toggle-favourite');
 
 let recipeToken = null;
 let requestedRecipeId = null;
 let recipeBackScreen = null;
+let shownRecipe = null;
 
 function setupRecipeDetail() {
     recipeBack.addEventListener('click', () => showScreen(recipeBackScreen));
+    favouriteButton.addEventListener('click', toggleFavourite);
+}
+
+async function toggleFavourite() {
+    const recipe = shownRecipe;
+    favouriteButton.disabled = true;
+    try {
+        const { favourite } = await setFavourite(recipeToken, recipe.id, !recipe.favourite);
+        recipe.favourite = favourite;
+        if (recipe === shownRecipe) {
+            showFavourite(favourite);
+        }
+    } catch (problem) {
+        if (recipe === shownRecipe) {
+            showRecipeStatus(problem.message, true);
+        }
+    } finally {
+        favouriteButton.disabled = false;
+    }
 }
 
 function openRecipe(token, recipeId) {
@@ -19,6 +41,7 @@ function openRecipe(token, recipeId) {
     }
     recipeToken = token;
     requestedRecipeId = recipeId;
+    shownRecipe = null;
     recipeContent.hidden = true;
     recipeError.hidden = true;
     recipeMessage.hidden = false;
@@ -58,8 +81,22 @@ function renderRecipe(recipe) {
     recipeScreen.querySelector('.ingredient-list').replaceChildren(...recipe.ingredients.map(createIngredient));
     recipeScreen.querySelector('.step-list').replaceChildren(...recipe.steps.map((step) => createFact('', step)));
 
+    shownRecipe = recipe;
+    showFavourite(recipe.favourite);
+    recipeStatus.hidden = true;
     recipeMessage.hidden = true;
     recipeContent.hidden = false;
+}
+
+function showFavourite(favourite) {
+    favouriteButton.setAttribute('aria-pressed', String(favourite));
+    favouriteButton.textContent = favourite ? 'Favourited' : 'Favourite';
+}
+
+function showRecipeStatus(text, isError = false) {
+    recipeStatus.textContent = text;
+    recipeStatus.classList.toggle('error', isError);
+    recipeStatus.hidden = false;
 }
 
 function createFact(className, text) {
