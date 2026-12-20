@@ -159,11 +159,12 @@ function sendRecipe({ token, id }, fields) {
 }
 
 async function sendPhoto({ token, id }) {
-    if (!chosenPhoto) {
-        return;
-    }
     try {
-        await setRecipePhoto(token, id, chosenPhoto);
+        if (chosenPhoto) {
+            await setRecipePhoto(token, id, chosenPhoto);
+        } else if (savedPhotoRemoved) {
+            await removeRecipePhoto(token, id);
+        }
     } catch (problem) {
         throw createApiError(problem.status, `The recipe was saved, but its photo was not. ${problem.message}`);
     }

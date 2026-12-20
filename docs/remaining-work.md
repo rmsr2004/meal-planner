@@ -33,10 +33,10 @@ Depends on the `mealplanner://` protocol and the single copy of the app from sec
 
 ## 4. Smaller items
 
-- [ ] **Ingredients in Portuguese:** the shopping list categories only know English names, so "Cebolas" goes to Other (`server/app/features/shopping-list/ingredient-categories.js`).
-- [ ] **Malformed recipe id:** `GET /recipes/:id` answers `400`, but PR #6 says `404`. Choose one.
-- [ ] **Recipe photo:** it can be replaced, but not removed.
-- [ ] **Bought ingredients:** if editing or deleting a recipe takes a bought ingredient off the list, it comes back ticked when it is planned again that week.
+- [x] **Ingredients in Portuguese:** the shopping list categories know the common Portuguese names, with or without accents. Unknown ingredients still go to Other.
+- [x] **Malformed recipe id:** every path with a recipe id answers `404`, as for a recipe that does not exist.
+- [x] **Recipe photo:** **Remove photo** in the recipe form takes the photo off when the recipe is saved (`DELETE /recipes/:id/photo`).
+- [x] **Bought ingredients:** editing or deleting a recipe forgets the bought ingredients that are no longer on the list.
 
 ## 5. Documentation required by the project brief
 

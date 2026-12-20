@@ -1,6 +1,7 @@
 const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
-const { isWeekStart, findPlannedSlots, ingredientKey } = require('../plans/plans-service.js');
+const { findPlannedSlots, ingredientKey } = require('../plans/planned-recipes.js');
+const { isWeekStart } = require('../plans/plans-service.js');
 const { CATEGORIES, findCategory } = require('./ingredient-categories.js');
 const shoppingListsRepository = require('./shopping-lists-repository.js');
 

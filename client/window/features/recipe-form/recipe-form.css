@@ -97,6 +97,10 @@
     cursor: pointer;
 }
 
+.remove-photo {
+    margin-bottom: 1.1rem;
+}
+
 .recipe-form-field {
     display: grid;
     gap: 0.4rem;

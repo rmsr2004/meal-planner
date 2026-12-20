@@ -18,7 +18,7 @@ async function addFavourite(userId, recipeId) {
 
 async function removeFavourite(userId, recipeId) {
     if (!isRecipeId(recipeId)) {
-        return failure(errors.INVALID_RECIPE_ID);
+        return failure(errors.RECIPE_NOT_FOUND);
     }
 
     const id = ObjectId.createFromHexString(recipeId);

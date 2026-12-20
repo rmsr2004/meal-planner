@@ -195,6 +195,7 @@ While developing (`pnpm start` or `pnpm start:local`), the app isn't a packaged 
 | `GET` | `/recipes/:id` | Returns a recipe with its author, ingredients, steps and whether it is one of the user's favourites |
 | `PUT` | `/recipes/:id` | Replaces the details of a recipe with the same fields as `POST /recipes`; only its author may do it (otherwise `403`); returns the full recipe |
 | `POST` | `/recipes/:id/photo` | Sets the photo of a recipe, replacing the previous one; only its author may do it (otherwise `403`). The body is the image itself: JPEG, PNG or WebP, up to 5 MB. Returns the full recipe, with the new `photoUrl` |
+| `DELETE` | `/recipes/:id/photo` | Removes the photo of a recipe; only its author may do it (otherwise `403`). Returns the full recipe, with `photoUrl` set to `null` |
 | `DELETE` | `/recipes/:id` | Deletes a recipe and removes it from every plan and favourites list; only its author may do it (otherwise `403`) |
 | `GET` | `/photos/:id` | Returns a recipe photo; needs no login, so that `photoUrl` can be used in an image |
 | `GET` | `/me/recipes` | Lists the recipes created by the logged-in user, sorted by title, each with `planCount`: how many weekly plans, of any user, include it |

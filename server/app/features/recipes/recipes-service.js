@@ -3,11 +3,13 @@ const { ObjectId } = require('mongodb');
 const config = require('../../../config.js');
 const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
+const { removeAccents } = require('../../shared/text.js');
 const usersRepository = require('../auth/users-repository.js');
 const favouritesRepository = require('../favourites/favourites-repository.js');
 const { detectPhotoType } = require('../photos/photo-types.js');
 const photosRepository = require('../photos/photos-repository.js');
 const plansRepository = require('../plans/plans-repository.js');
+const { forgetUnplannedIngredientsOf } = require('../shopping-list/bought-ingredients.js');
 const { TAGS, isRecipeId, validateRecipe } = require('./recipe-validation.js');
 const recipesRepository = require('./recipes-repository.js');
 
@@ -88,10 +90,13 @@ async function updateRecipe(userId, recipeId, fields) {
         return validRecipe;
     }
 
-    const recipe = await recipesRepository.update(ownRecipe.value._id, validRecipe.value);
+    const { _id: id } = ownRecipe.value;
+    const recipe = await recipesRepository.update(id, validRecipe.value);
     if (!recipe) {
         return failure(errors.RECIPE_NOT_FOUND);
     }
+    const plans = await plansRepository.findByRecipe(id);
+    await forgetUnplannedIngredientsOf(plans);
     const publicRecipe = toPublicRecipe(recipe);
     return success(publicRecipe);
 }
@@ -119,6 +124,22 @@ async function setRecipePhoto(userId, recipeId, data) {
     return success(publicRecipe);
 }
 
+async function removeRecipePhoto(userId, recipeId) {
+    const ownRecipe = await findOwnRecipe(userId, recipeId);
+    if (!ownRecipe.success) {
+        return ownRecipe;
+    }
+
+    const { _id: id } = ownRecipe.value;
+    const recipe = await recipesRepository.update(id, { photoUrl: null });
+    if (!recipe) {
+        return failure(errors.RECIPE_NOT_FOUND);
+    }
+    await photosRepository.removeByRecipe(id);
+    const publicRecipe = toPublicRecipe(recipe);
+    return success(publicRecipe);
+}
+
 async function deleteRecipe(userId, recipeId) {
     const ownRecipe = await findOwnRecipe(userId, recipeId);
     if (!ownRecipe.success) {
@@ -126,8 +147,10 @@ async function deleteRecipe(userId, recipeId) {
     }
 
     const { _id: id } = ownRecipe.value;
+    const plans = await plansRepository.findByRecipe(id);
     await recipesRepository.remove(id);
     await plansRepository.removeRecipe(id);
+    await forgetUnplannedIngredientsOf(plans);
     await favouritesRepository.removeRecipe(id);
     await photosRepository.removeByRecipe(id);
     return success(null);
@@ -143,7 +166,7 @@ async function findOwnRecipe(userId, recipeId) {
 
 async function findRecipe(recipeId) {
     if (!isRecipeId(recipeId)) {
-        return failure(errors.INVALID_RECIPE_ID);
+        return failure(errors.RECIPE_NOT_FOUND);
     }
 
     const id = ObjectId.createFromHexString(recipeId);
@@ -172,10 +195,6 @@ function recipeFilter({ text, tag }) {
 
 function searchWords(text) {
     return removeAccents(text).toLowerCase().split(/\s+/).filter(Boolean);
-}
-
-function removeAccents(text) {
-    return text.normalize('NFD').replace(/\p{Diacritic}/gu, '');
 }
 
 function accentInsensitivePattern(word) {
@@ -211,6 +230,6 @@ function toRecipeSummary(recipe) {
 }
 
 module.exports = {
-    listRecipes, listOwnRecipes, listFavouriteRecipes, getRecipe, createRecipe, updateRecipe, setRecipePhoto, deleteRecipe,
-    findRecipe, toRecipeSummary,
+    listRecipes, listOwnRecipes, listFavouriteRecipes, getRecipe, createRecipe, updateRecipe, setRecipePhoto, removeRecipePhoto,
+    deleteRecipe, findRecipe, toRecipeSummary,
 };
