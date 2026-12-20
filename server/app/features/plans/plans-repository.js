@@ -4,6 +4,10 @@ function findByUserAndWeek(userId, weekStart) {
     return plans().findOne({ userId, weekStart });
 }
 
+function findByRecipe(recipeId) {
+    return plans().find({ 'slots.recipeId': recipeId }, { projection: { userId: 1, weekStart: 1 } }).toArray();
+}
+
 function countByRecipe(recipeIds) {
     return plans().aggregate([
         { $match: { 'slots.recipeId': { $in: recipeIds } } },
@@ -43,4 +47,4 @@ function plans() {
     return database.getDb().collection('plans');
 }
 
-module.exports = { findByUserAndWeek, countByRecipe, setSlot, clearSlot, removeRecipe };
+module.exports = { findByUserAndWeek, findByRecipe, countByRecipe, setSlot, clearSlot, removeRecipe };

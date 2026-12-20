@@ -9,6 +9,7 @@ const favouritesRepository = require('../favourites/favourites-repository.js');
 const { detectPhotoType } = require('../photos/photo-types.js');
 const photosRepository = require('../photos/photos-repository.js');
 const plansRepository = require('../plans/plans-repository.js');
+const { forgetUnplannedIngredientsOf } = require('../shopping-list/bought-ingredients.js');
 const { TAGS, isRecipeId, validateRecipe } = require('./recipe-validation.js');
 const recipesRepository = require('./recipes-repository.js');
 
@@ -89,10 +90,13 @@ async function updateRecipe(userId, recipeId, fields) {
         return validRecipe;
     }
 
-    const recipe = await recipesRepository.update(ownRecipe.value._id, validRecipe.value);
+    const { _id: id } = ownRecipe.value;
+    const recipe = await recipesRepository.update(id, validRecipe.value);
     if (!recipe) {
         return failure(errors.RECIPE_NOT_FOUND);
     }
+    const plans = await plansRepository.findByRecipe(id);
+    await forgetUnplannedIngredientsOf(plans);
     const publicRecipe = toPublicRecipe(recipe);
     return success(publicRecipe);
 }
@@ -143,8 +147,10 @@ async function deleteRecipe(userId, recipeId) {
     }
 
     const { _id: id } = ownRecipe.value;
+    const plans = await plansRepository.findByRecipe(id);
     await recipesRepository.remove(id);
     await plansRepository.removeRecipe(id);
+    await forgetUnplannedIngredientsOf(plans);
     await favouritesRepository.removeRecipe(id);
     await photosRepository.removeByRecipe(id);
     return success(null);
