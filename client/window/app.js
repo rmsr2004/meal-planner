@@ -1,8 +1,16 @@
 const authScreen = document.querySelector('#auth');
 const START_SCREEN = 'discover';
 let session = null;
+let takeLinkedRecipe = null;
 
-function startApp({ openGithubLogin, cancelGithubLogin }) {
+function startApp({ openGithubLogin, cancelGithubLogin, takeOpenedRecipe, onRecipeLinkOpened }) {
+    takeLinkedRecipe = takeOpenedRecipe;
+    onRecipeLinkOpened(() => {
+        if (session) {
+            openLinkedRecipe();
+        }
+    });
+
     setupApi({ onSessionExpired: handleSessionExpired });
     setupLogin({ onLoggedIn: startSession, onCreateAccount: showRegister, openGithubLogin, cancelGithubLogin });
     setupRegister({ onRegistered: startSession, onBackToLogin: () => showLogin() });
@@ -108,6 +116,14 @@ function showShell() {
     showScreen(START_SCREEN);
     openDiscover(session.token);
     openPlanner(session.token);
+    openLinkedRecipe();
+}
+
+async function openLinkedRecipe() {
+    const recipeId = await takeLinkedRecipe();
+    if (recipeId && session) {
+        openRecipe(session.token, recipeId);
+    }
 }
 
 function showLogin(message) {

@@ -8,6 +8,8 @@ async function startup() {
     startApp({
         openGithubLogin: () => ipcRenderer.invoke('github-login'),
         cancelGithubLogin: () => ipcRenderer.invoke('github-login-cancel'),
+        takeOpenedRecipe: () => ipcRenderer.invoke('take-opened-recipe'),
+        onRecipeLinkOpened: (listener) => ipcRenderer.on('recipe-link-opened', () => listener()),
     });
 }
 

@@ -3,12 +3,22 @@ const http = require('node:http');
 const path = require('node:path');
 const config = require('./config.js');
 
+const RECIPE_LINK_PROTOCOL = 'mealplanner';
+const RECIPE_LINK_PATTERN = /^mealplanner:\/\/recipes\/([0-9a-f]{24})\/?$/i;
 const GITHUB_DONE_PATH = '/github-done';
 const TITLE_BAR_OVERLAY = { color: '#00000000', symbolColor: '#1c1c1a', height: 40 };
 
 let pendingGithubLogin = null;
+let mainWindow = null;
+let openedRecipeId = null;
 
 async function main() {
+    if (!app.requestSingleInstanceLock()) {
+        app.quit();
+        return;
+    }
+    listenForRecipeLinks();
+
     await app.whenReady();
 
     const serverUrl = process.argv.includes('--local') ? config.localServerUrl : config.liveServerUrl;
@@ -27,11 +37,54 @@ async function main() {
     });
     ipcMain.handle('github-login', () => startGithubLogin(window, serverUrl));
     ipcMain.handle('github-login-cancel', () => finishGithubLogin({ cancelled: true }));
+    ipcMain.handle('take-opened-recipe', takeOpenedRecipe);
+    mainWindow = window;
 
     window.menuBarVisible = false;
 
     window.on('closed', () => app.quit());
     window.loadFile('window/index.html');
+}
+
+function listenForRecipeLinks() {
+    if (process.defaultApp) {
+        const appArguments = [path.resolve(process.argv[1]), ...process.argv.filter((argument) => argument === '--local')];
+        app.setAsDefaultProtocolClient(RECIPE_LINK_PROTOCOL, process.execPath, appArguments);
+    } else {
+        app.setAsDefaultProtocolClient(RECIPE_LINK_PROTOCOL);
+    }
+
+    receiveRecipeLink(process.argv);
+    app.on('open-url', (event, url) => {
+        event.preventDefault();
+        receiveRecipeLink([url]);
+    });
+    app.on('second-instance', (event, argv) => receiveRecipeLink(argv));
+}
+
+function receiveRecipeLink(args) {
+    const recipeId = args.map((argument) => RECIPE_LINK_PATTERN.exec(argument)?.[1]).find(Boolean);
+    if (recipeId) {
+        openedRecipeId = recipeId;
+    }
+    if (!mainWindow) {
+        return;
+    }
+
+    if (mainWindow.isMinimized()) {
+        mainWindow.restore();
+    }
+    mainWindow.show();
+    mainWindow.focus();
+    if (recipeId) {
+        mainWindow.webContents.send('recipe-link-opened');
+    }
+}
+
+function takeOpenedRecipe() {
+    const recipeId = openedRecipeId;
+    openedRecipeId = null;
+    return recipeId;
 }
 
 function startGithubLogin(window, serverUrl) {
