@@ -24,7 +24,11 @@ function setupPlanner({ onGenerateShoppingList }) {
     slotMenu.querySelector('#open-slot-recipe').addEventListener('click', openMenuSlot);
     slotMenu.querySelector('#replace-slot').addEventListener('click', replaceMenuSlot);
     slotMenu.querySelector('#remove-slot').addEventListener('click', removeMenuSlot);
-    document.addEventListener('click', closeSlotMenu);
+    document.addEventListener('click', (event) => {
+        if (!menuSlot?.button.contains(event.target)) {
+            closeSlotMenu();
+        }
+    });
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
             closeSlotMenu();
@@ -171,8 +175,7 @@ function createSlot({ weekStart, day, meal, recipe }) {
     slot.setAttribute('aria-haspopup', 'menu');
     slot.setAttribute('aria-expanded', 'false');
     slot.append(createText('slot-title', recipe.title), createText('slot-time', `${recipe.timeMin} min`));
-    slot.addEventListener('click', (event) => {
-        event.stopPropagation();
+    slot.addEventListener('click', () => {
         if (menuSlot?.button === slot) {
             closeSlotMenu();
         } else {
