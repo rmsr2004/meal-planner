@@ -144,7 +144,7 @@ async function findOwnRecipe(userId, recipeId) {
 
 async function findRecipe(recipeId) {
     if (!isRecipeId(recipeId)) {
-        return failure(errors.INVALID_RECIPE_ID);
+        return failure(errors.RECIPE_NOT_FOUND);
     }
 
     const id = ObjectId.createFromHexString(recipeId);
