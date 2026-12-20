@@ -3,6 +3,7 @@ const { ObjectId } = require('mongodb');
 const config = require('../../../config.js');
 const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
+const { removeAccents } = require('../../shared/text.js');
 const usersRepository = require('../auth/users-repository.js');
 const favouritesRepository = require('../favourites/favourites-repository.js');
 const { detectPhotoType } = require('../photos/photo-types.js');
@@ -172,10 +173,6 @@ function recipeFilter({ text, tag }) {
 
 function searchWords(text) {
     return removeAccents(text).toLowerCase().split(/\s+/).filter(Boolean);
-}
-
-function removeAccents(text) {
-    return text.normalize('NFD').replace(/\p{Diacritic}/gu, '');
 }
 
 function accentInsensitivePattern(word) {
