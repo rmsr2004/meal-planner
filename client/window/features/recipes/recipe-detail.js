@@ -5,6 +5,10 @@ const recipeMessage = recipeScreen.querySelector('.recipe-message');
 const recipeContent = recipeScreen.querySelector('.recipe-content');
 const recipeStatus = recipeScreen.querySelector('.recipe-status');
 const favouriteButton = recipeScreen.querySelector('#toggle-favourite');
+const planDay = recipeScreen.querySelector('#plan-day');
+const planMeal = recipeScreen.querySelector('#plan-meal');
+const addToPlanButton = recipeScreen.querySelector('#add-to-plan');
+const replaceMealDialog = recipeScreen.querySelector('#replace-meal');
 
 let recipeToken = null;
 let requestedRecipeId = null;
@@ -13,7 +17,54 @@ let shownRecipe = null;
 
 function setupRecipeDetail() {
     recipeBack.addEventListener('click', () => showScreen(recipeBackScreen));
+    planDay.value = DAYS[(new Date().getDay() + 6) % 7];
+    addToPlanButton.addEventListener('click', addToPlan);
     favouriteButton.addEventListener('click', toggleFavourite);
+}
+
+async function addToPlan() {
+    const recipe = shownRecipe;
+    const day = planDay.value;
+    const meal = planMeal.value;
+    const weekStart = toIsoDate(shownWeekStart);
+    const slotName = `${DAY_NAMES[day]} ${meal}, week of ${formatWeekRange(shownWeekStart)}`;
+
+    addToPlanButton.disabled = true;
+    recipeStatus.hidden = true;
+    try {
+        const plan = await getPlan(recipeToken, weekStart);
+        const planned = plan.slots.find((slot) => slot.day === day && slot.meal === meal)?.recipe;
+        if (planned?.id === recipe.id) {
+            showRecipeStatus(`Already planned for ${slotName}.`);
+            return;
+        }
+        if (planned && !await confirmReplace(`${DAY_NAMES[day]} ${meal} already has ${planned.title}. Replace it with ${recipe.title}?`)) {
+            return;
+        }
+
+        const updatedPlan = await setSlot(recipeToken, weekStart, day, meal, recipe.id);
+        if (updatedPlan.weekStart === toIsoDate(shownWeekStart)) {
+            renderPlan(updatedPlan);
+        }
+        if (recipe === shownRecipe) {
+            showRecipeStatus(`Added to ${slotName}.`);
+        }
+    } catch (problem) {
+        if (recipe === shownRecipe) {
+            showRecipeStatus(problem.message, true);
+        }
+    } finally {
+        addToPlanButton.disabled = false;
+    }
+}
+
+function confirmReplace(text) {
+    replaceMealDialog.querySelector('.confirm-text').textContent = text;
+    replaceMealDialog.returnValue = '';
+    replaceMealDialog.showModal();
+    return new Promise((resolve) => {
+        replaceMealDialog.addEventListener('close', () => resolve(replaceMealDialog.returnValue === 'replace'), { once: true });
+    });
 }
 
 async function toggleFavourite() {

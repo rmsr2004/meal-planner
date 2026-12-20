@@ -76,7 +76,28 @@
     padding-top: 1.5rem;
 }
 
-.recipe-actions .secondary {
+.plan-field {
+    display: grid;
+    gap: 0.35rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.plan-field select {
+    padding: 0.8rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: white;
+    color: var(--ink);
+    font: inherit;
+    font-size: 1rem;
+}
+
+.recipe-actions button.primary {
+    border: 1px solid transparent;
+}
+
+.recipe-detail button.secondary {
     padding: 0.85rem 1.1rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -87,17 +108,17 @@
     cursor: pointer;
 }
 
-.recipe-actions .secondary:hover:not(:disabled) {
+.recipe-detail button.secondary:hover:not(:disabled) {
     border-color: var(--muted);
 }
 
-.recipe-actions .secondary[aria-pressed="true"] {
+.recipe-detail button.secondary[aria-pressed="true"] {
     border-color: var(--accent);
     background: var(--brand-background);
     color: var(--accent);
 }
 
-.recipe-actions .secondary:disabled {
+.recipe-detail button.secondary:disabled {
     opacity: 0.6;
     cursor: wait;
 }
@@ -110,6 +131,35 @@
 
 .recipe-status.error {
     color: var(--danger);
+}
+
+.confirm-dialog {
+    width: min(26rem, 90vw);
+    padding: 1.5rem;
+    border: 0;
+    border-radius: var(--radius);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.15);
+    color: inherit;
+}
+
+.confirm-dialog::backdrop {
+    background: rgb(0 0 0 / 0.3);
+}
+
+.confirm-dialog h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+}
+
+.confirm-text {
+    margin: 0 0 1.5rem;
+    color: var(--muted);
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
 }
 
 .recipe-sections {

@@ -157,6 +157,27 @@
                             <p class="recipe-author"></p>
 
                             <div class="recipe-actions">
+                                <label class="plan-field">
+                                    Day
+                                    <select id="plan-day">
+                                        <option value="mon">Monday</option>
+                                        <option value="tue">Tuesday</option>
+                                        <option value="wed">Wednesday</option>
+                                        <option value="thu">Thursday</option>
+                                        <option value="fri">Friday</option>
+                                        <option value="sat">Saturday</option>
+                                        <option value="sun">Sunday</option>
+                                    </select>
+                                </label>
+                                <label class="plan-field">
+                                    Meal
+                                    <select id="plan-meal">
+                                        <option value="breakfast">Breakfast</option>
+                                        <option value="lunch">Lunch</option>
+                                        <option value="dinner" selected>Dinner</option>
+                                    </select>
+                                </label>
+                                <button type="button" class="primary" id="add-to-plan">Add to plan</button>
                                 <button type="button" class="secondary" id="toggle-favourite" aria-pressed="false">Favourite</button>
                             </div>
                             <p class="recipe-status" role="status" hidden></p>
@@ -174,6 +195,17 @@
                         </section>
                     </div>
                 </article>
+
+                <dialog class="confirm-dialog" id="replace-meal" aria-labelledby="replace-meal-title">
+                    <form method="dialog">
+                        <h2 id="replace-meal-title">Replace this meal?</h2>
+                        <p class="confirm-text"></p>
+                        <div class="confirm-actions">
+                            <button class="secondary" value="cancel">Cancel</button>
+                            <button class="primary" value="replace">Replace</button>
+                        </div>
+                    </form>
+                </dialog>
             </section>
 
             <section class="screen planner" id="planner" hidden>
