@@ -5,11 +5,13 @@ let session = null;
 function startApp({ openGithubLogin, cancelGithubLogin }) {
     setupLogin({ onLoggedIn: startSession, onCreateAccount: showRegister, openGithubLogin, cancelGithubLogin });
     setupRegister({ onRegistered: startSession, onBackToLogin: () => showLogin() });
-    setupShell({ onLogout: handleLogout });
-    setupDiscover();
+    setupShell({ onNavigate: handleNavigate, onLogout: handleLogout });
+    setupDiscover({ onNewRecipe: showNewRecipe });
     setupRecipeDetail();
-    setupPlanner();
+    setupPlanner({ onGenerateShoppingList: showShoppingList });
     setupRecipePicker();
+    setupMyRecipes({ onNewRecipe: showNewRecipe, onEditRecipe: showEditRecipe, onRecipesChanged: refreshRecipeScreens });
+    setupRecipeForm({ onSaved: handleRecipeSaved, onClosed: showMyRecipes, onRecipesChanged: refreshRecipeScreens });
     restoreSession();
 }
 
@@ -36,6 +38,45 @@ function startSession(newSession) {
     session = newSession;
     localStorage.setItem(config.sessionStorageKey, session.token);
     showShell();
+}
+
+function showShoppingList() {
+    showScreen('shopping-list');
+    handleNavigate('shopping-list');
+}
+
+function showNewRecipe() {
+    showScreen('recipe-form', 'my-recipes');
+    openNewRecipeForm(session.token);
+}
+
+function showEditRecipe(recipeId) {
+    showScreen('recipe-form', 'my-recipes');
+    openEditRecipeForm(session.token, recipeId);
+}
+
+function handleRecipeSaved() {
+    showMyRecipes();
+    refreshRecipeScreens();
+}
+
+function showMyRecipes() {
+    showScreen('my-recipes');
+    handleNavigate('my-recipes');
+}
+
+function refreshRecipeScreens() {
+    loadRecipes();
+    loadWeek();
+}
+
+function handleNavigate(screen) {
+    if (screen === 'shopping-list') {
+        openShoppingList(session.token, shownWeekStart);
+    }
+    if (screen === 'my-recipes') {
+        openMyRecipes(session.token);
+    }
 }
 
 async function handleLogout() {

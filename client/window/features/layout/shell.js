@@ -6,11 +6,14 @@ const avatarInitial = shell.querySelector('.avatar-initial');
 const navItems = shell.querySelectorAll('.nav-item');
 const screens = shell.querySelectorAll('.screen');
 
-function setupShell({ onLogout }) {
+function setupShell({ onNavigate, onLogout }) {
     avatarImage.addEventListener('error', () => showAvatarImage(false));
 
     for (const navItem of navItems) {
-        navItem.addEventListener('click', () => showScreen(navItem.dataset.screen));
+        navItem.addEventListener('click', () => {
+            showScreen(navItem.dataset.screen);
+            onNavigate(navItem.dataset.screen);
+        });
     }
 
     userBadge.addEventListener('click', (event) => {
@@ -30,15 +33,15 @@ function setupShell({ onLogout }) {
     });
 }
 
-function showScreen(name) {
+function showScreen(name, navName = name) {
     for (const screen of screens) {
         screen.hidden = screen.id !== name;
     }
-    if (!findNavItem(name)) {
+    if (!findNavItem(navName)) {
         return;
     }
     for (const navItem of navItems) {
-        if (navItem.dataset.screen === name) {
+        if (navItem.dataset.screen === navName) {
             navItem.setAttribute('aria-current', 'page');
         } else {
             navItem.removeAttribute('aria-current');

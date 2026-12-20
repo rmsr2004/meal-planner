@@ -12,6 +12,16 @@
     --planned-background: #e6efe9;
     --planned-border: #c6dbcd;
     --radius: 10px;
+    --titlebar-height: 0px;
+}
+
+.platform-darwin {
+    --titlebar-height: 40px;
+}
+
+.platform-win32,
+.platform-linux {
+    --titlebar-height: env(titlebar-area-height, 0px);
 }
 
 * {
@@ -29,6 +39,20 @@ body {
 button,
 input {
     font: inherit;
+}
+
+.titlebar {
+    position: fixed;
+    inset: 0 0 auto;
+    height: var(--titlebar-height);
+    pointer-events: none;
+    -webkit-app-region: drag;
+}
+
+button,
+input,
+a {
+    -webkit-app-region: no-drag;
 }
 
 [hidden] {
@@ -56,6 +80,29 @@ button.primary:hover:not(:disabled) {
 }
 
 button.primary:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+button.secondary {
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: white;
+    color: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+button.secondary.destructive {
+    color: var(--danger);
+}
+
+button.secondary:hover:not(:disabled) {
+    background: var(--page);
+}
+
+button.secondary:disabled {
     opacity: 0.6;
     cursor: wait;
 }

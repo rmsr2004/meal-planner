@@ -1,26 +1,27 @@
+const { ObjectId } = require('mongodb');
 const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
 const favouritesRepository = require('./favourites-repository.js');
-const recipesRepository = require('../recipes/recipes-repository.js');
-const { parseRecipeId } = require('../recipes/recipes-service.js');
+const { isRecipeId } = require('../recipes/recipe-validation.js');
+const { findRecipe } = require('../recipes/recipes-service.js');
 
 async function addFavourite(userId, recipeId) {
-    const id = parseRecipeId(recipeId);
-    const recipe = id && await recipesRepository.findById(id);
-    if (!recipe) {
-        return failure(errors.RECIPE_NOT_FOUND);
+    const recipe = await findRecipe(recipeId);
+    if (!recipe.success) {
+        return recipe;
     }
 
-    await favouritesRepository.add(userId, recipe._id);
-    return success({ recipeId: recipe._id.toString(), favourite: true });
+    const { _id: id } = recipe.value;
+    await favouritesRepository.add(userId, id);
+    return success({ recipeId: id.toString(), favourite: true });
 }
 
 async function removeFavourite(userId, recipeId) {
-    const id = parseRecipeId(recipeId);
-    if (!id) {
-        return failure(errors.RECIPE_NOT_FOUND);
+    if (!isRecipeId(recipeId)) {
+        return failure(errors.INVALID_RECIPE_ID);
     }
 
+    const id = ObjectId.createFromHexString(recipeId);
     await favouritesRepository.remove(userId, id);
     return success({ recipeId: id.toString(), favourite: false });
 }

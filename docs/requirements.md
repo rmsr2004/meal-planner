@@ -64,7 +64,7 @@ Mockup: Discover (p. 3).
 - [x] FR-F2.2 Search box that matches recipe titles **or ingredient names**.
 - [x] FR-F2.3 Tag filter chips: All, Vegetarian, Quick, Soups, Fish, Desserts. One chip is active at a time, and **All** is the default.
 - [x] FR-F2.4 Clicking a card opens the recipe detail (F3).
-- [ ] FR-F2.5 **New recipe** button opens the recipe form (F6).
+- [x] FR-F2.5 **New recipe** button opens the recipe form (F6).
 - [x] FR-F2.6 Empty state when no recipe matches.
 
 **Backend**
@@ -123,7 +123,7 @@ Mockup: Planner (p. 4).
 - [x] FR-F4.3 An empty slot shows **+ Add**, which opens a recipe picker (search your own recipes and favourites).
 - [x] FR-F4.4 A filled slot can be opened (recipe detail), replaced or removed.
 - [x] FR-F4.5 Footer stats: "X of 21 meals planned" and "N different ingredients".
-- [ ] FR-F4.6 **Generate shopping list** builds the list for the shown week and opens it (F5).
+- [x] FR-F4.6 **Generate shopping list** builds the list for the shown week and opens it (F5).
 
 **Backend**
 
@@ -146,23 +146,23 @@ Mockup: Shopping list (p. 5).
 
 **Frontend**
 
-- [ ] FR-F5.1 Header shows the week it belongs to ("Week of Nov 23 – 29 · generated from your planner").
-- [ ] FR-F5.2 Items are grouped by category (Fruit and veg, Fish and meat, Store cupboard, Eggs and dairy, Other), each with its total quantity.
-- [ ] FR-F5.3 Clicking an item marks it as bought (struck through). Clicking again unmarks it.
-- [ ] FR-F5.4 Progress card shows "X of Y items bought" with a progress bar.
-- [ ] FR-F5.5 "Included recipes" lists each recipe with how many times it's planned (e.g. "Caldo verde × 2").
+- [x] FR-F5.1 Header shows the week it belongs to ("Week of Nov 23 – 29 · generated from your planner").
+- [x] FR-F5.2 Items are grouped by category (Fruit and veg, Fish and meat, Store cupboard, Eggs and dairy, Other), each with its total quantity.
+- [x] FR-F5.3 Clicking an item marks it as bought (struck through). Clicking again unmarks it.
+- [x] FR-F5.4 Progress card shows "X of Y items bought" with a progress bar.
+- [x] FR-F5.5 "Included recipes" lists each recipe with how many times it's planned (e.g. "Caldo verde × 2").
 
 **Backend**
 
-- [ ] BR-F5.1 `GET /shopping-list/:weekStart` aggregates the ingredients of every planned meal, **summing quantities of the same ingredient with the same unit** (e.g. 2 × 400 g salt cod → 800 g).
-- [ ] BR-F5.2 Each ingredient maps to a category. Unknown ingredients go to "Other".
-- [ ] BR-F5.3 `PUT /shopping-list/:weekStart/items/:ingredient` with `{ bought: true|false }` stores the bought state per user and week.
-- [ ] BR-F5.4 If the plan changes, the list is recomputed. Bought state is kept for ingredients that are still on the list.
+- [x] BR-F5.1 `GET /shopping-list/:weekStart` aggregates the ingredients of every planned meal, **summing quantities of the same ingredient with the same unit** (e.g. 2 × 400 g salt cod → 800 g).
+- [x] BR-F5.2 Each ingredient maps to a category. Unknown ingredients go to "Other".
+- [x] BR-F5.3 `PUT /shopping-list/:weekStart/items/:ingredient` with `{ bought: true|false }` stores the bought state per user and week.
+- [x] BR-F5.4 If the plan changes, the list is recomputed. Bought state is kept for ingredients that are still on the list.
 
 **Acceptance criteria**
 
-- [ ] Planning the same recipe twice doubles its ingredients on the list.
-- [ ] Bought items stay ticked after restarting the app.
+- [x] Planning the same recipe twice doubles its ingredients on the list.
+- [x] Bought items stay ticked after restarting the app.
 
 ---
 
@@ -174,24 +174,24 @@ Mockups: My recipes (p. 7), New recipe (p. 8).
 
 **Frontend**
 
-- [ ] FR-F6.1 Two tabs with counts: **Created by me · N** and **Favourites · N**.
-- [ ] FR-F6.2 Each row shows photo, title, tag, time, servings and usage ("In 2 plans" / "Not planned"), with **Edit** and **Delete** buttons (Edit/Delete only on recipes you created).
-- [ ] FR-F6.3 Delete asks for confirmation and warns if the recipe is used in plans.
-- [ ] FR-F6.4 Recipe form (new and edit): photo (drag-and-drop or browse), title, time (min), serves, tags, ingredient rows (name + quantity + unit, removable, **+ Add ingredient**), method steps (numbered, **+ Add step**), and **Cancel** / **Save recipe** buttons.
-- [ ] FR-F6.5 Validate before saving: title required, time and serves are positive numbers, at least one ingredient and one step.
+- [x] FR-F6.1 Two tabs with counts: **Created by me · N** and **Favourites · N**.
+- [x] FR-F6.2 Each row shows photo, title, tag, time, servings and usage ("In 2 plans" / "Not planned"), with **Edit** and **Delete** buttons (Edit/Delete only on recipes you created).
+- [x] FR-F6.3 Delete asks for confirmation and warns if the recipe is used in plans.
+- [x] FR-F6.4 Recipe form (new and edit): photo (drag-and-drop or browse), title, time (min), serves, tags, ingredient rows (name + quantity + unit, removable, **+ Add ingredient**), method steps (numbered, **+ Add step**), and **Cancel** / **Save recipe** buttons.
+- [x] FR-F6.5 Validate before saving: title required, time and serves are positive numbers, at least one ingredient and one step.
 
 **Backend**
 
-- [ ] BR-F6.1 `POST /recipes`, `PUT /recipes/:id`, `DELETE /recipes/:id`. Only the author may edit or delete (otherwise `403`).
-- [ ] BR-F6.2 `GET /me/recipes` and `GET /me/favourites` for the two tabs, including the "in N plans" count.
-- [ ] BR-F6.3 Photo upload: `POST /recipes/:id/photo` (image types only, size limit e.g. 5 MB).
-- [ ] BR-F6.4 Deleting a recipe also removes it from plans and favourites.
+- [x] BR-F6.1 `POST /recipes`, `PUT /recipes/:id`, `DELETE /recipes/:id`. Only the author may edit or delete (otherwise `403`).
+- [x] BR-F6.2 `GET /me/recipes` and `GET /me/favourites` for the two tabs, including the "in N plans" count.
+- [x] BR-F6.3 Photo upload: `POST /recipes/:id/photo` (image types only, size limit e.g. 5 MB).
+- [x] BR-F6.4 Deleting a recipe also removes it from plans and favourites.
 - Data: `recipes { _id, authorId, title, timeMin, serves, tags[], photoUrl, ingredients: [{ name, quantity, unit }], steps: [string], createdAt }`
 
 **Acceptance criteria**
 
-- [ ] A new recipe appears in Discover and My recipes right after saving.
-- [ ] A user can't edit or delete someone else's recipe, even by calling the API directly.
+- [x] A new recipe appears in Discover and My recipes right after saving.
+- [x] A user can't edit or delete someone else's recipe, even by calling the API directly.
 
 ---
 
@@ -205,19 +205,19 @@ The mockups put content in both top corners. The "Meal Planner" title sits top-l
 
 **Frontend**
 
-- [ ] FR-F7.1 Use `titleBarStyle: 'hidden'` (macOS) and `titleBarOverlay` (Windows/Linux) so the content extends into the title bar area. Alternatively, keep the native frame, which avoids the overlap completely.
-- [ ] FR-F7.2 Reserve a safe area for the window controls on each platform:
+- [x] FR-F7.1 Use `titleBarStyle: 'hidden'` (macOS) and `titleBarOverlay` (Windows/Linux) so the content extends into the title bar area. Alternatively, keep the native frame, which avoids the overlap completely.
+- [x] FR-F7.2 Reserve a safe area for the window controls on each platform:
   - **macOS:** top-left padding (about 80 px wide × 40 px tall) so the traffic-light buttons don't cover the sidebar title.
   - **Windows/Linux:** top-right space equal to the overlay width (use the CSS `env(titlebar-area-*)` variables or `navigator.windowControlsOverlay`) so the controls don't cover the search box or the New recipe button.
-- [ ] FR-F7.3 Add a platform class (`platform-darwin`, `platform-win32`, `platform-linux`) to `<body>` via the preload script, so CSS can apply the right spacing.
-- [ ] FR-F7.4 The top bar area is draggable (`-webkit-app-region: drag`). Buttons and inputs inside it are `no-drag`, so they stay clickable.
-- [ ] FR-F7.5 The layout works from a minimum window size of 1024 × 700. Recipe cards wrap to fewer columns on narrower windows.
+- [x] FR-F7.3 Add a platform class (`platform-darwin`, `platform-win32`, `platform-linux`) to `<body>` via the preload script, so CSS can apply the right spacing.
+- [x] FR-F7.4 The top bar area is draggable (`-webkit-app-region: drag`). Buttons and inputs inside it are `no-drag`, so they stay clickable.
+- [x] FR-F7.5 The layout works from a minimum window size of 1024 × 700. Recipe cards wrap to fewer columns on narrower windows.
 
 **Acceptance criteria**
 
-- [ ] On macOS, the traffic-light buttons don't overlap any text or control.
+- [x] On macOS, the traffic-light buttons don't overlap any text or control.
 - [ ] On Windows, the minimise/maximise/close buttons don't overlap the search box or New recipe.
-- [ ] The window can be dragged by its top bar on every platform.
+- [x] The window can be dragged by its top bar on every platform.
 
 ---
 

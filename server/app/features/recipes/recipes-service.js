@@ -1,13 +1,16 @@
+const { randomUUID } = require('node:crypto');
 const { ObjectId } = require('mongodb');
 const config = require('../../../config.js');
 const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
-const recipesRepository = require('./recipes-repository.js');
 const usersRepository = require('../auth/users-repository.js');
 const favouritesRepository = require('../favourites/favourites-repository.js');
+const { detectPhotoType } = require('../photos/photo-types.js');
+const photosRepository = require('../photos/photos-repository.js');
+const plansRepository = require('../plans/plans-repository.js');
+const { TAGS, isRecipeId, validateRecipe } = require('./recipe-validation.js');
+const recipesRepository = require('./recipes-repository.js');
 
-const TAGS = ['Vegetarian', 'Quick', 'Soups', 'Fish', 'Desserts'];
-const RECIPE_ID_PATTERN = /^[0-9a-f]{24}$/i;
 const ACCENTED_LETTERS = { a: 'àáâãäå', c: 'ç', e: 'èéêë', i: 'ìíîï', n: 'ñ', o: 'òóôõö', u: 'ùúûü', y: 'ýÿ' };
 
 async function listRecipes({ search, tag }) {
@@ -24,32 +27,134 @@ async function listRecipes({ search, tag }) {
 }
 
 async function getRecipe(userId, recipeId) {
-    const id = parseRecipeId(recipeId);
-    const recipe = id && await recipesRepository.findById(id);
-    if (!recipe) {
-        return failure(errors.RECIPE_NOT_FOUND);
+    const recipe = await findRecipe(recipeId);
+    if (!recipe.success) {
+        return recipe;
     }
 
-    const author = await usersRepository.findById(recipe.authorId);
-    const favourite = await favouritesRepository.isFavourite(userId, recipe._id);
-    return success(toFullRecipe(recipe, author, favourite));
+    const { _id: id, authorId } = recipe.value;
+    const author = await usersRepository.findById(authorId);
+    const favourite = await favouritesRepository.isFavourite(userId, id);
+    return success(toFullRecipe(recipe.value, author, favourite));
 }
 
 async function listOwnRecipes(userId) {
     const recipes = await recipesRepository.findByAuthor(userId);
-    return recipes.map(toRecipeSummary);
+    const summaries = await withPlanCounts(recipes);
+    return success(summaries);
 }
 
-function parseRecipeId(text) {
-    return RECIPE_ID_PATTERN.test(text) ? ObjectId.createFromHexString(text) : null;
+async function listFavouriteRecipes(userId) {
+    const recipeIds = await favouritesRepository.findRecipeIds(userId);
+    const recipes = await recipesRepository.findByIds(recipeIds);
+    const sortedRecipes = recipes.sort((a, b) => a.title.localeCompare(b.title, 'en'));
+    const summaries = await withPlanCounts(sortedRecipes);
+    return success(summaries);
+}
+
+async function withPlanCounts(recipes) {
+    const recipeIds = recipes.map((recipe) => recipe._id);
+    const counts = await plansRepository.countByRecipe(recipeIds);
+    const planCounts = new Map(counts.map(({ _id, planCount }) => [_id.toString(), planCount]));
+    return recipes.map((recipe) => {
+        const summary = toRecipeSummary(recipe);
+        return { ...summary, planCount: planCounts.get(summary.id) ?? 0 };
+    });
+}
+
+async function createRecipe(userId, fields) {
+    const validRecipe = validateRecipe(fields);
+    if (!validRecipe.success) {
+        return validRecipe;
+    }
+
+    const recipe = await recipesRepository.insert({
+        ...validRecipe.value,
+        authorId: userId,
+        photoUrl: null,
+        createdAt: new Date(),
+    });
+    const publicRecipe = toPublicRecipe(recipe);
+    return success(publicRecipe);
+}
+
+async function updateRecipe(userId, recipeId, fields) {
+    const ownRecipe = await findOwnRecipe(userId, recipeId);
+    if (!ownRecipe.success) {
+        return ownRecipe;
+    }
+    const validRecipe = validateRecipe(fields);
+    if (!validRecipe.success) {
+        return validRecipe;
+    }
+
+    const recipe = await recipesRepository.update(ownRecipe.value._id, validRecipe.value);
+    if (!recipe) {
+        return failure(errors.RECIPE_NOT_FOUND);
+    }
+    const publicRecipe = toPublicRecipe(recipe);
+    return success(publicRecipe);
+}
+
+async function setRecipePhoto(userId, recipeId, data) {
+    const ownRecipe = await findOwnRecipe(userId, recipeId);
+    if (!ownRecipe.success) {
+        return ownRecipe;
+    }
+    const type = detectPhotoType(data);
+    if (!type) {
+        return failure(errors.INVALID_PHOTO);
+    }
+
+    const { _id: id } = ownRecipe.value;
+    const photoId = randomUUID();
+    await photosRepository.insert({ _id: photoId, recipeId: id, type, data });
+    const recipe = await recipesRepository.update(id, { photoUrl: `/photos/${photoId}` });
+    if (!recipe) {
+        await photosRepository.removeByRecipe(id);
+        return failure(errors.RECIPE_NOT_FOUND);
+    }
+    await photosRepository.removeByRecipeExcept(id, photoId);
+    const publicRecipe = toPublicRecipe(recipe);
+    return success(publicRecipe);
+}
+
+async function deleteRecipe(userId, recipeId) {
+    const ownRecipe = await findOwnRecipe(userId, recipeId);
+    if (!ownRecipe.success) {
+        return ownRecipe;
+    }
+
+    const { _id: id } = ownRecipe.value;
+    await recipesRepository.remove(id);
+    await plansRepository.removeRecipe(id);
+    await favouritesRepository.removeRecipe(id);
+    await photosRepository.removeByRecipe(id);
+    return success(null);
+}
+
+async function findOwnRecipe(userId, recipeId) {
+    const recipe = await findRecipe(recipeId);
+    if (recipe.success && !recipe.value.authorId.equals(userId)) {
+        return failure(errors.NOT_RECIPE_AUTHOR);
+    }
+    return recipe;
+}
+
+async function findRecipe(recipeId) {
+    if (!isRecipeId(recipeId)) {
+        return failure(errors.INVALID_RECIPE_ID);
+    }
+
+    const id = ObjectId.createFromHexString(recipeId);
+    const recipe = await recipesRepository.findById(id);
+    return recipe ? success(recipe) : failure(errors.RECIPE_NOT_FOUND);
 }
 
 function toFullRecipe(recipe, author, favourite) {
     return {
-        ...toRecipeSummary(recipe),
+        ...toPublicRecipe(recipe),
         author: author ? { username: author.username, displayName: author.displayName } : null,
-        ingredients: recipe.ingredients.map(({ name, quantity, unit }) => ({ name, quantity, unit })),
-        steps: recipe.steps,
         favourite,
     };
 }
@@ -86,6 +191,14 @@ function escapeRegExp(text) {
     return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function toPublicRecipe(recipe) {
+    return {
+        ...toRecipeSummary(recipe),
+        ingredients: recipe.ingredients,
+        steps: recipe.steps,
+    };
+}
+
 function toRecipeSummary(recipe) {
     return {
         id: recipe._id.toString(),
@@ -93,8 +206,11 @@ function toRecipeSummary(recipe) {
         timeMin: recipe.timeMin,
         serves: recipe.serves,
         tags: recipe.tags,
-        photoUrl: recipe.photoUrl,
+        photoUrl: recipe.photoUrl && `${config.publicUrl}${recipe.photoUrl}`,
     };
 }
 
-module.exports = { listRecipes, getRecipe, listOwnRecipes, parseRecipeId, toRecipeSummary };
+module.exports = {
+    listRecipes, listOwnRecipes, listFavouriteRecipes, getRecipe, createRecipe, updateRecipe, setRecipePhoto, deleteRecipe,
+    findRecipe, toRecipeSummary,
+};

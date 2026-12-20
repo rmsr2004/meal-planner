@@ -12,8 +12,17 @@ async function remove(userId, recipeId) {
     await favourites().deleteOne({ userId, recipeId });
 }
 
+async function findRecipeIds(userId) {
+    const userFavourites = await favourites().find({ userId }).toArray();
+    return userFavourites.map((favourite) => favourite.recipeId);
+}
+
+async function removeRecipe(recipeId) {
+    await favourites().deleteMany({ recipeId });
+}
+
 function favourites() {
     return database.getDb().collection('favourites');
 }
 
-module.exports = { isFavourite, add, remove };
+module.exports = { isFavourite, findRecipeIds, add, remove, removeRecipe };

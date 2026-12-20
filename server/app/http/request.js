@@ -1,14 +1,14 @@
-const { json } = require('node:stream/consumers');
+const { buffer, json } = require('node:stream/consumers');
 const config = require('../../config.js');
 const errors = require('../shared/errors.js');
 const { success, failure } = require('../shared/result.js');
 
 async function readJsonBody(message) {
-    const length = Number(message.headers['content-length']);
-    if (!length) {
-        return failure(errors.MISSING_CONTENT_LENGTH);
+    const length = readContentLength(message);
+    if (!length.success) {
+        return length;
     }
-    if (length > config.maxBodyBytes) {
+    if (length.value > config.maxBodyBytes) {
         return failure(errors.BODY_TOO_LARGE);
     }
 
@@ -25,10 +25,28 @@ async function readJsonBody(message) {
     return success(body);
 }
 
+async function readPhotoBody(message) {
+    const length = readContentLength(message);
+    if (!length.success) {
+        return length;
+    }
+    if (length.value > config.maxPhotoBytes) {
+        return failure(errors.PHOTO_TOO_LARGE);
+    }
+
+    const data = await buffer(message);
+    return success(data);
+}
+
+function readContentLength(message) {
+    const length = Number(message.headers['content-length']);
+    return length ? success(length) : failure(errors.MISSING_CONTENT_LENGTH);
+}
+
 function readCookie(message, name) {
     const cookies = (message.headers.cookie ?? '').split(';').map((cookie) => cookie.trim().split('='));
     const cookie = cookies.find(([cookieName]) => cookieName === name);
     return cookie ? cookie[1] : null;
 }
 
-module.exports = { readJsonBody, readCookie };
+module.exports = { readJsonBody, readPhotoBody, readCookie };
