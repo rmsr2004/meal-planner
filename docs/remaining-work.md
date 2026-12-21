@@ -55,3 +55,36 @@ Depends on the `mealplanner://` protocol and the single copy of the app from sec
 - [ ] `mealplanner://` links on Windows, macOS and Linux, with the app open and closed. With the app closed, macOS needs a packaged app.
 
 **Later:** test against the server on the department VM.
+
+## 7. Interface improvements
+
+Changes to screens that already work, asked for after using the app. All of them are possible with what the project already uses: icons as inline SVG and the browser's own drag and drop, with no new libraries.
+
+### Planner
+
+Today a click on a planned meal opens a menu with **Open**, **Replace** and **Remove**. Each action gets its own control and the menu goes away.
+
+- [ ] **Open:** clicking the meal opens the recipe.
+- [ ] **Edit:** a button with an icon on the meal opens the recipe picker to choose another recipe, as **Replace** does today.
+- [ ] **Remove:** a button with an icon on the meal takes it off the plan.
+- [ ] **Move:** dragging a meal to another slot of the shown week moves it there. Dropping it on a planned meal swaps the two. The slot under the pointer is highlighted.
+- [ ] **Move on the server:** a new request moves or swaps two slots in one step, such as `POST /plans/:weekStart/moves` with `{ from, to }`. With the current `PUT` and `DELETE`, a failure halfway could lose or repeat a meal, and a swap could forget bought ingredients.
+- [ ] Remove the slot menu (`.slot-menu`) and its code. A planned meal is a `<button>` today and cannot contain other buttons, so its structure in `createSlot` (`planner.js`) has to change.
+- [ ] Check that the title, time and icons fit at the smallest window width (1024 px), and that the buttons work with the keyboard.
+
+### Recipe detail
+
+**Share** and **Favourite** already work, but as text buttons. Only their look changes.
+
+- [ ] **Share:** button with a share icon. It still shows "Link copied."
+- [ ] **Favourite:** heart icon, filled when the recipe is a favourite and outlined when it is not.
+
+### Discover
+
+- [ ] **Servings:** replace "serves 4" on the cards with a people icon and the number.
+- [ ] Do the same in My recipes and in the recipe detail, so that servings look the same everywhere.
+
+### For all of them
+
+- [ ] Every icon has a text for screen readers, and buttons with only an icon also have a tooltip.
+- [ ] Update the README (new request) and FR-F4.4 in `requirements.md` (moving a meal).
