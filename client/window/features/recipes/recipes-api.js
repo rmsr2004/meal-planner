@@ -34,3 +34,7 @@ function removeRecipePhoto(token, recipeId) {
 function deleteRecipe(token, recipeId) {
     return request(`/recipes/${recipeId}`, { method: 'DELETE', token });
 }
+
+function setFavourite(token, recipeId, favourite) {
+    return request(`/me/favourites/${recipeId}`, { method: favourite ? 'PUT' : 'DELETE', token });
+}
