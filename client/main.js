@@ -1,4 +1,4 @@
-const { app, ipcMain, shell, BrowserWindow } = require('electron');
+const { app, ipcMain, nativeTheme, shell, BrowserWindow } = require('electron');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -26,6 +26,9 @@ async function main() {
     listenForAppLinks();
 
     await app.whenReady();
+
+    // The page is light only, and Windows tints the caption button hover from the system theme.
+    nativeTheme.themeSource = 'light';
 
     const serverUrl = process.argv.includes('--local') ? config.localServerUrl : config.liveServerUrl;
 
