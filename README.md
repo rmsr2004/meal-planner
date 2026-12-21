@@ -12,6 +12,7 @@ The project only uses the `mongodb` and `electron` libraries. Everything else us
 ```
 client/
   main.js            Electron main process: window, settings, GitHub login receiver
+  github-done.html   Page shown in the browser at the end of the GitHub login
   config.cfg         Client settings (see "Configuration")
   window/
     index.html       The single page
@@ -154,7 +155,8 @@ Without these two values the server still runs, but **Continue with GitHub** ans
 1. The app opens a temporary server on `127.0.0.1` and opens `/auth/github/start` in the browser.
 2. The server redirects to GitHub. After the user authorises, GitHub sends them back to `/auth/github/callback`.
 3. The server checks the login, finds or creates the user, and sends a one-time code to the app's temporary server.
-4. The app trades the code for a session token with `POST /auth/github/exchange`. The browser tab can then be closed.
+4. The app trades the code for a session token with `POST /auth/github/exchange`.
+5. The page left in the browser opens `mealplanner://github-done`, which only brings the app to the front: the one-time code is never in that link. The browser may ask for permission first. If the link doesn't open, the page has an **Open Meal Planner** link, and the tab can be closed at any time.
 
 To enable it, create a GitHub OAuth App (*GitHub → Settings → Developer settings → OAuth Apps*) for each place the server runs:
 
@@ -172,7 +174,8 @@ Put its Client ID and a Client secret in `server/.env` (locally) or in the repos
 While developing (`pnpm start` or `pnpm start:local`), the app isn't a packaged application yet, so:
 
 - on macOS, links open the recipe while the app is running. When it is closed, macOS opens a plain Electron window instead;
-- on Windows and Linux, it hasn't been tested yet;
+- on Linux, the app writes `~/.local/share/applications/meal-planner.desktop` each time it starts, because the system needs that file to know which app opens the links. Start the app once before using a link;
+- on Windows, it hasn't been tested yet;
 - on any system, a link can be passed when starting the app: `pnpm start:local mealplanner://recipes/<id>`.
 
 ## API

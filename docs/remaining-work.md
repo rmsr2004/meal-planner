@@ -20,10 +20,10 @@ Today the browser stays on "GitHub login finished. You can close this tab and go
 
 Depends on the `mealplanner://` protocol and the single copy of the app from section 1.
 
-- [ ] At the end of the login, the page served by `receiveGithubOutcome` (`client/main.js`) opens a `mealplanner://` link, such as `mealplanner://github-done`.
-- [ ] The app recognises that link and only brings its window to the front. The one-time code keeps going through `127.0.0.1`, so it never appears in the link.
-- [ ] Keep the "go back to Meal Planner" text on the page, for when the browser asks for permission or the link fails.
-- [ ] Update "Login with GitHub" in the README.
+- [x] At the end of the login, the page served by `receiveGithubOutcome` (`client/main.js`) opens a `mealplanner://` link, such as `mealplanner://github-done`.
+- [x] The app recognises that link and only brings its window to the front. The one-time code keeps going through `127.0.0.1`, so it never appears in the link.
+- [x] Keep the "go back to Meal Planner" text on the page, for when the browser asks for permission or the link fails.
+- [x] Update "Login with GitHub" in the README.
 
 ## 3. Other fixes in the app
 

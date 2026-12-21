@@ -2,6 +2,7 @@
     "name": "meal-planner-client",
     "private": true,
     "main": "main.js",
+    "desktopName": "meal-planner.desktop",
     "scripts": {
         "start": "electron .",
         "start:local": "electron . --local"

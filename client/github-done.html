@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Meal Planner</title>
+</head>
+<body>
+    <p>GitHub login finished. You can close this tab and go back to Meal Planner.</p>
+    <p><a href="mealplanner://github-done" id="open-app">Open Meal Planner</a></p>
+    <script>
+        const openAppLink = document.querySelector('#open-app');
+        window.location.href = openAppLink.href;
+    </script>
+</body>
+</html>
