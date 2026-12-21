@@ -174,7 +174,7 @@ Put its Client ID and a Client secret in `server/.env` (locally) or in the repos
 While developing (`pnpm start` or `pnpm start:local`), the app isn't a packaged application yet, so:
 
 - on macOS, links open the recipe while the app is running. When it is closed, macOS opens a plain Electron window instead;
-- on Linux, the app writes `~/.local/share/applications/meal-planner.desktop` each time it starts, because the system needs that file to know which app opens the links. Start the app once before using a link;
+- on Linux, the app writes `~/.local/share/applications/meal-planner.desktop` each time it starts, because the system needs that file to know which app opens the links. It then runs `update-desktop-database` (package `desktop-file-utils`), because browsers installed with Flatpak only find the app through that index. Start the app once before using a link;
 - on Windows, it hasn't been tested yet;
 - on any system, a link can be passed when starting the app: `pnpm start:local mealplanner://recipes/<id>`.
 

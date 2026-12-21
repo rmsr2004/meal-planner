@@ -1,4 +1,5 @@
 const { app, ipcMain, shell, BrowserWindow } = require('electron');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
@@ -86,6 +87,7 @@ function installDesktopEntry(command) {
 
     fs.mkdirSync(applicationsFolder, { recursive: true });
     fs.writeFileSync(path.join(applicationsFolder, desktopName), entry);
+    spawnSync('update-desktop-database', [applicationsFolder]);
 }
 
 function receiveAppLink(args) {
