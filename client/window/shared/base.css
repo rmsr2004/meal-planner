@@ -106,3 +106,31 @@ button.secondary:disabled {
     opacity: 0.6;
     cursor: wait;
 }
+
+.icon {
+    width: 1.2em;
+    height: 1.2em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.servings {
+    white-space: nowrap;
+}
+
+.servings .icon {
+    margin-right: 0.25em;
+    vertical-align: -0.25em;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

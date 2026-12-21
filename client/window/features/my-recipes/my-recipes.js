@@ -87,8 +87,9 @@ function renderMyRecipes() {
 function createMyRecipeRow(recipe) {
     const photo = createRecipePhoto(recipe.photoUrl);
     const title = createText('my-recipe-title', recipe.title);
-    const details = [...recipe.tags, `${recipe.timeMin} min`, `serves ${recipe.serves}`].join(' · ');
-    const meta = createText('my-recipe-meta', details);
+    const details = [...recipe.tags, `${recipe.timeMin} min`].join(' · ');
+    const meta = createText('my-recipe-meta', `${details} · `);
+    meta.append(createServings(recipe.serves));
     const usageText = formatUsage(recipe.planCount);
     const usage = createText('my-recipe-usage', usageText);
 

@@ -17,6 +17,7 @@
 
     <script src="shared/api.js" defer></script>
     <script src="shared/forms.js" defer></script>
+    <script src="shared/icons.js" defer></script>
     <script src="features/auth/auth-api.js" defer></script>
     <script src="features/auth/login.js" defer></script>
     <script src="features/auth/register.js" defer></script>
@@ -37,6 +38,14 @@
 </head>
 
 <body>
+    <svg hidden>
+        <symbol id="icon-people" viewBox="0 0 24 24">
+            <circle cx="9" cy="8" r="3.5"></circle>
+            <path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path>
+            <path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8"></path>
+        </symbol>
+    </svg>
+
     <div class="titlebar" aria-hidden="true"></div>
 
     <section class="login" id="auth" hidden>

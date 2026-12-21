@@ -140,7 +140,7 @@ function renderRecipe(recipe) {
     recipeScreen.querySelector('.recipe-facts').replaceChildren(
         ...recipe.tags.map((tag) => createFact('recipe-fact tag', tag)),
         createFact('recipe-fact', `${recipe.timeMin} min`),
-        createFact('recipe-fact', `Serves ${recipe.serves}`),
+        createFact('recipe-fact', createServings(recipe.serves)),
     );
 
     const author = recipeScreen.querySelector('.recipe-author');
@@ -168,10 +168,10 @@ function showRecipeStatus(text, isError = false) {
     recipeStatus.hidden = false;
 }
 
-function createFact(className, text) {
+function createFact(className, content) {
     const item = document.createElement('li');
     item.className = className;
-    item.textContent = text;
+    item.append(content);
     return item;
 }
 
