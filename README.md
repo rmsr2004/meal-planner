@@ -193,6 +193,7 @@ While developing (`pnpm start` or `pnpm start:local`), the app isn't a packaged 
 | `GET` | `/plans/:weekStart` | Returns the plan for the week starting on that Monday (`YYYY-MM-DD`), or an empty plan |
 | `PUT` | `/plans/:weekStart/slots/:day/:meal` | Puts the recipe `{ recipeId }` in a slot, replacing any recipe already there; returns the updated plan |
 | `DELETE` | `/plans/:weekStart/slots/:day/:meal` | Clears a slot; returns the updated plan |
+| `POST` | `/plans/:weekStart/moves` | Moves the meal in slot `from` to slot `to`, both `{ day, meal }`, swapping the two if `to` is taken; returns the updated plan. `404` if `from` is empty |
 | `GET` | `/recipes?search=&tag=` | Lists the recipes of every user, sorted by title. `search` keeps those whose title or ingredients contain every word, ignoring case and accents. `tag` is one of `Vegetarian`, `Quick`, `Soups`, `Fish`, `Desserts` |
 | `POST` | `/recipes` | Creates a recipe owned by the logged-in user from `{ title, timeMin, serves, tags, ingredients: [{ name, quantity, unit }], steps }`; returns the full recipe. `tags` and `unit` are optional |
 | `GET` | `/recipes/:id` | Returns a recipe with its author, ingredients, steps and whether it is one of the user's favourites |
