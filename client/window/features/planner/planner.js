@@ -18,6 +18,12 @@ function setupPlanner({ onGenerateShoppingList }) {
     planner.querySelector('#previous-week').addEventListener('click', () => moveWeek(-1));
     planner.querySelector('#next-week').addEventListener('click', () => moveWeek(1));
     planner.querySelector('#generate-shopping-list').addEventListener('click', onGenerateShoppingList);
+    setupMealDrag(plannerGrid, { onDropped: moveMeal });
+}
+
+function moveMeal(from, to) {
+    const { weekStart } = plannerGrid.dataset;
+    changePlan(() => moveSlot(plannerToken, weekStart, from, to));
 }
 
 function moveWeek(weeks) {
@@ -89,6 +95,7 @@ function renderPlan(plan) {
     const recipesBySlot = new Map(plan.slots.map((slot) => [slotKey(slot.day, slot.meal), slot.recipe]));
     const focusedSlot = plannerGrid.contains(document.activeElement) && document.activeElement.closest('.slot');
 
+    plannerGrid.dataset.weekStart = plan.weekStart;
     plannerGrid.replaceChildren(
         document.createElement('span'),
         ...DAYS.map((day) => createText('day-label', capitalize(day))),
@@ -167,6 +174,7 @@ function createPlannedMeal({ weekStart, day, meal, recipe }) {
 
     const plannedMeal = document.createElement('div');
     plannedMeal.className = 'slot filled';
+    plannedMeal.draggable = true;
     plannedMeal.append(openButton, footer);
     return plannedMeal;
 }

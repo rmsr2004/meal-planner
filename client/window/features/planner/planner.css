@@ -90,6 +90,15 @@
     border-color: var(--planned);
 }
 
+.slot.dragged {
+    opacity: 0.5;
+}
+
+.slot.drop-target {
+    outline: 2px solid var(--accent);
+    background: var(--brand-background);
+}
+
 .slot-title {
     padding: 0;
     border: 0;
