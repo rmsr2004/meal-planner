@@ -12,7 +12,7 @@ const RECIPE_LINK_PATTERN = /^mealplanner:\/\/recipes\/([0-9a-f]{24})\/?$/i;
 const GITHUB_DONE_PATH = '/github-done';
 const GITHUB_DONE_PAGE = fs.readFileSync(path.join(__dirname, 'github-done.html'));
 const IS_WAYLAND = process.platform === 'linux' && process.env.XDG_SESSION_TYPE === 'wayland';
-const TITLE_BAR_OVERLAY = { color: 'rgba(255, 255, 255, 0)', symbolColor: '#1c1c1a', height: 40 };
+const TITLE_BAR_OVERLAY = { color: '#f6f6f4', symbolColor: '#1c1c1a', height: 40 };
 
 let pendingGithubLogin = null;
 let mainWindow = null;
