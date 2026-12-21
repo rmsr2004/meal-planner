@@ -159,7 +159,7 @@ function renderRecipe(recipe) {
 
 function showFavourite(favourite) {
     favouriteButton.setAttribute('aria-pressed', String(favourite));
-    favouriteButton.textContent = favourite ? 'Favourited' : 'Favourite';
+    favouriteButton.title = favourite ? 'Remove from favourites' : 'Add to favourites';
 }
 
 function showRecipeStatus(text, isError = false) {
