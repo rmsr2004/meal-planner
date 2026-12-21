@@ -1,11 +1,16 @@
 const { app, ipcMain, shell, BrowserWindow } = require('electron');
+const fs = require('node:fs');
 const http = require('node:http');
+const os = require('node:os');
 const path = require('node:path');
 const config = require('./config.js');
+const { desktopName } = require('./package.json');
 
-const RECIPE_LINK_PROTOCOL = 'mealplanner';
+const APP_LINK_PROTOCOL = 'mealplanner';
 const RECIPE_LINK_PATTERN = /^mealplanner:\/\/recipes\/([0-9a-f]{24})\/?$/i;
 const GITHUB_DONE_PATH = '/github-done';
+const GITHUB_DONE_PAGE = fs.readFileSync(path.join(__dirname, 'github-done.html'));
+const IS_WAYLAND = process.platform === 'linux' && process.env.XDG_SESSION_TYPE === 'wayland';
 const TITLE_BAR_OVERLAY = { color: '#00000000', symbolColor: '#1c1c1a', height: 40 };
 
 let pendingGithubLogin = null;
@@ -17,7 +22,7 @@ async function main() {
         app.quit();
         return;
     }
-    listenForRecipeLinks();
+    listenForAppLinks();
 
     await app.whenReady();
 
@@ -46,23 +51,44 @@ async function main() {
     window.loadFile('window/index.html');
 }
 
-function listenForRecipeLinks() {
+function listenForAppLinks() {
     if (process.defaultApp) {
-        const appArguments = [path.resolve(process.argv[1]), ...process.argv.filter((argument) => argument === '--local')];
-        app.setAsDefaultProtocolClient(RECIPE_LINK_PROTOCOL, process.execPath, appArguments);
+        const appArguments = [__dirname, ...process.argv.filter((argument) => argument === '--local')];
+        if (process.platform === 'linux') {
+            installDesktopEntry([process.execPath, ...appArguments]);
+        }
+        app.setAsDefaultProtocolClient(APP_LINK_PROTOCOL, process.execPath, appArguments);
     } else {
-        app.setAsDefaultProtocolClient(RECIPE_LINK_PROTOCOL);
+        app.setAsDefaultProtocolClient(APP_LINK_PROTOCOL);
     }
 
-    receiveRecipeLink(process.argv);
+    receiveAppLink(process.argv);
     app.on('open-url', (event, url) => {
         event.preventDefault();
-        receiveRecipeLink([url]);
+        receiveAppLink([url]);
     });
-    app.on('second-instance', (event, argv) => receiveRecipeLink(argv));
+    app.on('second-instance', (event, argv) => receiveAppLink(argv));
 }
 
-function receiveRecipeLink(args) {
+function installDesktopEntry(command) {
+    const dataFolder = process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local/share');
+    const applicationsFolder = path.join(dataFolder, 'applications');
+    const quotedCommand = command.map((part) => `"${part}"`).join(' ');
+    const entry = [
+        '[Desktop Entry]',
+        'Type=Application',
+        'Name=Meal Planner',
+        `Exec=${quotedCommand} %u`,
+        `MimeType=x-scheme-handler/${APP_LINK_PROTOCOL};`,
+        'NoDisplay=true',
+        '',
+    ].join('\n');
+
+    fs.mkdirSync(applicationsFolder, { recursive: true });
+    fs.writeFileSync(path.join(applicationsFolder, desktopName), entry);
+}
+
+function receiveAppLink(args) {
     const recipeId = args.map((argument) => RECIPE_LINK_PATTERN.exec(argument)?.[1]).find(Boolean);
     if (recipeId) {
         openedRecipeId = recipeId;
@@ -71,11 +97,7 @@ function receiveRecipeLink(args) {
         return;
     }
 
-    if (mainWindow.isMinimized()) {
-        mainWindow.restore();
-    }
-    mainWindow.show();
-    mainWindow.focus();
+    bringToFront(mainWindow);
     if (recipeId) {
         mainWindow.webContents.send('recipe-link-opened');
     }
@@ -111,9 +133,19 @@ function receiveGithubOutcome(request, response, window) {
         return;
     }
 
-    response.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', Connection: 'close' });
-    response.end('GitHub login finished. You can close this tab and go back to Meal Planner.');
+    response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', Connection: 'close' });
+    response.end(GITHUB_DONE_PAGE);
     finishGithubLogin(Object.fromEntries(url.searchParams));
+    bringToFront(window);
+}
+
+function bringToFront(window) {
+    if (window.isMinimized()) {
+        window.restore();
+    }
+    if (IS_WAYLAND && !window.isFocused()) {
+        window.hide();
+    }
     window.show();
     window.focus();
 }
