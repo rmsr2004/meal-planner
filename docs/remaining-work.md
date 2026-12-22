@@ -40,10 +40,10 @@ Depends on the `mealplanner://` protocol and the single copy of the app from sec
 
 ## 5. Documentation required by the project brief
 
-- [ ] README: image of the app.
-- [ ] README: link to the live server.
-- [ ] README: table with what each student did.
-- [ ] README: declaration of the use of GenAI (tools, purpose, parts affected, and how the output was reviewed). The brief makes this mandatory.
+- [x] README: image of the app.
+- [x] README: link to the live server.
+- [x] README: table with what each student did.
+- [x] README: declaration of the use of GenAI (tools, purpose, parts affected, and how the output was reviewed). The brief makes this mandatory.
 - [x] `requirements.md`: untick FR-F3.2 to FR-F3.5, BR-F3.4 and the "Add to plan" and "Favourite" acceptance criteria of F3 until they are done. *No longer needed: section 1 is done, so they stay ticked.*
 - [x] README: "Recipe links" describes a feature that does not exist yet. Review it when section 1 is done. *Reviewed: it matches the app.*
 
@@ -51,7 +51,7 @@ Depends on the `mealplanner://` protocol and the single copy of the app from sec
 
 - [x] Windows: the window controls do not cover the search box or **New recipe** (F7).
 - [x] macOS and Windows: the window can be dragged by its top bar (F7).
-- [ ] Login with GitHub from start to end, after section 2.
+- [x] Login with GitHub from start to end, after section 2.
 - [x] `mealplanner://` links on Windows, macOS and Linux, with the app open and closed. With the app closed, macOS needs a packaged app.
 
 **Later:** test against the server on the department VM.
