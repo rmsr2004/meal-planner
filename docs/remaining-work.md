@@ -49,10 +49,10 @@ Depends on the `mealplanner://` protocol and the single copy of the app from sec
 
 ## 6. To check by hand
 
-- [ ] Windows: the window controls do not cover the search box or **New recipe** (F7).
-- [ ] macOS and Windows: the window can be dragged by its top bar (F7).
+- [x] Windows: the window controls do not cover the search box or **New recipe** (F7).
+- [x] macOS and Windows: the window can be dragged by its top bar (F7).
 - [ ] Login with GitHub from start to end, after section 2.
-- [ ] `mealplanner://` links on Windows, macOS and Linux, with the app open and closed. With the app closed, macOS needs a packaged app.
+- [x] `mealplanner://` links on Windows, macOS and Linux, with the app open and closed. With the app closed, macOS needs a packaged app.
 
 **Later:** test against the server on the department VM.
 
