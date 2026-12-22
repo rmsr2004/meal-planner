@@ -1,0 +1,65 @@
+<form class="screen" id="recipe-form" novalidate hidden>
+    <button type="button" class="leave-recipe-form" id="leave-recipe-form">← My recipes</button>
+    <header class="recipe-form-header">
+        <h1>New recipe</h1>
+        <button type="button" class="secondary" id="cancel-recipe">Cancel</button>
+        <button type="submit" class="primary" id="save-recipe">Save recipe</button>
+    </header>
+
+    <p class="form-error" role="alert" hidden></p>
+
+    <div class="recipe-form-layout">
+        <div class="recipe-form-card">
+            <label class="recipe-photo-field" id="recipe-photo-field">
+                <span>Drop a photo here or browse</span>
+                <img alt="Recipe photo" hidden>
+                <input type="file" accept="image/jpeg,image/png,image/webp">
+            </label>
+            <button type="button" class="secondary destructive remove-photo" id="remove-photo" hidden>Remove photo</button>
+            <label class="recipe-form-field">Title
+                <input name="title">
+            </label>
+            <div class="recipe-form-numbers">
+                <label class="recipe-form-field">Time (min)
+                    <input name="timeMin" type="number" min="1" step="1">
+                </label>
+                <label class="recipe-form-field">Serves
+                    <input name="serves" type="number" min="1" step="1">
+                </label>
+            </div>
+            <fieldset class="recipe-form-tags">
+                <legend>Tags</legend>
+                    <label class="recipe-form-tag"><input type="checkbox" name="tags" value="Vegetarian">Vegetarian</label>
+                    <label class="recipe-form-tag"><input type="checkbox" name="tags" value="Quick">Quick</label>
+                    <label class="recipe-form-tag"><input type="checkbox" name="tags" value="Soups">Soups</label>
+                    <label class="recipe-form-tag"><input type="checkbox" name="tags" value="Fish">Fish</label>
+                    <label class="recipe-form-tag"><input type="checkbox" name="tags" value="Desserts">Desserts</label>
+            </fieldset>
+        </div>
+
+        <div class="recipe-form-column">
+            <section class="recipe-form-card">
+                <h2>Ingredients</h2>
+                <ul class="ingredient-rows"></ul>
+                <button type="button" class="add-row" id="add-ingredient">+ Add ingredient</button>
+            </section>
+            <section class="recipe-form-card">
+                <h2>Method</h2>
+                <ol class="step-rows"></ol>
+                <button type="button" class="add-row" id="add-step">+ Add step</button>
+            </section>
+        </div>
+    </div>
+
+    <datalist id="ingredient-units">
+        <option value="g"></option>
+        <option value="kg"></option>
+        <option value="ml"></option>
+        <option value="l"></option>
+        <option value="tsp"></option>
+        <option value="tbsp"></option>
+        <option value="cup"></option>
+        <option value="cloves"></option>
+        <option value="tin"></option>
+    </datalist>
+</form>

@@ -135,3 +135,7 @@
 .screen {
     padding: max(1rem, calc(2.5rem - var(--titlebar-height))) 2.5rem 2.5rem;
 }
+
+.screen-error {
+    padding: 0 2.5rem;
+}

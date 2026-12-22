@@ -1,0 +1,25 @@
+<section class="screen" id="my-recipes" hidden>
+    <header class="my-recipes-header">
+        <h1>My recipes</h1>
+        <button type="button" class="primary" id="new-own-recipe">New recipe</button>
+    </header>
+
+    <div class="recipe-tabs" role="group" aria-label="Choose which recipes to show">
+        <button type="button" class="recipe-tab" data-tab="created" data-label="Created by me" aria-pressed="true">Created by me</button>
+        <button type="button" class="recipe-tab" data-tab="favourites" data-label="Favourites" aria-pressed="false">Favourites</button>
+    </div>
+
+    <p class="form-error" role="alert" hidden></p>
+    <p class="my-recipes-message" hidden></p>
+    <ul class="my-recipes-list" hidden></ul>
+
+    <dialog class="delete-dialog" id="delete-recipe" aria-labelledby="delete-title" aria-describedby="delete-warning">
+        <h2 class="delete-title" id="delete-title"></h2>
+        <p class="delete-warning" id="delete-warning"></p>
+        <p class="form-error" role="alert" hidden></p>
+        <div class="delete-actions">
+            <button type="button" class="secondary" id="cancel-delete">Cancel</button>
+            <button type="button" class="secondary destructive" id="confirm-delete">Delete recipe</button>
+        </div>
+    </dialog>
+</section>

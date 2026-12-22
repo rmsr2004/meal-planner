@@ -11,8 +11,10 @@ let discoverToken = null;
 let discoverTag = '';
 let discoverQuery = null;
 let searchTimer = null;
+let openDiscoveredRecipe = null;
 
-function setupDiscover({ onNewRecipe }) {
+function setupDiscover({ onNewRecipe, onOpenRecipe }) {
+    openDiscoveredRecipe = onOpenRecipe;
     discover.querySelector('#new-recipe').addEventListener('click', onNewRecipe);
     discoverSearch.addEventListener('input', () => {
         clearTimeout(searchTimer);
@@ -95,24 +97,11 @@ function createRecipeCard(recipe) {
     card.type = 'button';
     card.className = 'recipe-card';
     card.append(createRecipePhoto(recipe.photoUrl), body);
-    card.addEventListener('click', () => openRecipe(discoverToken, recipe.id));
+    card.addEventListener('click', () => openDiscoveredRecipe(recipe.id));
 
     const item = document.createElement('li');
     item.append(card);
     return item;
-}
-
-function createRecipePhoto(photoUrl) {
-    const photo = document.createElement('span');
-    photo.className = 'recipe-photo';
-    if (photoUrl) {
-        const image = document.createElement('img');
-        image.src = toReachablePhotoUrl(photoUrl);
-        image.alt = '';
-        image.addEventListener('error', () => image.remove());
-        photo.append(image);
-    }
-    return photo;
 }
 
 function showDiscoverMessage(text) {

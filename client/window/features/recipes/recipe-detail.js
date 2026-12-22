@@ -17,9 +17,11 @@ let recipeToken = null;
 let requestedRecipeId = null;
 let recipeBackScreen = null;
 let shownRecipe = null;
+let notifyPlanChanged = null;
 
-function setupRecipeDetail() {
-    recipeBack.addEventListener('click', () => showScreen(recipeBackScreen));
+function setupRecipeDetail({ onBack, onPlanChanged }) {
+    notifyPlanChanged = onPlanChanged;
+    recipeBack.addEventListener('click', () => onBack(recipeBackScreen));
     planDay.value = DAYS[(new Date().getDay() + 6) % 7];
     addToPlanButton.addEventListener('click', addToPlan);
     favouriteButton.addEventListener('click', toggleFavourite);
@@ -48,7 +50,7 @@ async function addToPlan() {
 
         const updatedPlan = await setSlot(recipeToken, weekStart, day, meal, recipe.id);
         if (updatedPlan.weekStart === toIsoDate(shownWeekStart)) {
-            renderPlan(updatedPlan);
+            notifyPlanChanged(updatedPlan);
         }
         if (recipe === shownRecipe) {
             showRecipeStatus(`Added to ${slotName}.`);
@@ -103,9 +105,9 @@ async function toggleFavourite() {
     }
 }
 
-function openRecipe(token, recipeId) {
-    if (shownScreen() !== 'recipe') {
-        recipeBackScreen = shownScreen();
+function openRecipe(token, recipeId, previousScreen) {
+    if (previousScreen !== 'recipe') {
+        recipeBackScreen = previousScreen;
         recipeBack.textContent = `← ${screenTitle(recipeBackScreen)}`;
     }
     recipeToken = token;
@@ -114,7 +116,6 @@ function openRecipe(token, recipeId) {
     recipeContent.hidden = true;
     recipeError.hidden = true;
     recipeMessage.hidden = false;
-    showScreen('recipe');
     window.scrollTo(0, 0);
     loadRecipe(recipeId);
 }
