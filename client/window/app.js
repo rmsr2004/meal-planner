@@ -113,6 +113,7 @@ async function handleLogout() {
 function showShell() {
     showOnly(shell);
     showUserBadge(session.user);
+    shownWeekStart = currentWeekStart();
     showScreen(START_SCREEN);
     openDiscover(session.token);
     openPlanner(session.token);

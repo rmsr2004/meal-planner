@@ -1,7 +1,3 @@
-const DAY_NAMES = {
-    mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday',
-};
-const DAYS = Object.keys(DAY_NAMES);
 const MEALS = ['breakfast', 'lunch', 'dinner'];
 
 const planner = document.querySelector('#planner');
@@ -12,7 +8,6 @@ const plannedMeals = planner.querySelector('.planned-meals');
 const distinctIngredients = planner.querySelector('.distinct-ingredients');
 
 let plannerToken = null;
-let shownWeekStart = null;
 
 function setupPlanner({ onGenerateShoppingList }) {
     planner.querySelector('#previous-week').addEventListener('click', () => moveWeek(-1));
@@ -45,13 +40,7 @@ async function changePlan(sendChange) {
 
 function openPlanner(token) {
     plannerToken = token;
-    shownWeekStart = currentWeekStart();
     loadWeek();
-}
-
-function currentWeekStart() {
-    const today = new Date();
-    return addDays(today, -((today.getDay() + 6) % 7));
 }
 
 async function loadWeek() {
@@ -69,26 +58,6 @@ async function loadWeek() {
             showPlannerError(problem.message);
         }
     }
-}
-
-function formatWeekRange(monday) {
-    const sunday = addDays(monday, 6);
-    const end = sunday.getMonth() === monday.getMonth() ? sunday.getDate() : formatDayAndMonth(sunday);
-    return `${formatDayAndMonth(monday)} – ${end}`;
-}
-
-function formatDayAndMonth(date) {
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-}
-
-function addDays(date, days) {
-    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
-}
-
-function toIsoDate(date) {
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${date.getFullYear()}-${month}-${day}`;
 }
 
 function renderPlan(plan) {
@@ -121,13 +90,6 @@ function focusSlot({ day, meal }) {
 
 function slotKey(day, meal) {
     return `${day}/${meal}`;
-}
-
-function createText(className, text) {
-    const element = document.createElement('span');
-    element.className = className;
-    element.textContent = text;
-    return element;
 }
 
 function capitalize(word) {

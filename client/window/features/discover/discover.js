@@ -102,19 +102,6 @@ function createRecipeCard(recipe) {
     return item;
 }
 
-function createRecipePhoto(photoUrl) {
-    const photo = document.createElement('span');
-    photo.className = 'recipe-photo';
-    if (photoUrl) {
-        const image = document.createElement('img');
-        image.src = toReachablePhotoUrl(photoUrl);
-        image.alt = '';
-        image.addEventListener('error', () => image.remove());
-        photo.append(image);
-    }
-    return photo;
-}
-
 function showDiscoverMessage(text) {
     discoverMessage.textContent = text;
     discoverMessage.hidden = false;
