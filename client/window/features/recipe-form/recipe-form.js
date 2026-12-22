@@ -68,7 +68,7 @@ function setRecipeFormReady(ready) {
 }
 
 function fillRecipeForm(recipe) {
-    resetPhotoField(recipe.photoUrl);
+    resetPhotoField(toReachablePhotoUrl(recipe.photoUrl));
     const { title, timeMin, serves } = recipeForm.elements;
     title.value = recipe.title;
     timeMin.value = recipe.timeMin;
