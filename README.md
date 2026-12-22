@@ -261,6 +261,8 @@ Repository secrets (*Settings → Secrets and variables → Actions*):
 
 ## Use of generative AI
 
+We used Claude Code (Anthropic) as a support tool. The idea, the features and the decisions about the project are ours.
+
 | Used for | Parts affected |
 |---|---|
 | Discussing and validating our ideas | Planning of the features, `requirements.md` |
@@ -273,3 +275,5 @@ Repository secrets (*Settings → Secrets and variables → Actions*):
 | Writing code of some features, from our requirements and decisions | Authentication (F1), weekly planner (F4), shopping list (F5) and lazy loading (F8) |
 | Testing the app | Lazy loading (F8) |
 | Writing documentation | README, commit messages and pull requests |
+
+**How we reviewed and adapted the output:** we reviewed and tested all the code that was written, and changed whatever was not the way we wanted.
