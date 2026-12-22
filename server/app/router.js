@@ -6,7 +6,7 @@ const {
 const { handleAddFavourite, handleRemoveFavourite } = require('./features/favourites/handler.js');
 const { handleHealth } = require('./features/health/handler.js');
 const { handleGetPhoto } = require('./features/photos/handler.js');
-const { handleGetPlan, handleSetSlot, handleClearSlot } = require('./features/plans/handler.js');
+const { handleGetPlan, handleSetSlot, handleClearSlot, handleMoveSlot } = require('./features/plans/handler.js');
 const {
     handleListRecipes, handleListOwnRecipes, handleListFavouriteRecipes, handleGetRecipe, handleCreateRecipe, handleUpdateRecipe,
     handleSetRecipePhoto, handleRemoveRecipePhoto, handleDeleteRecipe,
@@ -25,6 +25,7 @@ const routes = [
     { method: 'GET', path: '/plans/:weekStart', handler: handleGetPlan, description: 'Returns the plan for the week starting on that Monday (YYYY-MM-DD), or an empty plan' },
     { method: 'PUT', path: '/plans/:weekStart/slots/:day/:meal', handler: handleSetSlot, description: 'Puts a recipe in a slot of the plan, replacing any recipe already there; returns the updated plan' },
     { method: 'DELETE', path: '/plans/:weekStart/slots/:day/:meal', handler: handleClearSlot, description: 'Clears a slot of the plan; returns the updated plan' },
+    { method: 'POST', path: '/plans/:weekStart/moves', handler: handleMoveSlot, description: 'Moves a meal to another slot of the plan, swapping the two if that slot is taken; returns the updated plan' },
     { method: 'GET', path: '/recipes', handler: handleListRecipes, description: 'Lists the recipes of every user, sorted by title; filtered by text (search) and tag' },
     { method: 'POST', path: '/recipes', handler: handleCreateRecipe, description: 'Creates a recipe owned by the logged-in user; returns the full recipe' },
     { method: 'GET', path: '/recipes/:id', handler: handleGetRecipe, description: 'Returns a recipe with its author, ingredients, steps and whether it is a favourite' },

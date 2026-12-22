@@ -84,12 +84,12 @@ function emptyMessage({ search, tag }) {
 }
 
 function createRecipeCard(recipe) {
+    const meta = createText('recipe-card-meta', `${recipe.timeMin} min · `);
+    meta.append(createServings(recipe.serves));
+
     const body = document.createElement('span');
     body.className = 'recipe-card-body';
-    body.append(
-        createText('recipe-card-title', recipe.title),
-        createText('recipe-card-meta', `${recipe.timeMin} min · serves ${recipe.serves}`),
-    );
+    body.append(createText('recipe-card-title', recipe.title), meta);
 
     const card = document.createElement('button');
     card.type = 'button';
@@ -107,7 +107,7 @@ function createRecipePhoto(photoUrl) {
     photo.className = 'recipe-photo';
     if (photoUrl) {
         const image = document.createElement('img');
-        image.src = photoUrl;
+        image.src = toReachablePhotoUrl(photoUrl);
         image.alt = '';
         image.addEventListener('error', () => image.remove());
         photo.append(image);

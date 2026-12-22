@@ -10,62 +10,25 @@ const plannerError = planner.querySelector('.form-error');
 const plannerGrid = planner.querySelector('.planner-grid');
 const plannedMeals = planner.querySelector('.planned-meals');
 const distinctIngredients = planner.querySelector('.distinct-ingredients');
-const slotMenu = planner.querySelector('.slot-menu');
 
 let plannerToken = null;
 let shownWeekStart = null;
-let menuSlot = null;
 
 function setupPlanner({ onGenerateShoppingList }) {
     planner.querySelector('#previous-week').addEventListener('click', () => moveWeek(-1));
     planner.querySelector('#next-week').addEventListener('click', () => moveWeek(1));
     planner.querySelector('#generate-shopping-list').addEventListener('click', onGenerateShoppingList);
+    setupMealDrag(plannerGrid, { onDropped: moveMeal });
+}
 
-    slotMenu.querySelector('#open-slot-recipe').addEventListener('click', openMenuSlot);
-    slotMenu.querySelector('#replace-slot').addEventListener('click', replaceMenuSlot);
-    slotMenu.querySelector('#remove-slot').addEventListener('click', removeMenuSlot);
-    document.addEventListener('click', (event) => {
-        if (!menuSlot?.button.contains(event.target)) {
-            closeSlotMenu();
-        }
-    });
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') {
-            closeSlotMenu();
-        }
-    });
+function moveMeal(from, to) {
+    const { weekStart } = plannerGrid.dataset;
+    changePlan(() => moveSlot(plannerToken, weekStart, from, to));
 }
 
 function moveWeek(weeks) {
     shownWeekStart = addDays(shownWeekStart, weeks * DAYS.length);
     loadWeek();
-}
-
-function openMenuSlot() {
-    const { recipe } = menuSlot;
-    closeSlotMenu();
-    openRecipe(plannerToken, recipe.id);
-}
-
-function replaceMenuSlot() {
-    const slot = menuSlot;
-    closeSlotMenu();
-    chooseRecipeForSlot(slot, 'Replace');
-}
-
-function removeMenuSlot() {
-    const { weekStart, day, meal } = menuSlot;
-    closeSlotMenu();
-    changePlan(() => clearSlot(plannerToken, weekStart, day, meal));
-}
-
-function closeSlotMenu() {
-    if (!menuSlot) {
-        return;
-    }
-    menuSlot.button.setAttribute('aria-expanded', 'false');
-    slotMenu.hidden = true;
-    menuSlot = null;
 }
 
 async function changePlan(sendChange) {
@@ -130,7 +93,9 @@ function toIsoDate(date) {
 
 function renderPlan(plan) {
     const recipesBySlot = new Map(plan.slots.map((slot) => [slotKey(slot.day, slot.meal), slot.recipe]));
+    const focusedSlot = plannerGrid.contains(document.activeElement) && document.activeElement.closest('.slot');
 
+    plannerGrid.dataset.weekStart = plan.weekStart;
     plannerGrid.replaceChildren(
         document.createElement('span'),
         ...DAYS.map((day) => createText('day-label', capitalize(day))),
@@ -139,10 +104,19 @@ function renderPlan(plan) {
             ...DAYS.map((day) => createSlot({ weekStart: plan.weekStart, day, meal, recipe: recipesBySlot.get(slotKey(day, meal)) })),
         ]),
     );
+    if (focusedSlot) {
+        focusSlot(focusedSlot.dataset);
+    }
 
     const { stats } = plan;
     plannedMeals.textContent = `${stats.plannedMeals} of ${DAYS.length * MEALS.length} meals planned`;
     distinctIngredients.textContent = `${stats.distinctIngredients} different ${stats.distinctIngredients === 1 ? 'ingredient' : 'ingredients'}`;
+}
+
+function focusSlot({ day, meal }) {
+    const slot = plannerGrid.querySelector(`[data-day="${day}"][data-meal="${meal}"]`);
+    const button = slot.matches('button') ? slot : slot.querySelector('button');
+    button.focus();
 }
 
 function slotKey(day, meal) {
@@ -160,29 +134,59 @@ function capitalize(word) {
     return word.charAt(0).toUpperCase() + word.slice(1);
 }
 
-function createSlot({ weekStart, day, meal, recipe }) {
-    const slot = document.createElement('button');
-    slot.type = 'button';
+function createSlot(slot) {
+    const element = slot.recipe ? createPlannedMeal(slot) : createEmptySlot(slot);
+    element.dataset.day = slot.day;
+    element.dataset.meal = slot.meal;
+    return element;
+}
 
-    if (!recipe) {
-        slot.className = 'slot empty';
-        slot.textContent = '+ Add';
-        slot.addEventListener('click', () => chooseRecipeForSlot({ weekStart, day, meal }, 'Add to'));
-        return slot;
-    }
+function createEmptySlot(slot) {
+    const addButton = document.createElement('button');
+    addButton.type = 'button';
+    addButton.className = 'slot empty';
+    addButton.textContent = '+ Add';
+    addButton.addEventListener('click', () => chooseRecipeForSlot(slot, 'Add to'));
+    return addButton;
+}
 
-    slot.className = 'slot filled';
-    slot.setAttribute('aria-haspopup', 'menu');
-    slot.setAttribute('aria-expanded', 'false');
-    slot.append(createText('slot-title', recipe.title), createText('slot-time', `${recipe.timeMin} min`));
-    slot.addEventListener('click', () => {
-        if (menuSlot?.button === slot) {
-            closeSlotMenu();
-        } else {
-            openSlotMenu({ button: slot, weekStart, day, meal, recipe });
-        }
-    });
-    return slot;
+function createPlannedMeal({ weekStart, day, meal, recipe }) {
+    const slotName = `${DAY_NAMES[day]} ${meal}`;
+
+    const openButton = document.createElement('button');
+    openButton.type = 'button';
+    openButton.className = 'slot-title';
+    openButton.textContent = recipe.title;
+    openButton.addEventListener('click', () => openRecipe(plannerToken, recipe.id));
+
+    const editButton = createSlotButton('edit', `Edit ${slotName}`);
+    editButton.addEventListener('click', () => chooseRecipeForSlot({ weekStart, day, meal }, 'Replace'));
+    const removeButton = createSlotButton('remove', `Remove ${slotName}`);
+    removeButton.addEventListener('click', () => changePlan(() => clearSlot(plannerToken, weekStart, day, meal)));
+
+    const actions = document.createElement('div');
+    actions.className = 'slot-actions';
+    actions.append(editButton, removeButton);
+
+    const footer = document.createElement('div');
+    footer.className = 'slot-footer';
+    footer.append(createText('slot-time', `${recipe.timeMin} min`), actions);
+
+    const plannedMeal = document.createElement('div');
+    plannedMeal.className = 'slot filled';
+    plannedMeal.draggable = true;
+    plannedMeal.append(openButton, footer);
+    return plannedMeal;
+}
+
+function createSlotButton(icon, label) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'slot-button';
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.append(createIcon(icon));
+    return button;
 }
 
 async function chooseRecipeForSlot({ weekStart, day, meal }, action) {
@@ -190,16 +194,6 @@ async function chooseRecipeForSlot({ weekStart, day, meal }, action) {
     if (recipe) {
         changePlan(() => setSlot(plannerToken, weekStart, day, meal, recipe.id));
     }
-}
-
-function openSlotMenu(slot) {
-    closeSlotMenu();
-    menuSlot = slot;
-    slot.button.setAttribute('aria-expanded', 'true');
-    slotMenu.style.top = `${slot.button.offsetTop + slot.button.offsetHeight}px`;
-    slotMenu.style.left = `${slot.button.offsetLeft}px`;
-    slotMenu.style.width = `${slot.button.offsetWidth}px`;
-    slotMenu.hidden = false;
 }
 
 function clearPlan() {

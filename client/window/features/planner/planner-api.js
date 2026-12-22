@@ -9,3 +9,7 @@ function setSlot(token, weekStart, day, meal, recipeId) {
 function clearSlot(token, weekStart, day, meal) {
     return request(`/plans/${weekStart}/slots/${day}/${meal}`, { method: 'DELETE', token });
 }
+
+function moveSlot(token, weekStart, from, to) {
+    return request(`/plans/${weekStart}/moves`, { method: 'POST', body: { from, to }, token });
+}

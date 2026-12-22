@@ -28,6 +28,7 @@ const errors = {
     INVALID_WEEK_START: { code: 'INVALID_WEEK_START', status: 400, message: 'Week must start on a Monday, written as YYYY-MM-DD' },
     INVALID_DAY: { code: 'INVALID_DAY', status: 400, message: 'Day must be one of mon, tue, wed, thu, fri, sat, sun' },
     INVALID_MEAL: { code: 'INVALID_MEAL', status: 400, message: 'Meal must be one of breakfast, lunch, dinner' },
+    EMPTY_SLOT: { code: 'EMPTY_SLOT', status: 404, message: 'There is no meal in that slot to move' },
     INVALID_RECIPE_ID: { code: 'INVALID_RECIPE_ID', status: 400, message: 'recipeId must be a valid recipe id' },
     RECIPE_NOT_FOUND: { code: 'RECIPE_NOT_FOUND', status: 404, message: 'Recipe not found' },
     NOT_RECIPE_AUTHOR: { code: 'NOT_RECIPE_AUTHOR', status: 403, message: 'Only the author can change this recipe' },

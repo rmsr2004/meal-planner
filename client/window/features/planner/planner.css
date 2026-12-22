@@ -1,5 +1,4 @@
 .planner {
-    position: relative;
     display: flex;
     flex-direction: column;
     min-height: 100%;
@@ -58,6 +57,7 @@
 }
 
 .slot {
+    position: relative;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -90,49 +90,76 @@
     border-color: var(--planned);
 }
 
+.slot.dragged {
+    opacity: 0.5;
+}
+
+.slot.drop-target {
+    outline: 2px solid var(--accent);
+    background: var(--brand-background);
+}
+
 .slot-title {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
     font-weight: 600;
+    text-align: left;
     overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+/* Stretches the title button over the whole meal, below the icon buttons. */
+.slot-title::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+}
+
+.slot-title:focus-visible {
+    outline: none;
+}
+
+.slot-title:focus-visible::after {
+    outline: 2px solid var(--accent);
+}
+
+.slot-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem;
+    margin-top: 0.4rem;
 }
 
 .slot-time {
     font-size: 0.85rem;
 }
 
-.slot-menu {
-    position: absolute;
-    z-index: 1;
-    margin-top: 0.3rem;
-    padding: 0.3rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: white;
-    box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
+.slot-actions {
+    position: relative;
+    display: flex;
+    margin-left: auto;
 }
 
-.slot-menu button {
-    width: 100%;
-    padding: 0.55rem 0.75rem;
+.slot-button {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
     border: 0;
     border-radius: 6px;
     background: none;
     color: inherit;
-    text-align: left;
+    font-size: 0.85rem;
     cursor: pointer;
 }
 
-.slot-menu button:hover:not(:disabled) {
-    background: var(--page);
-}
-
-.slot-menu button:disabled {
-    color: var(--muted);
-    opacity: 0.6;
-    cursor: default;
-}
-
-.slot-menu .danger {
-    color: var(--danger);
+.slot-button:hover {
+    background: white;
 }
 
 .recipe-picker {
@@ -241,7 +268,7 @@
     }
 
     .slot {
-        padding: 0.6rem 0.3rem;
+        padding: 0.6rem 0.25rem;
     }
 
     .slot-title {

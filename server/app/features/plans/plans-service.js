@@ -50,6 +50,28 @@ async function clearSlot(userId, { weekStart, day, meal }) {
     return success(plan);
 }
 
+async function moveSlot(userId, weekStart, { from, to }) {
+    const source = validateSlot({ ...from, weekStart });
+    if (!source.success) {
+        return source;
+    }
+    const target = validateSlot({ ...to, weekStart });
+    if (!target.success) {
+        return target;
+    }
+
+    const moved = await plansRepository.moveSlot(userId, weekStart, toDayAndMeal(source.value), toDayAndMeal(target.value));
+    if (!moved) {
+        return failure(errors.EMPTY_SLOT);
+    }
+    const plan = await loadChangedPlan(userId, weekStart);
+    return success(plan);
+}
+
+function toDayAndMeal({ day, meal }) {
+    return { day, meal };
+}
+
 function validateSlot({ weekStart, day, meal }) {
     if (!isWeekStart(weekStart)) {
         return failure(errors.INVALID_WEEK_START);
@@ -95,4 +117,4 @@ function toPublicPlan(weekStart, plannedSlots) {
     };
 }
 
-module.exports = { getPlan, setSlot, clearSlot, isWeekStart };
+module.exports = { getPlan, setSlot, clearSlot, moveSlot, isWeekStart };

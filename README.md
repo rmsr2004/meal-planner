@@ -174,7 +174,7 @@ Put its Client ID and a Client secret in `server/.env` (locally) or in the repos
 While developing (`pnpm start` or `pnpm start:local`), the app isn't a packaged application yet, so:
 
 - on macOS, links open the recipe while the app is running. When it is closed, macOS opens a plain Electron window instead;
-- on Linux, the app writes `~/.local/share/applications/meal-planner.desktop` each time it starts, because the system needs that file to know which app opens the links. Start the app once before using a link;
+- on Linux, the app writes `~/.local/share/applications/meal-planner.desktop` each time it starts, because the system needs that file to know which app opens the links. It then runs `update-desktop-database` (package `desktop-file-utils`), because browsers installed with Flatpak only find the app through that index. Start the app once before using a link;
 - on Windows, it hasn't been tested yet;
 - on any system, a link can be passed when starting the app: `pnpm start:local mealplanner://recipes/<id>`.
 
@@ -193,6 +193,7 @@ While developing (`pnpm start` or `pnpm start:local`), the app isn't a packaged 
 | `GET` | `/plans/:weekStart` | Returns the plan for the week starting on that Monday (`YYYY-MM-DD`), or an empty plan |
 | `PUT` | `/plans/:weekStart/slots/:day/:meal` | Puts the recipe `{ recipeId }` in a slot, replacing any recipe already there; returns the updated plan |
 | `DELETE` | `/plans/:weekStart/slots/:day/:meal` | Clears a slot; returns the updated plan |
+| `POST` | `/plans/:weekStart/moves` | Moves the meal in slot `from` to slot `to`, both `{ day, meal }`, swapping the two if `to` is taken; returns the updated plan. `404` if `from` is empty |
 | `GET` | `/recipes?search=&tag=` | Lists the recipes of every user, sorted by title. `search` keeps those whose title or ingredients contain every word, ignoring case and accents. `tag` is one of `Vegetarian`, `Quick`, `Soups`, `Fish`, `Desserts` |
 | `POST` | `/recipes` | Creates a recipe owned by the logged-in user from `{ title, timeMin, serves, tags, ingredients: [{ name, quantity, unit }], steps }`; returns the full recipe. `tags` and `unit` are optional |
 | `GET` | `/recipes/:id` | Returns a recipe with its author, ingredients, steps and whether it is one of the user's favourites |

@@ -41,6 +41,11 @@ async function request(path, { method = 'GET', body, token } = {}) {
     return data;
 }
 
+// The server builds photo addresses from its PUBLIC_URL, which this computer may not be able to reach.
+function toReachablePhotoUrl(photoUrl) {
+    return photoUrl && `${serverUrl}${new URL(photoUrl, serverUrl).pathname}`;
+}
+
 function createApiError(status, message) {
     return { status, message };
 }

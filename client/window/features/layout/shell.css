@@ -127,6 +127,7 @@
 }
 
 .content {
+    position: relative;
     margin-top: var(--titlebar-height);
     overflow-y: auto;
 }

@@ -30,21 +30,42 @@ async function clearSlot(userId, weekStart, { day, meal }) {
     await plans().updateOne({ userId, weekStart }, { $pull: { slots: { day, meal } } });
 }
 
+async function moveSlot(userId, weekStart, from, to) {
+    const movedSlot = {
+        $switch: {
+            branches: [
+                { case: isSlot(from), then: { $mergeObjects: ['$$this', to] } },
+                { case: isSlot(to), then: { $mergeObjects: ['$$this', from] } },
+            ],
+            default: '$$this',
+        },
+    };
+    const { matchedCount } = await plans().updateOne(
+        { userId, weekStart, slots: { $elemMatch: from } },
+        [{ $set: { slots: { $map: { input: '$slots', in: movedSlot } } } }],
+    );
+    return matchedCount > 0;
+}
+
 async function removeRecipe(recipeId) {
     await plans().updateMany({ 'slots.recipeId': recipeId }, { $pull: { slots: { recipeId } } });
 }
 
-function otherSlots({ day, meal }) {
+function otherSlots(slot) {
     return {
         $filter: {
             input: { $ifNull: ['$slots', []] },
-            cond: { $not: { $and: [{ $eq: ['$$this.day', day] }, { $eq: ['$$this.meal', meal] }] } },
+            cond: { $not: isSlot(slot) },
         },
     };
+}
+
+function isSlot({ day, meal }) {
+    return { $and: [{ $eq: ['$$this.day', day] }, { $eq: ['$$this.meal', meal] }] };
 }
 
 function plans() {
     return database.getDb().collection('plans');
 }
 
-module.exports = { findByUserAndWeek, findByRecipe, countByRecipe, setSlot, clearSlot, removeRecipe };
+module.exports = { findByUserAndWeek, findByRecipe, countByRecipe, setSlot, clearSlot, moveSlot, removeRecipe };

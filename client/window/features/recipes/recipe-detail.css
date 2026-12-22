@@ -119,6 +119,19 @@
     color: var(--accent);
 }
 
+.recipe-icon-actions {
+    display: flex;
+    gap: 0.6rem;
+}
+
+.recipe-actions button.secondary .icon {
+    display: block;
+}
+
+.recipe-actions button[aria-pressed="true"] .icon {
+    fill: currentColor;
+}
+
 .recipe-detail button.secondary:disabled {
     opacity: 0.6;
     cursor: wait;

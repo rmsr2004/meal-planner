@@ -1,4 +1,5 @@
-const { app, ipcMain, shell, BrowserWindow } = require('electron');
+const { app, ipcMain, nativeTheme, shell, BrowserWindow } = require('electron');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
@@ -11,7 +12,7 @@ const RECIPE_LINK_PATTERN = /^mealplanner:\/\/recipes\/([0-9a-f]{24})\/?$/i;
 const GITHUB_DONE_PATH = '/github-done';
 const GITHUB_DONE_PAGE = fs.readFileSync(path.join(__dirname, 'github-done.html'));
 const IS_WAYLAND = process.platform === 'linux' && process.env.XDG_SESSION_TYPE === 'wayland';
-const TITLE_BAR_OVERLAY = { color: '#00000000', symbolColor: '#1c1c1a', height: 40 };
+const TITLE_BAR_OVERLAY = { color: 'rgba(255, 255, 255, 0)', symbolColor: '#1c1c1a', height: 40 };
 
 let pendingGithubLogin = null;
 let mainWindow = null;
@@ -25,6 +26,9 @@ async function main() {
     listenForAppLinks();
 
     await app.whenReady();
+
+    // The page is light only, and Windows tints the caption button hover from the system theme.
+    nativeTheme.themeSource = 'light';
 
     const serverUrl = process.argv.includes('--local') ? config.localServerUrl : config.liveServerUrl;
 
@@ -86,6 +90,7 @@ function installDesktopEntry(command) {
 
     fs.mkdirSync(applicationsFolder, { recursive: true });
     fs.writeFileSync(path.join(applicationsFolder, desktopName), entry);
+    spawnSync('update-desktop-database', [applicationsFolder]);
 }
 
 function receiveAppLink(args) {

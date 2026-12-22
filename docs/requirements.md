@@ -121,14 +121,14 @@ Mockup: Planner (p. 4).
 - [x] FR-F4.1 Grid of 7 days (Mon–Sun) × 3 meals (Breakfast, Lunch, Dinner). Filled slots show the recipe title and time.
 - [x] FR-F4.2 Header shows the week range (e.g. "Nov 23 – 29"), with **‹ / ›** buttons to move between weeks. It opens on the current week.
 - [x] FR-F4.3 An empty slot shows **+ Add**, which opens a recipe picker (search your own recipes and favourites).
-- [x] FR-F4.4 A filled slot can be opened (recipe detail), replaced or removed.
+- [x] FR-F4.4 A filled slot can be opened (recipe detail), replaced or removed. Dragging its meal to another slot of the week moves it there; dropping it on a planned meal swaps the two.
 - [x] FR-F4.5 Footer stats: "X of 21 meals planned" and "N different ingredients".
 - [x] FR-F4.6 **Generate shopping list** builds the list for the shown week and opens it (F5).
 
 **Backend**
 
 - [x] BR-F4.1 `GET /plans/:weekStart` returns the plan for the week starting on that Monday (`YYYY-MM-DD`), or an empty plan.
-- [x] BR-F4.2 `PUT /plans/:weekStart/slots/:day/:meal` with `{ recipeId }` sets a slot. `DELETE` on the same path clears it.
+- [x] BR-F4.2 `PUT /plans/:weekStart/slots/:day/:meal` with `{ recipeId }` sets a slot. `DELETE` on the same path clears it. `POST /plans/:weekStart/moves` with `{ from, to }` moves or swaps two slots in one step.
 - Data: `plans { _id, userId, weekStart, slots: [{ day, meal, recipeId }] }`, unique on `(userId, weekStart)`.
 
 **Acceptance criteria**
