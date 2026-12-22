@@ -98,7 +98,7 @@ const RECIPES = [
         steps: ['Whisk flour, milk and eggs into a smooth batter.', 'Cook ladlefuls in a buttered pan, 1 minute per side.'],
     },
     {
-        title: 'Polvo à lagareiro', tags: ['Fish'], timeMin: 80, serves: 4,
+        title: 'Polvo à lagareiro', tags: ['Fish'], timeMin: 80, serves: 4, photo: 'polvo-a-lagareiro.jpg',
         ingredients: [
             ingredient('Octopus', 1500, 'g'), ingredient('Potatoes', 800, 'g'), ingredient('Onions', 1),
             ingredient('Garlic', 6, 'cloves'), ingredient('Olive oil', 10, 'tbsp'), ingredient('Bay leaves', 2),
@@ -110,7 +110,7 @@ const RECIPES = [
         ],
     },
     {
-        title: 'Amêijoas à Bulhão Pato', tags: ['Fish', 'Quick'], timeMin: 20, serves: 2,
+        title: 'Amêijoas à Bulhão Pato', tags: ['Fish', 'Quick'], timeMin: 20, serves: 2, photo: 'ameijoas-a-bulhao-pato.jpg',
         ingredients: [
             ingredient('Clams', 1000, 'g'), ingredient('Garlic', 4, 'cloves'), ingredient('Olive oil', 4, 'tbsp'),
             ingredient('White wine', 100, 'ml'), ingredient('Coriander', 1, 'bunch'), ingredient('Lemons', 1),
@@ -123,7 +123,7 @@ const RECIPES = [
         ],
     },
     {
-        title: 'Salada de atum com feijão-frade', tags: ['Fish', 'Quick'], timeMin: 15, serves: 2,
+        title: 'Salada de atum com feijão-frade', tags: ['Fish', 'Quick'], timeMin: 15, serves: 2, photo: 'salada-de-atum.jpg',
         ingredients: [
             ingredient('Black-eyed beans', 1, 'tin'), ingredient('Tuna', 2, 'tins'), ingredient('Eggs', 2),
             ingredient('Onions', 1), ingredient('Olive oil', 3, 'tbsp'), ingredient('Vinegar', 1, 'tbsp'),
@@ -135,7 +135,7 @@ const RECIPES = [
         ],
     },
     {
-        title: 'Canja de galinha', tags: ['Soups'], timeMin: 60, serves: 4,
+        title: 'Canja de galinha', tags: ['Soups'], timeMin: 60, serves: 4, photo: 'canja-de-galinha.jpg',
         ingredients: [
             ingredient('Chicken legs', 600, 'g'), ingredient('Rice', 100, 'g'), ingredient('Carrots', 200, 'g'),
             ingredient('Onions', 1), ingredient('Lemons', 1), ingredient('Mint', 1, 'bunch'),
@@ -148,7 +148,7 @@ const RECIPES = [
         ],
     },
     {
-        title: 'Creme de abóbora', tags: ['Vegetarian', 'Soups'], timeMin: 35, serves: 4,
+        title: 'Creme de abóbora', tags: ['Vegetarian', 'Soups'], timeMin: 35, serves: 4, photo: 'creme-de-abobora.jpg',
         ingredients: [
             ingredient('Pumpkin', 800, 'g'), ingredient('Potatoes', 200, 'g'), ingredient('Onions', 1),
             ingredient('Garlic', 2, 'cloves'), ingredient('Ginger', 10, 'g'), ingredient('Olive oil', 3, 'tbsp'),
@@ -160,7 +160,7 @@ const RECIPES = [
         ],
     },
     {
-        title: 'Carne de porco à alentejana', tags: [], timeMin: 75, serves: 4,
+        title: 'Carne de porco à alentejana', tags: [], timeMin: 75, serves: 4, photo: 'carne-de-porco-a-alentejana.jpg',
         ingredients: [
             ingredient('Pork loin', 800, 'g'), ingredient('Clams', 500, 'g'), ingredient('Potatoes', 800, 'g'),
             ingredient('Garlic', 4, 'cloves'), ingredient('White wine', 200, 'ml'), ingredient('Paprika', 1, 'tbsp'),
@@ -175,7 +175,7 @@ const RECIPES = [
         ],
     },
     {
-        title: 'Omelete de cogumelos', tags: ['Vegetarian', 'Quick'], timeMin: 15, serves: 2,
+        title: 'Omelete de cogumelos', tags: ['Vegetarian', 'Quick'], timeMin: 15, serves: 2, photo: 'omelete-de-cogumelos.jpg',
         ingredients: [
             ingredient('Eggs', 5), ingredient('Mushrooms', 200, 'g'), ingredient('Butter', 20, 'g'), ingredient('Parsley', 1, 'bunch'),
         ],
@@ -186,7 +186,7 @@ const RECIPES = [
         ],
     },
     {
-        title: 'Arroz doce', tags: ['Desserts'], timeMin: 50, serves: 6,
+        title: 'Arroz doce', tags: ['Desserts'], timeMin: 50, serves: 6, photo: 'arroz-doce.jpg',
         ingredients: [
             ingredient('Rice', 200, 'g'), ingredient('Milk', 1000, 'ml'), ingredient('Sugar', 150, 'g'),
             ingredient('Eggs', 2), ingredient('Lemons', 1), ingredient('Cinnamon', 2, 'tsp'),
@@ -199,7 +199,7 @@ const RECIPES = [
         ],
     },
     {
-        title: 'Bolo de laranja', tags: ['Desserts'], timeMin: 55, serves: 8,
+        title: 'Bolo de laranja', tags: ['Desserts'], timeMin: 55, serves: 8, photo: 'bolo-de-laranja.jpg',
         ingredients: [
             ingredient('Oranges', 2), ingredient('Eggs', 4), ingredient('Sugar', 250, 'g'),
             ingredient('Flour', 250, 'g'), ingredient('Sunflower oil', 100, 'ml'), ingredient('Baking powder', 2, 'tsp'),
@@ -245,7 +245,7 @@ async function main() {
             createdAt: now,
         });
         recipeIds[recipe.title] = saved._id;
-        if (photo && !saved.photoUrl) {
+        if (!saved.photoUrl) {
             await addPhoto(saved, photo);
         }
     }
