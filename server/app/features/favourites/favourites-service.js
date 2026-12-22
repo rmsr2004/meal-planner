@@ -3,10 +3,10 @@ const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
 const favouritesRepository = require('./favourites-repository.js');
 const { isRecipeId } = require('../recipes/recipe-validation.js');
-const { findRecipe } = require('../recipes/recipes-service.js');
+const recipesService = require('../recipes/recipes-service.js');
 
 async function addFavourite(userId, recipeId) {
-    const recipe = await findRecipe(recipeId);
+    const recipe = await recipesService.findRecipe(recipeId);
     if (!recipe.success) {
         return recipe;
     }

@@ -1,11 +1,9 @@
 const config = require('../../../config.js');
 const { readJsonBody, readCookie } = require('../../http/request.js');
 const { sendError, sendJson, sendRedirect, sendText } = require('../../http/response.js');
-const { registerUser, logIn, toPublicUser } = require('./auth-service.js');
+const authService = require('./auth-service.js');
 const { deleteSession, readToken, requireUser } = require('./sessions.js');
-const {
-    isValidAppPort, startGithubLogin, claimGithubLogin, completeGithubLogin, exchangeAppCode,
-} = require('./github-service.js');
+const githubService = require('./github-service.js');
 
 const GITHUB_STATE_COOKIE = 'githubState';
 const APP_GITHUB_DONE_PATH = '/github-done';
@@ -17,7 +15,7 @@ async function handleRegister(message, response) {
         return;
     }
 
-    const result = await registerUser(body.value);
+    const result = await authService.registerUser(body.value);
     if (!result.success) {
         sendError(response, result.error);
         return;
@@ -32,7 +30,7 @@ async function handleLogin(message, response) {
         return;
     }
 
-    const result = await logIn(body.value);
+    const result = await authService.logIn(body.value);
     if (!result.success) {
         sendError(response, result.error);
         return;
@@ -46,7 +44,7 @@ async function handleMe(message, response) {
         sendError(response, result.error);
         return;
     }
-    sendJson(response, 200, { user: toPublicUser(result.value) });
+    sendJson(response, 200, { user: authService.toPublicUser(result.value) });
 }
 
 async function handleLogout(message, response) {
@@ -59,7 +57,7 @@ async function handleLogout(message, response) {
 
 async function handleGithubStart(message, response) {
     const appPort = Number(new URL(message.url, 'http://localhost').searchParams.get('port'));
-    const result = await startGithubLogin({ appPort });
+    const result = await githubService.startGithubLogin({ appPort });
     if (!result.success) {
         sendGithubOutcomeToApp(response, appPort, { error: result.error.message });
         return;
@@ -73,7 +71,7 @@ async function handleGithubCallback(message, response) {
     const { searchParams } = new URL(message.url, 'http://localhost');
     response.setHeader('Set-Cookie', githubStateCookie('', 0));
 
-    const claimed = await claimGithubLogin({
+    const claimed = await githubService.claimGithubLogin({
         state: searchParams.get('state'),
         expectedState: readCookie(message, GITHUB_STATE_COOKIE),
     });
@@ -83,7 +81,7 @@ async function handleGithubCallback(message, response) {
     }
 
     const { appPort } = claimed.value;
-    const result = await completeGithubLogin(claimed.value, {
+    const result = await githubService.completeGithubLogin(claimed.value, {
         code: searchParams.get('code'),
         error: searchParams.get('error'),
     });
@@ -101,7 +99,7 @@ async function handleGithubExchange(message, response) {
         return;
     }
 
-    const result = await exchangeAppCode(body.value.code);
+    const result = await githubService.exchangeAppCode(body.value.code);
     if (!result.success) {
         sendError(response, result.error);
         return;
@@ -110,7 +108,7 @@ async function handleGithubExchange(message, response) {
 }
 
 function sendGithubOutcomeToApp(response, appPort, outcome) {
-    if (!isValidAppPort(appPort)) {
+    if (!githubService.isValidAppPort(appPort)) {
         sendText(response, 400, `${outcome.error} You can close this tab.`);
         return;
     }

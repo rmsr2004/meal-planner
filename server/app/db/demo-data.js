@@ -3,7 +3,7 @@ const path = require('node:path');
 const config = require('../../config.js');
 const database = require('./database.js');
 const { hashPassword } = require('../features/auth/passwords.js');
-const { setRecipePhoto } = require('../features/recipes/recipes-service.js');
+const recipesService = require('../features/recipes/recipes-service.js');
 
 const PHOTOS_FOLDER = path.join(__dirname, 'demo-photos');
 
@@ -171,7 +171,7 @@ async function addPhoto(recipe, fileName) {
     const file = path.join(PHOTOS_FOLDER, fileName);
     const data = await fs.readFile(file);
     const recipeId = recipe._id.toString();
-    const result = await setRecipePhoto(recipe.authorId, recipeId, data);
+    const result = await recipesService.setRecipePhoto(recipe.authorId, recipeId, data);
     if (!result.success) {
         throw new Error(`${fileName}: ${result.error.message}`);
     }

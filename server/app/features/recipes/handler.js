@@ -1,10 +1,7 @@
 const { readJsonBody, readPhotoBody } = require('../../http/request.js');
 const { sendError, sendJson } = require('../../http/response.js');
 const { requireUser } = require('../auth/sessions.js');
-const {
-    listRecipes, listOwnRecipes, listFavouriteRecipes, getRecipe, createRecipe, updateRecipe, setRecipePhoto, removeRecipePhoto,
-    deleteRecipe,
-} = require('./recipes-service.js');
+const recipesService = require('./recipes-service.js');
 
 async function handleListRecipes(message, response) {
     const user = await requireUser(message);
@@ -14,7 +11,7 @@ async function handleListRecipes(message, response) {
     }
 
     const { searchParams } = new URL(message.url, 'http://localhost');
-    const recipes = await listRecipes({ search: searchParams.get('search') ?? '', tag: searchParams.get('tag') ?? '' });
+    const recipes = await recipesService.listRecipes({ search: searchParams.get('search') ?? '', tag: searchParams.get('tag') ?? '' });
     if (!recipes.success) {
         sendError(response, recipes.error);
         return;
@@ -29,7 +26,7 @@ async function handleGetRecipe(message, response, { id }) {
         return;
     }
 
-    const recipe = await getRecipe(user.value._id, id);
+    const recipe = await recipesService.getRecipe(user.value._id, id);
     if (!recipe.success) {
         sendError(response, recipe.error);
         return;
@@ -44,7 +41,7 @@ async function handleListOwnRecipes(message, response) {
         return;
     }
 
-    const recipes = await listOwnRecipes(user.value._id);
+    const recipes = await recipesService.listOwnRecipes(user.value._id);
     if (!recipes.success) {
         sendError(response, recipes.error);
         return;
@@ -60,7 +57,7 @@ async function handleListFavouriteRecipes(message, response) {
         return;
     }
 
-    const recipes = await listFavouriteRecipes(user.value._id);
+    const recipes = await recipesService.listFavouriteRecipes(user.value._id);
     if (!recipes.success) {
         sendError(response, recipes.error);
         return;
@@ -81,7 +78,7 @@ async function handleCreateRecipe(message, response) {
         return;
     }
 
-    const recipe = await createRecipe(user.value._id, body.value);
+    const recipe = await recipesService.createRecipe(user.value._id, body.value);
     if (!recipe.success) {
         sendError(response, recipe.error);
         return;
@@ -102,7 +99,7 @@ async function handleUpdateRecipe(message, response, { id }) {
         return;
     }
 
-    const recipe = await updateRecipe(user.value._id, id, body.value);
+    const recipe = await recipesService.updateRecipe(user.value._id, id, body.value);
     if (!recipe.success) {
         sendError(response, recipe.error);
         return;
@@ -123,7 +120,7 @@ async function handleSetRecipePhoto(message, response, { id }) {
         return;
     }
 
-    const recipe = await setRecipePhoto(user.value._id, id, photo.value);
+    const recipe = await recipesService.setRecipePhoto(user.value._id, id, photo.value);
     if (!recipe.success) {
         sendError(response, recipe.error);
         return;
@@ -138,7 +135,7 @@ async function handleRemoveRecipePhoto(message, response, { id }) {
         return;
     }
 
-    const recipe = await removeRecipePhoto(user.value._id, id);
+    const recipe = await recipesService.removeRecipePhoto(user.value._id, id);
     if (!recipe.success) {
         sendError(response, recipe.error);
         return;
@@ -153,7 +150,7 @@ async function handleDeleteRecipe(message, response, { id }) {
         return;
     }
 
-    const deletion = await deleteRecipe(user.value._id, id);
+    const deletion = await recipesService.deleteRecipe(user.value._id, id);
     if (!deletion.success) {
         sendError(response, deletion.error);
         return;

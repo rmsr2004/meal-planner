@@ -1,6 +1,6 @@
 const { sendError, sendJson } = require('../../http/response.js');
 const { requireUser } = require('../auth/sessions.js');
-const { addFavourite, removeFavourite } = require('./favourites-service.js');
+const favouritesService = require('./favourites-service.js');
 
 async function handleAddFavourite(message, response, { recipeId }) {
     const user = await requireUser(message);
@@ -9,7 +9,7 @@ async function handleAddFavourite(message, response, { recipeId }) {
         return;
     }
 
-    const favourite = await addFavourite(user.value._id, recipeId);
+    const favourite = await favouritesService.addFavourite(user.value._id, recipeId);
     if (!favourite.success) {
         sendError(response, favourite.error);
         return;
@@ -24,7 +24,7 @@ async function handleRemoveFavourite(message, response, { recipeId }) {
         return;
     }
 
-    const favourite = await removeFavourite(user.value._id, recipeId);
+    const favourite = await favouritesService.removeFavourite(user.value._id, recipeId);
     if (!favourite.success) {
         sendError(response, favourite.error);
         return;

@@ -5,7 +5,7 @@ const { findPlannedSlots, distinctIngredientKeys } = require('./planned-recipes.
 const plansRepository = require('./plans-repository.js');
 const { isRecipeId } = require('../recipes/recipe-validation.js');
 const recipesRepository = require('../recipes/recipes-repository.js');
-const { toRecipeSummary } = require('../recipes/recipes-service.js');
+const recipesService = require('../recipes/recipes-service.js');
 const { forgetUnplannedIngredients } = require('../shopping-list/bought-ingredients.js');
 
 const WEEK_START_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -109,7 +109,7 @@ function toPublicPlan(weekStart, plannedSlots) {
     const ingredientKeys = distinctIngredientKeys(plannedRecipes);
     return {
         weekStart,
-        slots: plannedSlots.map(({ day, meal, recipe }) => ({ day, meal, recipe: toRecipeSummary(recipe) })),
+        slots: plannedSlots.map(({ day, meal, recipe }) => ({ day, meal, recipe: recipesService.toRecipeSummary(recipe) })),
         stats: {
             plannedMeals: plannedSlots.length,
             distinctIngredients: ingredientKeys.length,

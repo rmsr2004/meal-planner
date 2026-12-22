@@ -1,12 +1,12 @@
 const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
 const { findPlannedSlots, ingredientKey } = require('../plans/planned-recipes.js');
-const { isWeekStart } = require('../plans/plans-service.js');
+const plansService = require('../plans/plans-service.js');
 const { CATEGORIES, findCategory } = require('./ingredient-categories.js');
 const shoppingListsRepository = require('./shopping-lists-repository.js');
 
 async function getShoppingList(userId, weekStart) {
-    if (!isWeekStart(weekStart)) {
+    if (!plansService.isWeekStart(weekStart)) {
         return failure(errors.INVALID_WEEK_START);
     }
 
@@ -15,7 +15,7 @@ async function getShoppingList(userId, weekStart) {
 }
 
 async function setBought(userId, { weekStart, ingredient }, { bought }) {
-    if (!isWeekStart(weekStart)) {
+    if (!plansService.isWeekStart(weekStart)) {
         return failure(errors.INVALID_WEEK_START);
     }
     if (typeof bought !== 'boolean') {

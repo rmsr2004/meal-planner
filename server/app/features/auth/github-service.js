@@ -4,7 +4,7 @@ const errors = require('../../shared/errors.js');
 const { success, failure } = require('../../shared/result.js');
 const githubLoginsRepository = require('./github-logins-repository.js');
 const usersRepository = require('./users-repository.js');
-const { toPublicUser } = require('./auth-service.js');
+const authService = require('./auth-service.js');
 const { createSession } = require('./sessions.js');
 
 const MIN_APP_PORT = 1024;
@@ -69,7 +69,7 @@ async function exchangeAppCode(appCode) {
     if (!user) {
         return failure(errors.GITHUB_APP_CODE_INVALID);
     }
-    return success({ token: await createSession(user._id), user: toPublicUser(user) });
+    return success({ token: await createSession(user._id), user: authService.toPublicUser(user) });
 }
 
 function isValidAppPort(appPort) {

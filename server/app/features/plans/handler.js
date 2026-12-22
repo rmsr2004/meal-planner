@@ -1,7 +1,7 @@
 const { readJsonBody } = require('../../http/request.js');
 const { sendError, sendJson } = require('../../http/response.js');
 const { requireUser } = require('../auth/sessions.js');
-const { getPlan, setSlot, clearSlot, moveSlot } = require('./plans-service.js');
+const plansService = require('./plans-service.js');
 
 async function handleGetPlan(message, response, { weekStart }) {
     const user = await requireUser(message);
@@ -10,7 +10,7 @@ async function handleGetPlan(message, response, { weekStart }) {
         return;
     }
 
-    const plan = await getPlan(user.value._id, weekStart);
+    const plan = await plansService.getPlan(user.value._id, weekStart);
     if (!plan.success) {
         sendError(response, plan.error);
         return;
@@ -31,7 +31,7 @@ async function handleSetSlot(message, response, slot) {
         return;
     }
 
-    const plan = await setSlot(user.value._id, slot, body.value);
+    const plan = await plansService.setSlot(user.value._id, slot, body.value);
     if (!plan.success) {
         sendError(response, plan.error);
         return;
@@ -46,7 +46,7 @@ async function handleClearSlot(message, response, slot) {
         return;
     }
 
-    const plan = await clearSlot(user.value._id, slot);
+    const plan = await plansService.clearSlot(user.value._id, slot);
     if (!plan.success) {
         sendError(response, plan.error);
         return;
@@ -67,7 +67,7 @@ async function handleMoveSlot(message, response, { weekStart }) {
         return;
     }
 
-    const plan = await moveSlot(user.value._id, weekStart, body.value);
+    const plan = await plansService.moveSlot(user.value._id, weekStart, body.value);
     if (!plan.success) {
         sendError(response, plan.error);
         return;
