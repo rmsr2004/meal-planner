@@ -97,6 +97,119 @@ const RECIPES = [
         ingredients: [ingredient('Flour', 200, 'g'), ingredient('Milk', 300, 'ml'), ingredient('Eggs', 2), ingredient('Butter', 25, 'g')],
         steps: ['Whisk flour, milk and eggs into a smooth batter.', 'Cook ladlefuls in a buttered pan, 1 minute per side.'],
     },
+    {
+        title: 'Polvo à lagareiro', tags: ['Fish'], timeMin: 80, serves: 4,
+        ingredients: [
+            ingredient('Octopus', 1500, 'g'), ingredient('Potatoes', 800, 'g'), ingredient('Onions', 1),
+            ingredient('Garlic', 6, 'cloves'), ingredient('Olive oil', 10, 'tbsp'), ingredient('Bay leaves', 2),
+        ],
+        steps: [
+            'Simmer the octopus with the onion and bay leaves for 45 minutes, until tender.',
+            'Boil the potatoes in their skins, then crush them lightly.',
+            'Roast the octopus and potatoes with the garlic and olive oil at 200 °C for 20 minutes.',
+        ],
+    },
+    {
+        title: 'Amêijoas à Bulhão Pato', tags: ['Fish', 'Quick'], timeMin: 20, serves: 2,
+        ingredients: [
+            ingredient('Clams', 1000, 'g'), ingredient('Garlic', 4, 'cloves'), ingredient('Olive oil', 4, 'tbsp'),
+            ingredient('White wine', 100, 'ml'), ingredient('Coriander', 1, 'bunch'), ingredient('Lemons', 1),
+        ],
+        steps: [
+            'Rinse the purged clams and discard any that stay open when tapped.',
+            'Fry the sliced garlic in olive oil, without letting it brown.',
+            'Add the clams and wine, cover and cook for 5 minutes, then discard any that stay closed.',
+            'Stir in the chopped coriander and lemon juice and serve at once.',
+        ],
+    },
+    {
+        title: 'Salada de atum com feijão-frade', tags: ['Fish', 'Quick'], timeMin: 15, serves: 2,
+        ingredients: [
+            ingredient('Black-eyed beans', 1, 'tin'), ingredient('Tuna', 2, 'tins'), ingredient('Eggs', 2),
+            ingredient('Onions', 1), ingredient('Olive oil', 3, 'tbsp'), ingredient('Vinegar', 1, 'tbsp'),
+        ],
+        steps: [
+            'Boil the eggs for 10 minutes, then peel and quarter them.',
+            'Mix the drained beans and tuna with the finely chopped onion.',
+            'Season with olive oil, vinegar and salt, and top with the eggs.',
+        ],
+    },
+    {
+        title: 'Canja de galinha', tags: ['Soups'], timeMin: 60, serves: 4,
+        ingredients: [
+            ingredient('Chicken legs', 600, 'g'), ingredient('Rice', 100, 'g'), ingredient('Carrots', 200, 'g'),
+            ingredient('Onions', 1), ingredient('Lemons', 1), ingredient('Mint', 1, 'bunch'),
+        ],
+        steps: [
+            'Simmer the chicken with the onion and carrots in 2 litres of salted water for 40 minutes.',
+            'Take out the chicken, shred the meat and discard the skin and bones.',
+            'Cook the rice in the broth for 12 minutes, then return the meat to the pan.',
+            'Serve with lemon juice and mint leaves.',
+        ],
+    },
+    {
+        title: 'Creme de abóbora', tags: ['Vegetarian', 'Soups'], timeMin: 35, serves: 4,
+        ingredients: [
+            ingredient('Pumpkin', 800, 'g'), ingredient('Potatoes', 200, 'g'), ingredient('Onions', 1),
+            ingredient('Garlic', 2, 'cloves'), ingredient('Ginger', 10, 'g'), ingredient('Olive oil', 3, 'tbsp'),
+        ],
+        steps: [
+            'Soften the onion, garlic and ginger in olive oil.',
+            'Add the diced pumpkin and potatoes, cover with water and simmer for 20 minutes.',
+            'Blend until smooth and season with salt.',
+        ],
+    },
+    {
+        title: 'Carne de porco à alentejana', tags: [], timeMin: 75, serves: 4,
+        ingredients: [
+            ingredient('Pork loin', 800, 'g'), ingredient('Clams', 500, 'g'), ingredient('Potatoes', 800, 'g'),
+            ingredient('Garlic', 4, 'cloves'), ingredient('White wine', 200, 'ml'), ingredient('Paprika', 1, 'tbsp'),
+            ingredient('Olive oil', 6, 'tbsp'), ingredient('Coriander', 1, 'bunch'),
+        ],
+        steps: [
+            'Dice the pork and marinate it in the garlic, wine and paprika for 30 minutes.',
+            'Dice the potatoes and fry them in half of the olive oil until golden.',
+            'Drain the pork, keeping the marinade, and brown it in the remaining olive oil.',
+            'Add the marinade and the purged clams, cover and cook until the clams open.',
+            'Fold in the potatoes and sprinkle with chopped coriander.',
+        ],
+    },
+    {
+        title: 'Omelete de cogumelos', tags: ['Vegetarian', 'Quick'], timeMin: 15, serves: 2,
+        ingredients: [
+            ingredient('Eggs', 5), ingredient('Mushrooms', 200, 'g'), ingredient('Butter', 20, 'g'), ingredient('Parsley', 1, 'bunch'),
+        ],
+        steps: [
+            'Fry the sliced mushrooms in butter until their liquid evaporates.',
+            'Pour in the beaten eggs and cook on a low heat until almost set.',
+            'Sprinkle with chopped parsley, fold in half and serve.',
+        ],
+    },
+    {
+        title: 'Arroz doce', tags: ['Desserts'], timeMin: 50, serves: 6,
+        ingredients: [
+            ingredient('Rice', 200, 'g'), ingredient('Milk', 1000, 'ml'), ingredient('Sugar', 150, 'g'),
+            ingredient('Eggs', 2), ingredient('Lemons', 1), ingredient('Cinnamon', 2, 'tsp'),
+        ],
+        steps: [
+            'Boil the rice in 400 ml of water with a strip of lemon peel until the water is absorbed.',
+            'Add the hot milk little by little, stirring for 25 minutes, then stir in the sugar.',
+            'Off the heat, mix in the egg yolks, then cook gently for 2 minutes without boiling.',
+            'Pour into a dish and decorate with cinnamon.',
+        ],
+    },
+    {
+        title: 'Bolo de laranja', tags: ['Desserts'], timeMin: 55, serves: 8,
+        ingredients: [
+            ingredient('Oranges', 2), ingredient('Eggs', 4), ingredient('Sugar', 250, 'g'),
+            ingredient('Flour', 250, 'g'), ingredient('Sunflower oil', 100, 'ml'), ingredient('Baking powder', 2, 'tsp'),
+        ],
+        steps: [
+            'Whisk the eggs and sugar until pale, then add the oil and the juice and zest of the oranges.',
+            'Fold in the flour and baking powder.',
+            'Bake in a greased tin at 180 °C for 40 minutes.',
+        ],
+    },
 ];
 
 const PLAN = [
@@ -132,7 +245,7 @@ async function main() {
             createdAt: now,
         });
         recipeIds[recipe.title] = saved._id;
-        if (!saved.photoUrl) {
+        if (photo && !saved.photoUrl) {
             await addPhoto(saved, photo);
         }
     }
