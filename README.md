@@ -7,6 +7,13 @@ Meal Planner is a desktop app for keeping recipes and planning the week's meals.
 
 The project only uses the `mongodb` and `electron` libraries. Everything else uses Node's built-in modules.
 
+![Discover screen of Meal Planner, with a grid of recipe photos](docs/images/discover.jpg)
+
+- **Live server:** `http://10.17.0.211:3000`. Open [`/health`](http://10.17.0.211:3000/health) to check that it is up. The address has no page of its own, only the API. It is a private address, so it only opens from the department's network. See the [API](#api).
+- **Run the app:** [Running the client](#running-the-client). `pnpm start` connects to the live server.
+- **Run everything locally:** [Running the server](#running-the-server).
+- **Who did what:** [Contributions](#contributions). **Use of GenAI:** [Use of generative AI](#use-of-generative-ai).
+
 ## Project structure
 
 ```
@@ -31,6 +38,9 @@ server/
     shared/          Error catalogue and the Result helpers
 docs/
   requirements.md    Features and requirements
+  remaining-work.md  What was left to do near the end, and what is still to check
+  Meal-Planner-Mockups.pdf
+.env.example         Template for server/.env
 ```
 
 ## Running the server
@@ -103,7 +113,7 @@ The page only works inside Electron, because it gets its settings from the prelo
 - **Screens:** at startup the app only loads the login, the sidebar and the shared code. The HTML, CSS and JavaScript of each screen (Discover, Planner, Shopping list, My recipes, recipe detail and recipe form) are loaded the first time it is opened, and kept for the next times. Discover is the first screen, so it is loaded right after logging in. If a file fails to load, the app shows a message, and opening the screen again retries. `features/layout/screen-loader.js` lists the files of each screen and loads them.
 - **Recipe photos:** they use the browser's `loading="lazy"`, so photos far from the visible part of the page are only downloaded when the user scrolls near them.
 
-To see it, open the developer tools (`Ctrl+Shift+I`), choose the **Network** tab and open a screen for the first time.
+To see it, open the developer tools (`Ctrl+Shift+I`, or `Cmd+Option+I` on macOS), choose the **Network** tab and open a screen for the first time.
 
 ## Configuration
 
@@ -135,7 +145,11 @@ Values are read in this order, and the first one found wins:
 
 ### Server secrets: `server/.env`
 
-Secrets are only read from the environment or from `server/.env`, which is listed in `.gitignore` and must never be committed.
+Secrets are only read from the environment or from `server/.env`, which is listed in `.gitignore` and must never be committed. Start from the template:
+
+```bash
+cp .env.example server/.env   # from the root of the repository
+```
 
 ```
 CLIENT_ID_GITHUB=...
@@ -182,7 +196,7 @@ While developing (`pnpm start` or `pnpm start:local`), the app isn't a packaged 
 
 - on macOS, links open the recipe while the app is running. When it is closed, macOS opens a plain Electron window instead;
 - on Linux, the app writes `~/.local/share/applications/meal-planner.desktop` each time it starts, because the system needs that file to know which app opens the links. It then runs `update-desktop-database` (package `desktop-file-utils`), because browsers installed with Flatpak only find the app through that index. Start the app once before using a link;
-- on Windows, it hasn't been tested yet;
+- on Windows, links work with the app open or closed;
 - on any system, a link can be passed when starting the app: `pnpm start:local mealplanner://recipes/<id>`.
 
 ## API
@@ -238,3 +252,24 @@ Repository secrets (*Settings → Secrets and variables → Actions*):
 | `CLIENT_ID_GITHUB` | for GitHub login | Client ID of the deployed OAuth App |
 | `CLIENT_SECRET_GITHUB` | for GitHub login | Client secret of the deployed OAuth App |
 
+## Contributions
+
+| Student | GitHub | Work |
+|---|---|---|
+| Rodrigo Miguel Santos Rodrigues | [rmsr2004](https://github.com/rmsr2004) | Project setup: native `http` server, Docker, deploy workflow and requirements. Features: authentication and GitHub login (F1), weekly planner (F4), shopping list (F5), my recipes and recipe form (F6), desktop window and layout (F7), lazy loading (F8). Also the return to the app after the GitHub login, fixes to the session, menus and recipe picker, and window fixes on Windows and Linux |
+| João Afonso dos Santos Simões | [JSimoes04](https://github.com/JSimoes04) | Features: Discover (F2), recipe detail and favourites (F3), with adding to the plan, sharing and `mealplanner://` links. Interface improvements: moving planned meals by drag and drop, with its request on the server, the controls of each planned meal, and the icons |
+
+## Use of generative AI
+
+| Used for | Parts affected |
+|---|---|
+| Discussing and validating our ideas | Planning of the features, `requirements.md` |
+| Finding and fixing errors | Client and server |
+| Turning the mockups into HTML and CSS | Screens of the client |
+| Writing the deploy pipeline | `.github/workflows/deploy.yml` |
+| Writing the settings files and the code that reads them | `config.cfg` and `config.js`, in the client and in the server |
+| Writing the demo data and the script that fills the database | `server/app/db/demo-data.js` |
+| Implementing the login with GitHub (OAuth 2.0) | `github-service.js` and the GitHub routes in the server, and the GitHub login in the client |
+| Writing code of some features, from our requirements and decisions | Authentication (F1), weekly planner (F4), shopping list (F5) and lazy loading (F8) |
+| Testing the app | Lazy loading (F8) |
+| Writing documentation | README, commit messages and pull requests |
