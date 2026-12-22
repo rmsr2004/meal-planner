@@ -15,11 +15,11 @@ client/
   github-done.html   Page shown in the browser at the end of the GitHub login
   config.cfg         Client settings (see "Configuration")
   window/
-    index.html       The single page
+    index.html       The single page: login, sidebar and the space for the screens
     renderer.js      Preload: passes settings and the server URL to the page, then starts it
     app.js           Decides which screen is shown
-    features/        One folder per feature (auth, layout, ...)
-    shared/          Code used by several features (API calls, forms, base styles)
+    features/        One folder per feature (auth, layout, ...), with the HTML, CSS and JavaScript of its screen
+    shared/          Code used by several features (API calls, forms, weeks, base styles)
 server/
   server.js          Starts the HTTP server
   config.cfg         Server settings (see "Configuration")
@@ -97,6 +97,13 @@ pnpm start         # uses the deployed server (LIVE_SERVER_URL)
 ```
 
 The page only works inside Electron, because it gets its settings from the preload (`renderer.js`).
+
+## Lazy loading
+
+- **Screens:** at startup the app only loads the login, the sidebar and the shared code. The HTML, CSS and JavaScript of each screen (Discover, Planner, Shopping list, My recipes, recipe detail and recipe form) are loaded the first time it is opened, and kept for the next times. Discover is the first screen, so it is loaded right after logging in. If a file fails to load, the app shows a message, and opening the screen again retries. `features/layout/screen-loader.js` lists the files of each screen and loads them.
+- **Recipe photos:** they use the browser's `loading="lazy"`, so photos far from the visible part of the page are only downloaded when the user scrolls near them.
+
+To see it, open the developer tools (`Ctrl+Shift+I`), choose the **Network** tab and open a screen for the first time.
 
 ## Configuration
 

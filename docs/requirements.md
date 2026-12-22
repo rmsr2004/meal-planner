@@ -221,6 +221,25 @@ The mockups put content in both top corners. The "Meal Planner" title sits top-l
 
 ---
 
+### F8 — Lazy loading (Priority: Should)
+
+**User story:** As a user, I want the app to load only what I open, so it starts with less to load.
+
+Mockup: extra feature marked on Discover (p. 3).
+
+**Frontend**
+
+- [x] FR-F8.1 The HTML, CSS and JavaScript of a screen are loaded the first time it is opened, and not again after that.
+- [x] FR-F8.2 If a screen fails to load, show a message; opening it again retries.
+- [x] FR-F8.3 Recipe photos far from the visible part of the page are only downloaded when the user scrolls near them.
+
+**Acceptance criteria**
+
+- [x] Before logging in, no file of any screen has been loaded.
+- [x] Opening Shopping list for the first time loads its files; opening it again only asks the server for the list.
+
+---
+
 ## 3. Non-functional requirements
 
 - **Security:** passwords hashed with `crypto.scrypt`. All endpoints except register/login require a valid session token. Users can only modify their own data. Secrets come from `.env`, never from the repo.

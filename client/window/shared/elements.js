@@ -10,6 +10,7 @@ function createRecipePhoto(photoUrl) {
     photo.className = 'recipe-photo';
     if (photoUrl) {
         const image = document.createElement('img');
+        image.loading = 'lazy';
         image.src = toReachablePhotoUrl(photoUrl);
         image.alt = '';
         image.addEventListener('error', () => image.remove());
