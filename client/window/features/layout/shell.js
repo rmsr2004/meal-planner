@@ -4,16 +4,15 @@ const userMenu = shell.querySelector('.user-menu-popup');
 const avatarImage = shell.querySelector('.avatar-image');
 const avatarInitial = shell.querySelector('.avatar-initial');
 const navItems = shell.querySelectorAll('.nav-item');
-const screens = shell.querySelectorAll('.screen');
+const screenError = shell.querySelector('.screen-error');
+
+let requestedScreen = null;
 
 function setupShell({ onNavigate, onLogout }) {
     avatarImage.addEventListener('error', () => showAvatarImage(false));
 
     for (const navItem of navItems) {
-        navItem.addEventListener('click', () => {
-            showScreen(navItem.dataset.screen);
-            onNavigate(navItem.dataset.screen);
-        });
+        navItem.addEventListener('click', () => onNavigate(navItem.dataset.screen));
     }
 
     userBadge.addEventListener('click', () => setMenuOpen(userMenu.hidden));
@@ -34,15 +33,27 @@ function setupShell({ onNavigate, onLogout }) {
     });
 }
 
-function showScreen(name, navName = name) {
-    for (const screen of screens) {
-        screen.hidden = screen.id !== name;
+async function showScreen(name, navName = name) {
+    requestedScreen = name;
+    markNavItem(navName);
+    const loaded = await loadScreen(name).then(() => true, () => false);
+    if (name !== requestedScreen) {
+        return false;
     }
-    if (!findNavItem(navName)) {
+
+    for (const screen of findScreens()) {
+        screen.hidden = !loaded || screen.id !== name;
+    }
+    screenError.hidden = loaded;
+    return loaded;
+}
+
+function markNavItem(name) {
+    if (!findNavItem(name)) {
         return;
     }
     for (const navItem of navItems) {
-        if (navItem.dataset.screen === navName) {
+        if (navItem.dataset.screen === name) {
             navItem.setAttribute('aria-current', 'page');
         } else {
             navItem.removeAttribute('aria-current');
@@ -51,11 +62,15 @@ function showScreen(name, navName = name) {
 }
 
 function shownScreen() {
-    return [...screens].find((screen) => !screen.hidden)?.id;
+    return findScreens().find((screen) => !screen.hidden)?.id;
+}
+
+function findScreens() {
+    return [...shell.querySelectorAll('.screen')];
 }
 
 function screenTitle(name) {
-    return findNavItem(name).textContent;
+    return findNavItem(name)?.textContent ?? 'Back';
 }
 
 function findNavItem(name) {

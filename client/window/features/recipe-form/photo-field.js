@@ -24,10 +24,6 @@ function setupPhotoField({ onChosen, onRefused }) {
     });
     removePhotoButton.addEventListener('click', removePhoto);
     photoPreview.addEventListener('error', () => showPhotoPreview(null));
-
-    for (const eventName of ['dragover', 'drop']) {
-        document.addEventListener(eventName, (event) => event.preventDefault());
-    }
 }
 
 function resetPhotoField(savedPhotoUrl) {

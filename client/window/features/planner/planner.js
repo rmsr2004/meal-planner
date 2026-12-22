@@ -8,8 +8,10 @@ const plannedMeals = planner.querySelector('.planned-meals');
 const distinctIngredients = planner.querySelector('.distinct-ingredients');
 
 let plannerToken = null;
+let openPlannedRecipe = null;
 
-function setupPlanner({ onGenerateShoppingList }) {
+function setupPlanner({ onGenerateShoppingList, onOpenRecipe }) {
+    openPlannedRecipe = onOpenRecipe;
     planner.querySelector('#previous-week').addEventListener('click', () => moveWeek(-1));
     planner.querySelector('#next-week').addEventListener('click', () => moveWeek(1));
     planner.querySelector('#generate-shopping-list').addEventListener('click', onGenerateShoppingList);
@@ -40,6 +42,7 @@ async function changePlan(sendChange) {
 
 function openPlanner(token) {
     plannerToken = token;
+    clearPlan();
     loadWeek();
 }
 
@@ -119,7 +122,7 @@ function createPlannedMeal({ weekStart, day, meal, recipe }) {
     openButton.type = 'button';
     openButton.className = 'slot-title';
     openButton.textContent = recipe.title;
-    openButton.addEventListener('click', () => openRecipe(plannerToken, recipe.id));
+    openButton.addEventListener('click', () => openPlannedRecipe(recipe.id));
 
     const editButton = createSlotButton('edit', `Edit ${slotName}`);
     editButton.addEventListener('click', () => chooseRecipeForSlot({ weekStart, day, meal }, 'Replace'));

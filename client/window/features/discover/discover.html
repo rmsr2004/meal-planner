@@ -1,0 +1,21 @@
+<section class="screen discover" id="discover" hidden>
+    <header class="discover-header">
+        <h1>Discover recipes</h1>
+        <input type="search" class="discover-search" placeholder="Search recipes or ingredients"
+            aria-label="Search recipes or ingredients" maxlength="100">
+        <button type="button" class="primary" id="new-recipe">New recipe</button>
+    </header>
+
+    <div class="tag-filters" role="group" aria-label="Filter by tag">
+        <button type="button" class="tag-filter" data-tag="" aria-pressed="true">All</button>
+        <button type="button" class="tag-filter" data-tag="Vegetarian" aria-pressed="false">Vegetarian</button>
+        <button type="button" class="tag-filter" data-tag="Quick" aria-pressed="false">Quick</button>
+        <button type="button" class="tag-filter" data-tag="Soups" aria-pressed="false">Soups</button>
+        <button type="button" class="tag-filter" data-tag="Fish" aria-pressed="false">Fish</button>
+        <button type="button" class="tag-filter" data-tag="Desserts" aria-pressed="false">Desserts</button>
+    </div>
+
+    <p class="form-error" role="alert" hidden></p>
+    <p class="discover-message" hidden></p>
+    <ul class="recipe-grid"></ul>
+</section>
