@@ -27,7 +27,6 @@ async function main() {
 
     await app.whenReady();
 
-    // The page is light only, and Windows tints the caption button hover from the system theme.
     nativeTheme.themeSource = 'light';
 
     const serverUrl = process.argv.includes('--local') ? config.localServerUrl : config.liveServerUrl;

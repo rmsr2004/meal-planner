@@ -1,4 +1,3 @@
-# Same Node major version as the deploy pipeline
 FROM node:22-alpine
 
 RUN npm install --global pnpm@12.26.0

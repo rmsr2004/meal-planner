@@ -110,7 +110,6 @@
     cursor: pointer;
 }
 
-/* Stretches the title button over the whole meal, below the icon buttons. */
 .slot-title::after {
     content: '';
     position: absolute;
