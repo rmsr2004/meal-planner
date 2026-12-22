@@ -261,7 +261,7 @@ Repository secrets (*Settings → Secrets and variables → Actions*):
 
 ## Use of generative AI
 
-We used Claude Code (Anthropic) as a support tool. The idea, the features and the decisions about the project are ours.
+We used Claude Code as a support tool. The idea, the features and the decisions about the project are ours.
 
 | Used for | Parts affected |
 |---|---|
