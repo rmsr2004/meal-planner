@@ -59,6 +59,27 @@ a {
     display: none !important;
 }
 
+.platform-win32 ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+}
+
+.platform-win32 ::-webkit-scrollbar-track,
+.platform-win32 ::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+.platform-win32 ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 6px;
+    background: var(--border) content-box;
+}
+
+.platform-win32 ::-webkit-scrollbar-thumb:hover,
+.platform-win32 ::-webkit-scrollbar-thumb:active {
+    background-color: var(--muted);
+}
+
 .form-error {
     margin: 0 0 1rem;
     color: var(--danger);
